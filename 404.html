@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Runset</title>
+<script>
+// Send stray consent links to the real consent page; everything else goes to the app.
+(function(){var p=location.pathname,q=location.search;
+  if(/oauth\/?consent/i.test(p)){location.replace('/Runset/oauth/consent/'+q);return}
+  location.replace('/Runset/'+q+location.hash)})();
+</script></head><body style="font-family:system-ui;padding:40px;text-align:center">Opening Runset…</body></html>
