@@ -1,0 +1,130 @@
+/* Runset web: Supabase sign-in plus a small database adapter that keeps the
+   same doc()/collection() shape the app used inside Claude. */
+(function(){
+const URL_='https://rqkwcvilkpokxackjhvo.supabase.co';
+const KEY='sb_publishable_vk0A7rlKZdQPPo3rFPj8Xw_HfgIKndc';
+const sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let user=null;
+
+/* ---------- local cache, so the app opens instantly and offline ---------- */
+const ck=p=>'rs:'+user.id+':'+p;
+const cget=p=>{try{const v=localStorage.getItem(ck(p));return v?JSON.parse(v):null}catch(e){return null}};
+const cset=(p,v)=>{try{localStorage.setItem(ck(p),JSON.stringify(v))}catch(e){}};
+const cclear=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('rs:')).forEach(k=>localStorage.removeItem(k))}catch(e){}};
+
+/* ---------- adapter ---------- */
+const TABLE={'config/program':'programs','config/settings':'settings'};
+const has=o=>o&&typeof o==='object'&&Object.keys(o).length>0;
+const snap=(data,fromCache)=>({exists:has(data),data:()=>data,metadata:{fromCache}});
+const watchers=[];
+function refreshAll(){watchers.forEach(f=>f())}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll()});
+
+function doc(path){
+  if(TABLE[path]){
+    const t=TABLE[path];
+    return{
+      onSnapshot(cb,err){
+        const c=cget(path);if(c)cb(snap(c,true));
+        const load=async()=>{const{data,error}=await sb.from(t).select('data').eq('user_id',user.id).maybeSingle();
+          if(error){err&&err(error);return}
+          const d=(data&&data.data)||{};cset(path,d);cb(snap(d,false))};
+        watchers.push(load);load();
+      },
+      async set(obj){cset(path,obj);
+        const{error}=await sb.from(t).upsert({user_id:user.id,data:obj},{onConflict:'user_id'});
+        if(error)throw error}
+    };
+  }
+  if(path.startsWith('logs/')){
+    const day=path.slice(5);
+    return{async set(obj){
+      const all=cget('logs')||{};all[day]=obj;cset('logs',all);
+      const{error}=await sb.from('logs').upsert({user_id:user.id,day,data:obj},{onConflict:'user_id,day'});
+      if(error)throw error}};
+  }
+  throw new Error('Unknown doc '+path);
+}
+function collection(name){
+  if(name!=='logs')throw new Error('Unknown collection '+name);
+  const toQ=(m,fromCache)=>({docs:Object.keys(m).map(id=>({id,data:()=>m[id]})),metadata:{fromCache}});
+  return{onSnapshot(cb,err){
+    const c=cget('logs');if(c)cb(toQ(c,true));
+    const load=async()=>{const m={};let from=0;
+      for(;;){const{data,error}=await sb.from('logs').select('day,data').eq('user_id',user.id).order('day').range(from,from+999);
+        if(error){err&&err(error);return}
+        data.forEach(r=>{m[r.day]=r.data});if(data.length<1000)break;from+=1000}
+      cset('logs',m);cb(toQ(m,false))};
+    watchers.push(load);load();
+  }};
+}
+
+/* ---------- sign-in screen ---------- */
+const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#eef0ea);font:16px/1.45 -apple-system,system-ui,sans-serif;color:#111}
+#rsAuth .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+#rsAuth img{width:200px;margin:0 auto 8px;display:block}
+#rsAuth h1{font-size:24px;font-weight:700;text-align:center;margin:0}
+#rsAuth p{margin:0;text-align:center;color:#66665f;font-size:14px}
+#rsAuth input{font:inherit;font-size:16px;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
+#rsAuth button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px;cursor:pointer}
+#rsAuth .go{background:#111;color:#fff}
+#rsAuth .go:disabled{opacity:.5}
+#rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:14px}
+#rsAuth .msg{min-height:20px;font-size:14px;text-align:center;color:#66665f}
+#rsAuth .msg.err{color:#c8331f}`;
+
+function authScreen(mode){
+  return new Promise(resolve=>{
+    let m=mode||'in';
+    const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    const el=document.createElement('div');el.id='rsAuth';document.body.appendChild(el);
+    const draw=(msg,isErr)=>{
+      const t={in:['Sign in','Welcome back.','Sign in'],up:['Create your account','Train, level up your pup, and compare with friends.','Create account'],reset:['Reset password','We’ll email you a link to set a new one.','Send link'],newpw:['Set a new password','Choose a password with at least 8 characters.','Save password']}[m];
+      el.innerHTML=`<form class="box" novalidate><img src="icon-wordmark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>
+        ${m==='up'?'<input name="name" autocomplete="given-name" placeholder="First name" maxlength="24" required>':''}
+        ${m!=='newpw'?'<input name="email" type="email" autocomplete="email" placeholder="Email" required>':''}
+        ${m!=='reset'?`<input name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="Password" minlength="8" required>`:''}
+        <button class="go" type="submit">${t[2]}</button>
+        <div class="msg ${isErr?'err':''}" role="status">${msg||''}</div>
+        ${m==='in'?'<button type="button" class="link" data-m="up">New here? Create an account</button><button type="button" class="link" data-m="reset">Forgot password</button>':''}
+        ${m==='up'||m==='reset'?'<button type="button" class="link" data-m="in">Back to sign in</button>':''}</form>`;
+      el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw()});
+      el.querySelector('form').onsubmit=async e=>{
+        e.preventDefault();const f=e.target,go=f.querySelector('.go'),v=n=>(f[n]&&f[n].value||'').trim();
+        go.disabled=true;let r;
+        try{
+          if(m==='in')r=await sb.auth.signInWithPassword({email:v('email'),password:f.pw.value});
+          else if(m==='up'){if(f.pw.value.length<8){draw('Use at least 8 characters for the password.',true);return}
+            r=await sb.auth.signUp({email:v('email'),password:f.pw.value,options:{data:{name:v('name')},emailRedirectTo:location.origin+location.pathname}});
+            if(!r.error&&!r.data.session){m='in';draw('Check your email and tap the link to confirm, then sign in here.');return}}
+          else if(m==='reset'){r=await sb.auth.resetPasswordForEmail(v('email'),{redirectTo:location.origin+location.pathname});
+            if(!r.error){m='in';draw('If that email has an account, a reset link is on its way.');return}}
+          else if(m==='newpw'){if(f.pw.value.length<8){draw('Use at least 8 characters.',true);return}
+            r=await sb.auth.updateUser({password:f.pw.value})}
+        }catch(x){r={error:x}}
+        if(r&&r.error){draw(r.error.message||'Something went wrong. Try again.',true);return}
+        const{data}=await sb.auth.getSession();
+        if(data.session){user=data.session.user;el.remove();resolve(user)}else draw();
+      };
+    };
+    draw();
+  });
+}
+
+let recovering=false;
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')recovering=true});
+
+window.RS={
+  sb,
+  async connect(){
+    const{data}=await sb.auth.getSession();
+    if(recovering||/type=recovery/.test(location.hash)){user=data.session&&data.session.user;await authScreen('newpw')}
+    else if(data.session)user=data.session.user;
+    else await authScreen('in');
+    if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
+    return{doc,collection};
+  },
+  email(){return user?user.email:''},
+  async signOut(){await sb.auth.signOut();cclear();location.hash='';location.reload()}
+};
+})();
