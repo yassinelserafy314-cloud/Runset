@@ -1111,7 +1111,7 @@ function vProgress(){
 /* ---------- settings ---------- */
 function tog(k,def,label,sub){const on=!!ST(k,def);return`<div class="srow"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><button class="tog ${on?'on':''}" data-a="stog" data-k="${k}" data-d="${def?1:0}" role="switch" aria-checked="${on}" aria-label="${label}"></button></div>`}
 function stepper(k,lab,val,sub){return`<div class="srow"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div><div class="step"><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="-1" aria-label="Less">−</button><span class="num">${val} L</span><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`}
-function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Claude connector</b><small>Let your Claude coach you. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div></div>`}
+function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Claude connector</b><small>Let your Claude coach you. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div></div>`}
 function vSettings(){
   if(!S.cfg){app.innerHTML=header('Settings','')+emptyState()+acctHTML();return}
   const c=S.cfg,hid=ST('hideHabits',[]),bl=bottleL(),pet=petCfg();
@@ -1675,11 +1675,28 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
   const say=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2300)};
   if(a==='signout'){if(confirm('Sign out of Runset on this device?'))RS.signOut();return}
   if(a==='copymcp'){const u='https://rqkwcvilkpokxackjhvo.supabase.co/functions/v1/mcp';try{await navigator.clipboard.writeText(u);say('Connector address copied')}catch(x){prompt('Copy this address',u)}return}
+  if(a==='push'){const st=document.getElementById('pushst'),bt=document.getElementById('pushbtn');
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){st.textContent=ios&&!standalone?'Add Runset to your Home Screen first (Share → Add to Home Screen), then open it from there and turn this on.':'This browser can’t show notifications.';return}
+    try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+      if(sub&&b.dataset.on==='1'){await RS.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();b.dataset.on='0';bt.textContent='Turn on';st.textContent='Off on this phone';say('Notifications off');return}
+      const perm=await Notification.requestPermission();if(perm!=='granted'){st.textContent='Notifications are blocked. Turn them on for Runset in your phone’s Settings → Notifications.';return}
+      const k=await RS.sb.rpc('vapid_public_key');if(k.error||!k.data)throw new Error('Couldn’t reach Runset');
+      const raw=atob(k.data.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.data.length%4)%4)),key=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      const j=sub.toJSON(),r=await RS.sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(r.error)throw r.error;
+      b.dataset.on='1';bt.textContent='Turn off';st.textContent='On for this phone';say('Notifications on')}catch(x){st.textContent='Couldn’t turn on: '+(x&&x.message||x)}
+    return}
   if(a==='grants'){const el=document.getElementById('grants');el.textContent='Loading…';const r=await RS.sb.auth.oauth.listGrants();
     if(r.error){el.textContent='Couldn’t load: '+r.error.message;return}const g=r.data||[];
     el.innerHTML=g.length?g.map(x=>`<span style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px"><span>${String(x.client_name||x.client&&x.client.name||'App').replace(/[<>&]/g,'')}</span><button class="lnk" style="color:var(--red)" data-rs="revoke" data-c="${String(x.client_id||x.client&&x.client.id||'').replace(/[^\w-]/g,'')}">Disconnect</button></span>`).join(''):'No apps connected yet.';return}
   if(a==='revoke'){if(!confirm('Disconnect this app from Runset?'))return;const r=await RS.sb.auth.oauth.revokeGrant({clientId:b.dataset.c});if(r.error){say(r.error.message);return}say('Disconnected');b.closest('span').remove();return}
 });
+</script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const upd=async()=>{const bt=document.getElementById('pushbtn');if(!bt||bt.dataset.chk)return;bt.dataset.chk='1';try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){bt.dataset.on='1';bt.textContent='Turn off';document.getElementById('pushst').textContent='On for this phone'}}catch(x){}};
+  new MutationObserver(upd).observe(document.getElementById('app'),{childList:true})}
 </script>
 </body>
 </html>
