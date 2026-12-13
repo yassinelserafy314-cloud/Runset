@@ -1,0 +1,67 @@
+/* builder */
+.bweek{padding:8px 14px}
+.bday{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.bday:first-child{border-top:0}
+.bday>b{width:38px;flex:none;font-size:15px}
+.bchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bchips select{width:auto;max-width:130px;min-height:38px;padding:6px 10px;border-radius:999px;font-size:14px;font-weight:600}
+.bchips select.on{background:#111;color:#fff}
+.chipb{min-height:38px;min-width:44px;padding:0 12px;border-radius:999px;background:var(--soft);font-weight:600;font-size:14px}
+.chipb.on.run{background:var(--blue);color:#fff}
+.chipb.on.sp{background:var(--lime);box-shadow:inset 0 0 0 1.5px #86a10f}
+.bsess{padding:0;overflow:hidden}
+.bsess.open{padding-bottom:16px}
+.bsess>*:not(.bhead){margin-left:16px;margin-right:16px}
+.bhead{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:16px;text-align:left}
+.bhead small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.bhead b{font-size:17px}
+.chev{font-size:24px;line-height:1;color:var(--mute);width:28px;text-align:center}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.bin{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.bin.wide{grid-column:1/-1}
+.bin input,.bin select{padding:9px 10px;border-radius:12px}
+.bif{display:flex;align-items:center;gap:4px}
+.bif i{font-style:normal;font-weight:500;color:var(--mute);font-size:12px}
+.bex{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:10px}
+.bexh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bexh b{font-size:15px}
+.bord{display:flex;gap:4px;flex:none}
+.icon-btn.sm{width:34px;height:34px;font-size:16px;box-shadow:none}
+.icon-btn:disabled{opacity:.35}
+.bmore{margin-top:8px}
+.bmore summary{font-size:14px;color:var(--mute);cursor:pointer;padding:6px 0}
+.pills.sm{gap:6px}
+.pills.sm .pill{min-height:34px;padding:0 12px;font-size:13px}
+.pill.on{background:#111;color:#fff}
+.bpick{margin-top:12px;padding:12px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid var(--line)}
+.bplist{display:flex;flex-direction:column;max-height:300px;overflow:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
+.bplist button{text-align:left;padding:10px 4px;border-top:1px solid var(--line)}
+.bplist button small{display:block;color:var(--mute);font-size:12px}
+.brun{padding:10px 0;border-top:1px solid var(--line)}
+.brun:first-child{border-top:0;padding-top:0}
+.seg.sm button{min-height:32px;padding:0 10px;font-size:13px}
+.bwk{padding:10px 0 4px;border-top:1px solid var(--line);margin-top:6px}
+.bsport .bgrid{grid-template-columns:64px 1fr 1fr}
+.bdbar{position:fixed;left:50%;transform:translate(-50%,140%);bottom:calc(82px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),470px);display:flex;gap:8px;padding:8px;border-radius:999px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:0 10px 30px rgba(0,0,0,.12);transition:transform .35s var(--out);z-index:40}
+.bdbar.on{transform:translate(-50%,0)}
+.bdbar .btn{flex:1;min-height:46px}
+/* friends */
+.fb li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);list-style:none}
+.fb{margin:0;padding:0}
+.fb li:first-child{border-top:0}
+.fb .rk{width:22px;font-weight:800;color:var(--mute);text-align:center}
+.fb .fav{width:48px;height:48px;flex:none}
+.fb .fav svg{width:100%;height:100%}
+.fb .fm{flex:1;min-width:0}
+.fb .fm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb .fm small{color:var(--mute);font-size:13px}
+.fb .fbar{height:6px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}
+.fb .fbar i{display:block;height:100%;background:var(--lime);border-radius:9px}
+.fb li.me{background:rgba(200,238,39,.12);border-radius:14px;padding-left:6px;padding-right:6px}
+.cheerbtn{min-height:38px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:18px}
+.cheerbtn.on{background:var(--lime)}
+.req{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.req:first-child{border-top:0}
+.req small{display:block;color:var(--mute);font-size:13px}
+.invite{display:flex;gap:8px;align-items:center}
+.invite input{flex:1;font-size:14px}

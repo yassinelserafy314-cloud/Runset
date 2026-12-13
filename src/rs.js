@@ -5,6 +5,7 @@ const URL_='https://rqkwcvilkpokxackjhvo.supabase.co';
 const KEY='sb_publishable_vk0A7rlKZdQPPo3rFPj8Xw_HfgIKndc';
 const sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let user=null;
+try{const iv=new URLSearchParams(location.search).get('invite');if(iv&&/^[a-f0-9]{6,32}$/.test(iv)){localStorage.setItem('rs_invite',iv);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
 
 /* ---------- local cache, so the app opens instantly and offline ---------- */
 const ck=p=>'rs:'+user.id+':'+p;
@@ -80,7 +81,7 @@ function authScreen(mode){
     const el=document.createElement('div');el.id='rsAuth';document.body.appendChild(el);
     const draw=(msg,isErr)=>{
       const t={in:['Sign in','Welcome back.','Sign in'],up:['Create your account','Train, level up your pup, and compare with friends.','Create account'],reset:['Reset password','We’ll email you a link to set a new one.','Send link'],newpw:['Set a new password','Choose a password with at least 8 characters.','Save password']}[m];
-      el.innerHTML=`<form class="box" novalidate><img src="icon-wordmark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>
+      el.innerHTML=`<form class="box" novalidate><img src="${window.RS_BASE||''}icon-wordmark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>
         ${m==='up'?'<input name="name" autocomplete="given-name" placeholder="First name" maxlength="24" required>':''}
         ${m!=='newpw'?'<input name="email" type="email" autocomplete="email" placeholder="Email" required>':''}
         ${m!=='reset'?`<input name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="Password" minlength="8" required>`:''}
@@ -120,11 +121,12 @@ window.RS={
     const{data}=await sb.auth.getSession();
     if(recovering||/type=recovery/.test(location.hash)){user=data.session&&data.session.user;await authScreen('newpw')}
     else if(data.session)user=data.session.user;
-    else await authScreen('in');
+    else{let iv=null;try{iv=localStorage.getItem('rs_invite')}catch(e){}await authScreen(iv?'up':'in')}
     if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
     return{doc,collection};
   },
   email(){return user?user.email:''},
+  uid(){return user?user.id:null},
   async signOut(){await sb.auth.signOut();cclear();location.hash='';location.reload()}
 };
 })();

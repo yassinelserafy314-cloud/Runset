@@ -1,0 +1,372 @@
+// Runset connector: an MCP server that lets each person's Claude read and edit
+// their own Runset training, within fixed limits. Every request runs as the
+// signed-in user, so the database's row-level security applies.
+import { McpServer } from 'npm:@modelcontextprotocol/sdk@1.25.3/server/mcp.js'
+import { WebStandardStreamableHTTPServerTransport } from 'npm:@modelcontextprotocol/sdk@1.25.3/server/webStandardStreamableHttp.js'
+import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { z } from 'npm:zod@3.25.76'
+
+const SB_URL = Deno.env.get('SUPABASE_URL')!
+const SB_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
+const PUBLIC_URL = Deno.env.get('RUNSET_PUBLIC_URL') || (SB_URL.replace(/\/$/, '') + '/functions/v1/mcp')
+const AUTH_ISSUER = Deno.env.get('RUNSET_AUTH_ISSUER') || (SB_URL.replace(/\/$/, '') + '/auth/v1')
+const APP_URL = 'https://yassinelserafy314-cloud.github.io/Runset/'
+
+// ---------- limits (same as the app's builder) ----------
+const LIM = { sets: [1, 12], reps: 100, rest: [0, 600], sessionMin: 180, runMin: 240, weeks: [1, 24] } as const
+const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const CORE = ['run', 'gym', 'task']
+const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times']
+const RESERVED = ['run', 'gym', 'task', 'tasks', 'times', 'check', 'habits', 'water', 'date', 'desk', 'sports', 'mv', 'fr', 'moved', 'from']
+const MUSCLES = ['chest', 'shoulders', 'reardelts', 'triceps', 'biceps', 'forearms', 'lats', 'upperback', 'lowerback', 'core', 'obliques', 'glutes', 'quads', 'hamstrings', 'calves'] as const
+
+type Json = any
+const pd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
+const ds = (d: Date) => d.toISOString().slice(0, 10)
+const addD = (s: string, n: number) => { const d = pd(s); d.setUTCDate(d.getUTCDate() + n); return ds(d) }
+const diff = (a: string, b: string) => Math.round((pd(b).getTime() - pd(a).getTime()) / 864e5)
+const slug = (t: string) => String(t || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30)
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+const ok = (o: unknown) => ({ content: [{ type: 'text' as const, text: typeof o === 'string' ? o : JSON.stringify(o, null, 1) }] })
+const fail = (msg: string) => ({ isError: true, content: [{ type: 'text' as const, text: msg }] })
+
+// ---------- program helpers (mirror the app) ----------
+function sportsOf(c: Json): Json[] {
+  if (Array.isArray(c.sports)) return c.sports
+  const d = c.tennisDays
+  return d && d.length ? [{ id: 'tennis', name: 'Tennis', emoji: '🎾', days: d, time: '07:00', min: 90 }] : []
+}
+function runFor(c: Json, date: string) {
+  const w = Math.floor(diff(c.start, date) / 7), d = pd(date).getUTCDay()
+  if (c.boss && w === c.boss.week - 1 && d === c.boss.day) return { boss: true, ...c.boss }
+  const runs = c.runs || []; if (!runs.length) return null
+  return runs[Math.min(Math.max(w, 0), runs.length - 1)]
+}
+function runText(r: Json) {
+  if (!r) return 'Run'
+  if (r.boss) return r.title || 'Run test'
+  if (r.steady) return `${r.min} min steady run`
+  return `${r.reps} × (run ${+(r.run / 60).toFixed(2)} min, walk ${+(r.walk / 60).toFixed(2)} min) after ${Math.round((r.warm || 300) / 60)} min warm-up`
+}
+function runTotal(r: Json) { return r.steady ? Math.round((r.warm || 0) / 60 + (+r.min || 0)) : Math.round(((r.warm || 0) + (r.reps || 0) * ((r.run || 0) + (r.walk || 0))) / 60) }
+function estMin(sess: Json) { let s = 480; (sess.exercises || []).forEach((e: Json) => { s += (e.sets || 3) * (40 + (+e.rest || 60)) }); return Math.round(s / 60) }
+function planFor(c: Json, set: Json, date: string) {
+  if (!c || !c.start || diff(c.start, date) < 0) return []
+  const d = pd(date).getUTCDay(), ov = (c.overrides || {})[date] || {}, uo = ((set && set.dayOv) || {})[date] || {}
+  const it: Json[] = []
+  const run = 'run' in uo ? uo.run : 'run' in ov ? ov.run : (c.runDays || []).includes(d)
+  const gym = 'gym' in ov ? ov.gym : (c.gymDays && c.gymDays[d])
+  if (run) it.push({ kind: 'run', name: runText(runFor(c, date)) })
+  sportsOf(c).forEach(x => { const on = x.id in uo ? uo[x.id] : x.id in ov ? ov[x.id] : (x.days || []).includes(d); if (on) it.push({ kind: 'sport', sport_id: x.id, name: x.name }) })
+  if (gym && c.sessions && c.sessions[gym]) it.push({ kind: 'gym', session_key: gym, name: c.sessions[gym].name })
+  ;(ov.tasks || []).forEach((t: Json) => it.push({ kind: 'task', name: t.title }))
+  return it
+}
+function isDone(l: Json, p: Json) {
+  if (!l) return false
+  if (p.kind === 'gym') return !!(l.gym && l.gym.done)
+  if (p.kind === 'run') return !!(l.run && l.run.done)
+  if (p.kind === 'sport') return !!(l[p.sport_id] && l[p.sport_id].done)
+  return false
+}
+function summarizeLog(l: Json, c: Json) {
+  const out: string[] = []
+  if (l.gym) { let n = 0; Object.values(l.gym.sets || {}).forEach((a: Json) => (a || []).forEach((x: Json) => { if (x && x.done) n++ })); out.push(`gym ${c.sessions?.[l.gym.session]?.name || l.gym.session}: ${n} sets${l.gym.done ? ', finished' : ''}`) }
+  if (l.run && l.run.done) out.push(`run ${l.run.km ? l.run.km + ' km' : ''} ${l.run.min ? l.run.min + ' min' : ''}${l.run.rpe ? ' effort ' + l.run.rpe + '/10' : ''}`.trim())
+  for (const k in l) if (!NONSP.includes(k) && l[k] && l[k].done) out.push(`${sportsOf(c).find(x => x.id === k)?.name || k} ${l[k].min || ''} min${l[k].rating ? ' rated ' + l[k].rating + '/5' : ''}`)
+  if (l.check && Object.keys(l.check).length) out.push('check-in ' + JSON.stringify(l.check))
+  return out.join('; ')
+}
+
+// ---------- data access as the user ----------
+async function load(sb: SupabaseClient, uid: string) {
+  const [p, s] = await Promise.all([
+    sb.from('programs').select('data,version').eq('user_id', uid).maybeSingle(),
+    sb.from('settings').select('data,version').eq('user_id', uid).maybeSingle()])
+  if (p.error) throw new Error(p.error.message)
+  if (s.error) throw new Error(s.error.message)
+  return { c: (p.data && p.data.data) || {}, set: (s.data && s.data.data) || {} }
+}
+async function saveProgram(sb: SupabaseClient, uid: string, c: Json) {
+  const r = await sb.from('programs').upsert({ user_id: uid, data: c }, { onConflict: 'user_id' }); if (r.error) throw new Error(r.error.message)
+}
+async function saveSettings(sb: SupabaseClient, uid: string, set: Json) {
+  const r = await sb.from('settings').upsert({ user_id: uid, data: set }, { onConflict: 'user_id' }); if (r.error) throw new Error(r.error.message)
+}
+function blankProgram(start: string) {
+  return { block: 1, start, coach: '', sessions: {}, gymDays: {}, runDays: [], runs: [{ reps: 6, run: 60, walk: 90, warm: 300 }], weeks: [{ rir: 3, note: '' }, { rir: 3, note: '' }, { rir: 2, note: '' }, { rir: 3, deload: true, note: 'Lighter week.' }], sports: [], habits: [{ id: 'water', name: 'Water goal' }, { id: 'sleep', name: '7+ h sleep' }], desk: [], warmup: [], overrides: {} }
+}
+function materialize(c: Json) { if (!Array.isArray(c.sports)) { c.sports = sportsOf(c); delete c.tennisDays; if (c.times) delete c.times.tennis } return c }
+
+// ---------- schemas ----------
+const exerciseIn = z.object({
+  name: z.string().min(1).max(40),
+  sets: z.number().int().min(LIM.sets[0]).max(LIM.sets[1]),
+  target: z.string().max(24).describe('Reps or time per set, e.g. "8–10", "12 each side", "40 sec"'),
+  rest_sec: z.number().int().min(LIM.rest[0]).max(LIM.rest[1]),
+  track: z.enum(['kg,reps', 'reps', 'sec', 'kg,sec']).default('kg,reps'),
+  muscles: z.array(z.enum(MUSCLES)).max(6).default([]),
+  cue: z.string().max(160).default(''),
+})
+const runWeekIn = z.union([
+  z.object({ type: z.literal('intervals'), repeats: z.number().int().min(1).max(50), run_min: z.number().min(0.1).max(120), walk_min: z.number().min(0).max(30), warm_up_min: z.number().min(0).max(30).default(5) }),
+  z.object({ type: z.literal('steady'), minutes: z.number().int().min(5).max(LIM.runMin), warm_up_min: z.number().min(0).max(30).default(5) }),
+])
+function toRun(r: Json) {
+  return r.type === 'steady' ? { steady: true, min: r.minutes, warm: Math.round(r.warm_up_min * 60) }
+    : { reps: r.repeats, run: Math.round(r.run_min * 60), walk: Math.round(r.walk_min * 60), warm: Math.round(r.warm_up_min * 60) }
+}
+function checkRunRamp(runs: Json[], days: number) {
+  for (let i = 1; i < runs.length; i++) {
+    const a = runTotal(runs[i - 1]) * Math.max(days, 1), b = runTotal(runs[i]) * Math.max(days, 1)
+    if (b > a * 1.1 && b - a > 5 * Math.max(days, 1)) return `Week ${i + 1} raises weekly running from ${a} to ${b} min, more than 10%. Keep each week within about 10% of the one before.`
+  }
+  for (let i = 0; i < runs.length; i++) if (runTotal(runs[i]) > LIM.runMin) return `Week ${i + 1} run is over ${LIM.runMin} minutes.`
+  return null
+}
+function buildSession(c: Json, name: string, focus: string, exs: Json[]) {
+  const known = new Map<string, Json>()
+  Object.values(c.sessions || {}).forEach((s: Json) => (s.exercises || []).forEach((e: Json) => known.set(e.name.toLowerCase(), e)))
+  ;(c.custom || []).forEach((e: Json) => known.set(e.name.toLowerCase(), e))
+  const exercises = exs.map(e => {
+    const prev = known.get(e.name.toLowerCase())
+    const t = String(e.target).replace(/\d+/g, (n: string) => String(Math.min(+n, LIM.reps)))
+    return { id: prev ? prev.id : 'c-' + slug(e.name), name: e.name, sets: e.sets, target: t, rest: e.rest_sec, fields: e.track.split(','),
+      muscles: e.muscles.length ? e.muscles : (prev?.muscles || []), cue: e.cue || prev?.cue || '', targets: (e.muscles.length ? e.muscles : (prev?.muscles || [])).slice(0, 3).join(', ') }
+  })
+  return { name, short: name.slice(0, 14), focus, length: '', exercises }
+}
+
+// ---------- the server ----------
+function makeServer(sb: SupabaseClient, uid: string) {
+  const server = new McpServer({ name: 'runset', version: '1.0.0' }, {
+    instructions: `Runset is the user's training app (${APP_URL}). You act as their coach. Read with get_overview before changing anything. Dates are YYYY-MM-DD in the user's local time. Program edits apply immediately in their app. Limits: sets 1–12, reps up to 100, rest up to 10 min, gym sessions up to 3 hours, runs up to 4 hours, weekly running time should rise by no more than about 10% week to week. You cannot delete history, change sharing settings, or add friends.`,
+  })
+
+  server.registerTool('get_overview', {
+    title: 'Read my plan and progress',
+    description: 'The user\'s program (block, weekly pattern, gym sessions, runs, sports), this week\'s plan with what is done, and the last 14 days of logs. Call this first.',
+    inputSchema: { today: isoDate.describe('The user\'s current local date') },
+    annotations: { readOnlyHint: true },
+  }, async ({ today }) => {
+    const { c, set } = await load(sb, uid)
+    if (!c.start) return ok({ note: 'No program yet. Use write_block to create one.', name: set.name || null })
+    const sp = sportsOf(c)
+    const ws = addD(today, -((pd(today).getUTCDay() + 6) % 7))
+    const logsR = await sb.from('logs').select('day,data').eq('user_id', uid).gte('day', addD(today, -14)).lte('day', addD(ws, 6)).order('day')
+    if (logsR.error) throw new Error(logsR.error.message)
+    const logs: Record<string, Json> = {}; (logsR.data || []).forEach((r: Json) => { logs[r.day] = r.data })
+    const week = Array.from({ length: 7 }, (_, i) => { const d = addD(ws, i); return { date: d, day: DOW[pd(d).getUTCDay()], items: planFor(c, set, d).map(p => ({ ...p, done: isDone(logs[d], p) })) } })
+    const w = Math.floor(diff(c.start, today) / 7)
+    return ok({
+      name: set.name || null, today, block: c.block, block_start: c.start, block_week: w + 1, weeks_in_block: (c.weeks || []).length,
+      this_week_settings: (c.weeks || [])[Math.min(Math.max(w, 0), (c.weeks || []).length - 1)] || null,
+      weekly_pattern: DOW.map((n, d) => ({ day: n, gym: c.gymDays?.[d] || null, run: (c.runDays || []).includes(d), sports: sp.filter(x => (x.days || []).includes(d)).map(x => x.name) })),
+      gym_sessions: Object.fromEntries(Object.entries(c.sessions || {}).map(([k, s]: [string, Json]) => [k, { name: s.name, focus: s.focus, about_min: estMin(s), exercises: (s.exercises || []).map((e: Json) => `${e.name}: ${e.sets} × ${e.target}, rest ${e.rest}s`) }])),
+      runs_by_week: (c.runs || []).map((r: Json, i: number) => ({ week: i + 1, plan: runText(r), total_min: runTotal(r) })),
+      sports: sp.map(x => ({ id: x.id, name: x.name, days: (x.days || []).map((d: number) => DOW[d]), time: x.time, minutes: x.min })),
+      this_week: week,
+      last_14_days: Object.entries(logs).filter(([d]) => d <= today).map(([d, l]) => ({ date: d, summary: summarizeLog(l, c) })).filter(x => x.summary),
+      coach_note: c.coach || '',
+    })
+  })
+
+  server.registerTool('log_session', {
+    title: 'Log a session',
+    description: 'Mark a run, sport or gym session done on a date, with optional details. Does not delete anything.',
+    inputSchema: {
+      date: isoDate, kind: z.enum(['run', 'sport', 'gym']),
+      sport_id: z.string().max(40).optional().describe('For kind=sport: the sport id from get_overview'),
+      km: z.number().min(0).max(100).optional(), minutes: z.number().int().min(1).max(600).optional(),
+      effort: z.number().int().min(1).max(10).optional().describe('Run effort 1–10'),
+      rating: z.number().int().min(1).max(5).optional().describe('Sport: how it went 1–5'),
+      notes: z.string().max(80).optional().describe('Sport: what they worked on'),
+    },
+  }, async (a) => {
+    const { c } = await load(sb, uid)
+    const r = await sb.from('logs').select('data').eq('user_id', uid).eq('day', a.date).maybeSingle()
+    if (r.error) throw new Error(r.error.message)
+    const l: Json = (r.data && r.data.data) || { date: a.date }
+    if (a.kind === 'run') { l.run = { ...(l.run || {}), done: true, ts: l.run?.ts || Date.now(), ...(a.km != null ? { km: a.km } : {}), ...(a.minutes != null ? { min: a.minutes } : {}), ...(a.effort != null ? { rpe: a.effort } : {}), src: 'claude' } }
+    else if (a.kind === 'sport') {
+      const sp = sportsOf(c).find(x => x.id === a.sport_id); if (!sp) return fail('Unknown sport_id. Call get_overview for the list.')
+      l[sp.id] = { ...(l[sp.id] || {}), done: true, ts: l[sp.id]?.ts || Date.now(), min: a.minutes ?? l[sp.id]?.min ?? sp.min ?? 60, ...(a.rating != null ? { rating: a.rating } : {}), ...(a.notes ? { focus: a.notes } : {}) }
+    } else {
+      const key = (planFor(c, {}, a.date).find(p => p.kind === 'gym') || {}).session_key
+      l.gym = { ...(l.gym || { session: key, sets: {} }), done: true, ts: l.gym?.ts || Date.now() }
+    }
+    const w = await sb.from('logs').upsert({ user_id: uid, day: a.date, data: l }, { onConflict: 'user_id,day' }); if (w.error) throw new Error(w.error.message)
+    return ok(`Logged ${a.kind} on ${a.date}.`)
+  })
+
+  server.registerTool('change_day', {
+    title: 'Change a day',
+    description: 'One-off change on a date that is today or later: cancel, add, or move a run or sport; or set which gym session (or none) that day.',
+    inputSchema: {
+      date: isoDate, today: isoDate.describe('The user\'s current local date'),
+      action: z.enum(['cancel', 'add', 'move', 'reset']), kind: z.enum(['run', 'sport', 'gym']),
+      sport_id: z.string().max(40).optional(), to_date: isoDate.optional().describe('For move'),
+      gym_session_key: z.string().max(20).optional().describe('For kind=gym with action=add'),
+    },
+  }, async (a) => {
+    if (a.date < a.today || (a.to_date && a.to_date < a.today)) return fail('Only today or later can be changed.')
+    const { c, set } = await load(sb, uid)
+    if (a.kind === 'gym') {
+      materialize(c); c.overrides = c.overrides || {}; const ov = { ...(c.overrides[a.date] || {}) }
+      if (a.action === 'reset') delete ov.gym
+      else if (a.action === 'cancel') ov.gym = null
+      else if (a.action === 'add') { if (!a.gym_session_key || !c.sessions?.[a.gym_session_key]) return fail('Give a gym_session_key from get_overview.'); ov.gym = a.gym_session_key }
+      else if (a.action === 'move') { if (!a.to_date) return fail('to_date is required to move.'); const k = planFor(c, set, a.date).find(p => p.kind === 'gym')?.session_key; if (!k) return fail('No gym session on that date.'); ov.gym = null; c.overrides[a.to_date] = { ...(c.overrides[a.to_date] || {}), gym: k } }
+      if (Object.keys(ov).length) c.overrides[a.date] = ov; else delete c.overrides[a.date]
+      await saveProgram(sb, uid, c); return ok(`Gym ${a.action} on ${a.date} saved.`)
+    }
+    const id = a.kind === 'run' ? 'run' : a.sport_id
+    if (a.kind === 'sport' && !sportsOf(c).some(x => x.id === id)) return fail('Unknown sport_id. Call get_overview for the list.')
+    const all = { ...(set.dayOv || {}) }
+    const patch = (d: string, p: Json) => { const cur = { ...(all[d] || {}), ...p }; Object.keys(cur).forEach(k => { if (cur[k] == null) delete cur[k] }); if (Object.keys(cur).length) all[d] = cur; else delete all[d] }
+    const mapSet = (d: string, key: 'mv' | 'fr', v: string | null) => { const m = { ...((all[d] || {})[key] || {}) }; if (v == null) delete m[id!]; else m[id!] = v; return Object.keys(m).length ? m : null }
+    if (a.action === 'cancel') patch(a.date, { [id!]: false })
+    else if (a.action === 'add') patch(a.date, { [id!]: true })
+    else if (a.action === 'reset') patch(a.date, { [id!]: null, ...(id !== 'run' ? { mv: mapSet(a.date, 'mv', null), fr: mapSet(a.date, 'fr', null) } : {}) })
+    else { if (!a.to_date) return fail('to_date is required to move.')
+      if (id === 'run') { patch(a.date, { run: false }); patch(a.to_date, { run: true }) }
+      else { patch(a.date, { [id!]: false, mv: mapSet(a.date, 'mv', a.to_date) }); patch(a.to_date, { [id!]: true, fr: mapSet(a.to_date, 'fr', a.date) }) } }
+    await saveSettings(sb, uid, { ...set, dayOv: all })
+    return ok(`${a.kind === 'run' ? 'Run' : sportsOf(c).find(x => x.id === id)!.name} ${a.action} on ${a.date}${a.to_date ? ' → ' + a.to_date : ''} saved.`)
+  })
+
+  server.registerTool('save_gym_session', {
+    title: 'Create or edit a gym session',
+    description: 'Create a new gym session or replace an existing one (by key). Exercise names that already exist keep their history and progression.',
+    inputSchema: { key: z.string().regex(/^[A-Za-z0-9]{1,8}$/).optional().describe('Existing key to replace, e.g. "A". Omit to create.'),
+      name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20) },
+  }, async (a) => {
+    const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
+    materialize(c); c.sessions = c.sessions || {}
+    let key = a.key; if (!key) { let n = Object.keys(c.sessions).length + 1; do { key = 'S' + n++ } while (c.sessions[key]) }
+    const s = buildSession(c, a.name, a.focus, a.exercises)
+    if (estMin(s) > LIM.sessionMin) return fail(`That session would take about ${estMin(s)} minutes. Keep it under 3 hours.`)
+    c.sessions[key!] = s; await saveProgram(sb, uid, c)
+    return ok(`Saved gym session ${key} "${a.name}" (about ${estMin(s)} min). ${a.key ? '' : 'Use set_weekly_pattern to put it on a day.'}`)
+  })
+
+  server.registerTool('swap_exercise', {
+    title: 'Swap an exercise',
+    description: 'Replace one exercise in a gym session with another, keeping sets, target and rest unless given.',
+    inputSchema: { session_key: z.string().max(8), old_name: z.string().max(40), new_exercise: exerciseIn.partial().extend({ name: z.string().min(1).max(40) }) },
+  }, async (a) => {
+    const { c } = await load(sb, uid); const s = c.sessions?.[a.session_key]; if (!s) return fail('Unknown session_key.')
+    const i = (s.exercises || []).findIndex((e: Json) => e.name.toLowerCase() === a.old_name.toLowerCase()); if (i < 0) return fail('That exercise is not in the session.')
+    const old = s.exercises[i]
+    const merged = { name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '' }
+    materialize(c); s.exercises[i] = buildSession(c, s.name, s.focus, [exerciseIn.parse(merged)]).exercises[0]
+    await saveProgram(sb, uid, c); return ok(`Swapped ${old.name} for ${a.new_exercise.name} in ${s.name}.`)
+  })
+
+  server.registerTool('set_weekly_pattern', {
+    title: 'Set the weekly pattern',
+    description: 'Which gym session, runs and sports happen on each weekday. Days are 0=Sunday … 6=Saturday. Only the parts you pass are changed.',
+    inputSchema: {
+      gym_days: z.record(z.enum(['0', '1', '2', '3', '4', '5', '6']), z.string().max(8).nullable()).optional().describe('e.g. {"0":"A","2":"B","4":null}'),
+      run_days: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+      sport_days: z.record(z.string().max(40), z.array(z.number().int().min(0).max(6)).max(7)).optional().describe('sport_id → days'),
+    },
+  }, async (a) => {
+    const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
+    materialize(c); c.gymDays = c.gymDays || {}
+    if (a.gym_days) for (const [d, k] of Object.entries(a.gym_days)) { if (k == null) delete c.gymDays[d]; else { if (!c.sessions?.[k]) return fail(`Unknown session ${k}.`); c.gymDays[d] = k } }
+    if (a.run_days) c.runDays = [...new Set(a.run_days)].sort()
+    if (a.sport_days) for (const [id, days] of Object.entries(a.sport_days)) { const x = c.sports.find((s: Json) => s.id === id); if (!x) return fail(`Unknown sport ${id}.`); x.days = [...new Set(days)].sort() }
+    await saveProgram(sb, uid, c); return ok('Weekly pattern saved.')
+  })
+
+  server.registerTool('set_runs', {
+    title: 'Set the run plan',
+    description: 'The run for each week of the block (week 1 first). Weekly running time may rise by about 10% at most from one week to the next.',
+    inputSchema: { weeks: z.array(runWeekIn).min(1).max(LIM.weeks[1]) },
+  }, async (a) => {
+    const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
+    const runs = a.weeks.map(toRun); const err = checkRunRamp(runs, (c.runDays || []).length); if (err) return fail(err)
+    materialize(c); c.runs = runs; await saveProgram(sb, uid, c); return ok(`Run plan saved for ${runs.length} weeks.`)
+  })
+
+  server.registerTool('manage_sport', {
+    title: 'Add, edit or remove a sport',
+    description: 'Each person adds their own sports (tennis, padel, football…). Removing a sport keeps its past logs.',
+    inputSchema: { action: z.enum(['add', 'update', 'remove']), sport_id: z.string().max(40).optional(),
+      name: z.string().min(1).max(24).optional(), emoji: z.string().max(8).optional(), days: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+      time: z.string().regex(/^\d{2}:\d{2}$/).optional(), minutes: z.number().int().min(5).max(600).optional(), place: z.string().max(40).optional() },
+  }, async (a) => {
+    const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
+    materialize(c)
+    if (a.action === 'add') { if (!a.name) return fail('name is required.'); let id = slug(a.name) || 'sport'; if (RESERVED.includes(id) || c.sports.some((x: Json) => x.id === id)) id = 's-' + id + '-' + Math.random().toString(36).slice(2, 5)
+      c.sports.push({ id, name: a.name, emoji: a.emoji || '🏅', days: a.days || [], time: a.time || '18:00', min: a.minutes || 60, place: a.place || '' }) }
+    else { const x = c.sports.find((s: Json) => s.id === a.sport_id); if (!x) return fail('Unknown sport_id.')
+      if (a.action === 'remove') c.sports = c.sports.filter((s: Json) => s !== x)
+      else Object.assign(x, { ...(a.name ? { name: a.name } : {}), ...(a.emoji ? { emoji: a.emoji } : {}), ...(a.days ? { days: a.days } : {}), ...(a.time ? { time: a.time } : {}), ...(a.minutes ? { min: a.minutes } : {}), ...(a.place != null ? { place: a.place } : {}) }) }
+    await saveProgram(sb, uid, c); return ok(`Sport ${a.action} saved.`)
+  })
+
+  server.registerTool('write_block', {
+    title: 'Write a new training block',
+    description: 'Start a new block of several weeks: weeks with reps-in-reserve and notes, the weekly pattern, runs, and optionally replace the gym sessions. Keeps sports, habits and history.',
+    inputSchema: {
+      start: isoDate.describe('First day of the block'), coach_note: z.string().max(400).default(''),
+      weeks: z.array(z.object({ reps_in_reserve: z.number().int().min(0).max(5), lighter: z.boolean().default(false), note: z.string().max(140).default('') })).min(LIM.weeks[0]).max(LIM.weeks[1]),
+      runs: z.array(runWeekIn).min(1).max(LIM.weeks[1]), run_days: z.array(z.number().int().min(0).max(6)).max(7),
+      gym_sessions: z.record(z.string().regex(/^[A-Za-z0-9]{1,8}$/), z.object({ name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20) })).optional(),
+      gym_days: z.record(z.enum(['0', '1', '2', '3', '4', '5', '6']), z.string().max(8)).default({}),
+    },
+  }, async (a) => {
+    const cur = (await load(sb, uid)).c
+    const c = cur.start ? materialize(cur) : blankProgram(a.start)
+    const runs = a.runs.map(toRun); const err = checkRunRamp(runs, a.run_days.length); if (err) return fail(err)
+    if (a.gym_sessions) { const ns: Json = {}; for (const [k, s] of Object.entries(a.gym_sessions)) { const b = buildSession(c, s.name, s.focus, s.exercises); if (estMin(b) > LIM.sessionMin) return fail(`${s.name} would take about ${estMin(b)} min; keep it under 3 hours.`); ns[k] = b } c.sessions = ns }
+    for (const k of Object.values(a.gym_days)) if (!c.sessions?.[k]) return fail(`gym_days uses unknown session ${k}.`)
+    Object.assign(c, { block: cur.start ? (cur.block || 1) + (a.start > cur.start ? 1 : 0) : 1, start: a.start, coach: a.coach_note, runs, runDays: [...new Set(a.run_days)].sort(), gymDays: a.gym_days,
+      weeks: a.weeks.map(w => ({ rir: w.reps_in_reserve, ...(w.lighter ? { deload: true } : {}), note: w.note })), overrides: {} })
+    delete c.boss
+    await saveProgram(sb, uid, c); return ok(`Block ${c.block} saved, starting ${a.start}, ${a.weeks.length} weeks.`)
+  })
+
+  server.registerTool('friends_board', {
+    title: 'See the friends board',
+    description: 'This week\'s level, streak and sessions done for the user and their friends. Read only; shows only what each friend shares.',
+    inputSchema: {}, annotations: { readOnlyHint: true },
+  }, async () => {
+    const r = await sb.rpc('friend_board'); if (r.error) throw new Error(r.error.message)
+    return ok((r.data || []).map((x: Json) => ({ name: x.is_me ? 'You' : x.name, level: x.level, streak_weeks: x.streak, this_week: `${x.week_done}/${x.week_planned}`, week_start: x.week_start, last_session: x.last_session?.text || null })))
+  })
+
+  return server
+}
+
+// ---------- HTTP: discovery, auth, MCP ----------
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id, accept', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Expose-Headers': 'WWW-Authenticate, Mcp-Session-Id' }
+const metaURL = PUBLIC_URL + '/.well-known/oauth-protected-resource'
+function unauthorized(msg: string) {
+  return new Response(JSON.stringify({ error: 'unauthorized', error_description: msg }), { status: 401, headers: { ...cors, 'Content-Type': 'application/json', 'WWW-Authenticate': `Bearer resource_metadata="${metaURL}"` } })
+}
+
+export async function handle(req: Request): Promise<Response> {
+  const url = new URL(req.url)
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+  if (url.pathname.endsWith('/.well-known/oauth-protected-resource') || url.pathname.includes('/.well-known/oauth-protected-resource/')) {
+    return Response.json({ resource: PUBLIC_URL, authorization_servers: [AUTH_ISSUER], bearer_methods_supported: ['header'], resource_name: 'Runset' }, { headers: cors })
+  }
+  const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(.+)$/i)
+  if (!m) return unauthorized('Sign in to Runset to continue.')
+  const token = m[1]
+  const sb = createClient(SB_URL, SB_KEY, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } })
+  const { data, error } = await sb.auth.getUser(token)
+  if (error || !data?.user) return unauthorized('Your Runset sign-in has expired. Reconnect to continue.')
+  if (req.method === 'GET') return new Response(JSON.stringify({ error: 'Use POST' }), { status: 405, headers: { ...cors, Allow: 'POST' } })
+  const server = makeServer(sb, data.user.id)
+  const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
+  await server.connect(transport)
+  const res = await transport.handleRequest(req)
+  const h = new Headers(res.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v))
+  return new Response(res.body, { status: res.status, headers: h })
+}
+
+Deno.serve(handle)

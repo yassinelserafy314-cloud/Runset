@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef0ea">
+<title>Connect to Runset</title>
+<link rel="icon" type="image/png" href="../../icon-192.png">
+<style>
+:root{--bg:#eef0ea;--ink:#111;--mute:#66665f;--lime:#c8ee27;--soft:rgba(118,118,128,.12);--red:#c8331f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+img{width:180px;display:block;margin:0 auto 4px}
+h1{font-size:24px;margin:0;text-align:center}
+p{margin:0;color:var(--mute);text-align:center}
+.card{background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.card h2{font-size:15px;margin:0 0 8px}
+ul{margin:0;padding-left:20px}
+li{margin:4px 0}
+.no li::marker{content:'✕  ';color:var(--red)}
+.yes li::marker{content:'✓  ';color:#4a5e00}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:15px;cursor:pointer}
+.go{background:#111;color:#fff}
+.deny{background:var(--soft);color:var(--ink)}
+.go:disabled{opacity:.5}
+.err{color:var(--red)}
+small{color:var(--mute);font-size:13px;text-align:center;display:block}
+</style>
+<script>window.RS_BASE='../../'</script>
+<script src="../../vendor/supabase.js"></script>
+<script src="../../src/rs.js"></script>
+</head>
+<body>
+<main class="box" id="m"><img src="../../icon-wordmark.png" alt="Runset"><p>Loading…</p></main>
+<script>
+(async()=>{
+  const m=document.getElementById('m'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const id=new URLSearchParams(location.search).get('authorization_id');
+  const show=h=>{m.innerHTML='<img src="../../icon-wordmark.png" alt="Runset">'+h};
+  if(!id){show('<h1>Nothing to approve</h1><p>Open this page from Claude when you add the Runset connector.</p>');return}
+  await RS.connect();
+  const sb=RS.sb;
+  const {data,error}=await sb.auth.oauth.getAuthorizationDetails(id);
+  if(error||!data){show(`<h1>Link expired</h1><p class="err">${esc(error&&error.message||'This request is no longer valid.')}</p><p>Go back to Claude and try connecting again.</p>`);return}
+  if(!('authorization_id' in data)&&data.redirect_url){location.href=data.redirect_url;return}
+  const name=(data.client&&data.client.name)||'An app';
+  show(`<h1>Connect ${esc(name)} to Runset?</h1><p>Signed in as ${esc(RS.email())}</p>
+  <div class="card yes"><h2>It will be able to</h2><ul><li>Read your plan, logs and progress</li><li>Log sessions for you</li><li>Cancel, move or add sessions</li><li>Create and edit your workouts, runs and sports, within Runset’s limits</li><li>See your friends board</li></ul></div>
+  <div class="card no"><h2>It can’t</h2><ul><li>Delete your history or account</li><li>Change what friends can see</li><li>Add or remove friends</li><li>See other people’s private data</li></ul></div>
+  <button class="go" id="ok">Allow</button><button class="deny" id="no">Don’t allow</button>
+  <small>You can disconnect any time in Runset → Settings → Account.</small>`);
+  const act=async approve=>{document.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const r=approve?await sb.auth.oauth.approveAuthorization(id):await sb.auth.oauth.denyAuthorization(id);
+    if(r.error){show(`<h1>Something went wrong</h1><p class="err">${esc(r.error.message)}</p><p>Go back to Claude and try again.</p>`);return}
+    location.href=r.data.redirect_url};
+  document.getElementById('ok').onclick=()=>act(true);
+  document.getElementById('no').onclick=()=>act(false);
+})();
+</script>
+</body>
+</html>
