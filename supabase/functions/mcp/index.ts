@@ -338,6 +338,18 @@ function makeServer(sb: SupabaseClient, uid: string) {
     return ok((r.data || []).map((x: Json) => ({ name: x.is_me ? 'You' : x.name, level: x.level, streak_weeks: x.streak, this_week: `${x.week_done}/${x.week_planned}`, week_start: x.week_start, last_session: x.last_session?.text || null })))
   })
 
+  server.registerTool('get_recovery', {
+    title: 'Read recovery, strain and sleep',
+    description: 'Daily Whoop data synced into Runset: recovery % (green 67+, yellow 34-66, red under 34), HRV (ms), resting HR, sleep hours and performance, day strain, and Whoop workouts. Use it to adjust today\'s session intensity or spot trends. Empty if the user has not connected Whoop in Runset Settings.',
+    inputSchema: { start: isoDate, end: isoDate },
+    annotations: { readOnlyHint: true },
+  }, async (a) => {
+    const r = await sb.from('health_daily').select('day,recovery,hrv,rhr,spo2,skin_temp,strain,sleep_hours,sleep_perf,sleep_need_hours,resp_rate,workouts,calibrating').eq('user_id', uid).gte('day', a.start).lte('day', a.end).order('day')
+    if (r.error) throw new Error(r.error.message)
+    if (!r.data?.length) return ok('No Whoop data for those dates. The user can connect Whoop in Runset: Settings → Account → Whoop.')
+    return ok(r.data)
+  })
+
   return server
 }
 
