@@ -1334,7 +1334,7 @@ async function loadFriends(force){
   }catch(x){FR.err='Couldn’t load friends. Check your connection.'}
   FR.loading=false;if(['friends','today','chat'].includes(S.view))safeRender();
 }
-function inviteURL(){return FR.invite?location.origin+location.pathname+'?invite='+FR.invite:''}
+function inviteURL(){return FR.invite?location.origin+location.pathname.replace(/index\.html$/,'')+'start/?invite='+FR.invite:''}
 
 function feedHTML(){
   if(!FR.feed.length)return`<div class="card"><p class="mute">Nothing yet. Finished sessions from you and your friends show up here.</p></div>`;
