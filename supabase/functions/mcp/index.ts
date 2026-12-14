@@ -10,7 +10,7 @@ const SB_URL = Deno.env.get('SUPABASE_URL')!
 const SB_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
 const PUBLIC_URL = Deno.env.get('RUNSET_PUBLIC_URL') || (SB_URL.replace(/\/$/, '') + '/functions/v1/mcp')
 const AUTH_ISSUER = Deno.env.get('RUNSET_AUTH_ISSUER') || (SB_URL.replace(/\/$/, '') + '/auth/v1')
-const APP_URL = 'https://yassinelserafy314-cloud.github.io/Runset/'
+const APP_URL = 'https://runset.fit/'
 
 // ---------- limits (same as the app's builder) ----------
 const LIM = { sets: [1, 12], reps: 100, rest: [0, 600], sessionMin: 180, runMin: 240, weeks: [1, 24] } as const
@@ -343,8 +343,10 @@ function makeServer(sb: SupabaseClient, uid: string) {
 
 // ---------- HTTP: discovery, auth, MCP ----------
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id, accept', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Expose-Headers': 'WWW-Authenticate, Mcp-Session-Id' }
-const metaURL = PUBLIC_URL + '/.well-known/oauth-protected-resource'
-function unauthorized(msg: string) {
+const PROXIES = ['https://mcp.runset.fit']
+function publicURL(req: Request) { const p = req.headers.get('x-runset-public-url'); return p && PROXIES.includes(p) ? p : PUBLIC_URL }
+function unauthorized(req: Request, msg: string) {
+  const metaURL = publicURL(req) + '/.well-known/oauth-protected-resource'
   return new Response(JSON.stringify({ error: 'unauthorized', error_description: msg }), { status: 401, headers: { ...cors, 'Content-Type': 'application/json', 'WWW-Authenticate': `Bearer resource_metadata="${metaURL}"` } })
 }
 
@@ -352,14 +354,14 @@ export async function handle(req: Request): Promise<Response> {
   const url = new URL(req.url)
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
   if (url.pathname.endsWith('/.well-known/oauth-protected-resource') || url.pathname.includes('/.well-known/oauth-protected-resource/')) {
-    return Response.json({ resource: PUBLIC_URL, authorization_servers: [AUTH_ISSUER], bearer_methods_supported: ['header'], resource_name: 'Runset' }, { headers: cors })
+    return Response.json({ resource: publicURL(req), authorization_servers: [AUTH_ISSUER], bearer_methods_supported: ['header'], resource_name: 'Runset' }, { headers: cors })
   }
   const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(.+)$/i)
-  if (!m) return unauthorized('Sign in to Runset to continue.')
+  if (!m) return unauthorized(req, 'Sign in to Runset to continue.')
   const token = m[1]
   const sb = createClient(SB_URL, SB_KEY, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } })
   const { data, error } = await sb.auth.getUser(token)
-  if (error || !data?.user) return unauthorized('Your Runset sign-in has expired. Reconnect to continue.')
+  if (error || !data?.user) return unauthorized(req, 'Your Runset sign-in has expired. Reconnect to continue.')
   if (req.method === 'GET') return new Response(JSON.stringify({ error: 'Use POST' }), { status: 405, headers: { ...cors, Allow: 'POST' } })
   const server = makeServer(sb, data.user.id)
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })

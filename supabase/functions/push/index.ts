@@ -4,7 +4,7 @@ import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
-const APP = 'https://yassinelserafy314-cloud.github.io/Runset/'
+const APP = 'https://runset.fit/'
 let cfg: { vapid_public: string, vapid_private: string, hook_secret: string } | null = null
 
 async function config() {

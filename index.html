@@ -1674,7 +1674,7 @@ route();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]');if(!b)return;const a=b.dataset.rs;
   const say=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2300)};
   if(a==='signout'){if(confirm('Sign out of Runset on this device?'))RS.signOut();return}
-  if(a==='copymcp'){const u='https://rqkwcvilkpokxackjhvo.supabase.co/functions/v1/mcp';try{await navigator.clipboard.writeText(u);say('Connector address copied')}catch(x){prompt('Copy this address',u)}return}
+  if(a==='copymcp'){const u='https://mcp.runset.fit';try{await navigator.clipboard.writeText(u);say('Connector address copied')}catch(x){prompt('Copy this address',u)}return}
   if(a==='push'){const st=document.getElementById('pushst'),bt=document.getElementById('pushbtn');
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
     if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){st.textContent=ios&&!standalone?'Add Runset to your Home Screen first (Share → Add to Home Screen), then open it from there and turn this on.':'This browser can’t show notifications.';return}
