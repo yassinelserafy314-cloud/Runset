@@ -107,6 +107,7 @@ const exerciseIn = z.object({
   track: z.enum(['kg,reps', 'reps', 'sec', 'kg,sec']).default('kg,reps'),
   muscles: z.array(z.enum(MUSCLES)).max(6).default([]),
   cue: z.string().max(160).default(''),
+  video: z.string().max(200).optional().describe('Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video.'),
 })
 const runWeekIn = z.union([
   z.object({ type: z.literal('intervals'), repeats: z.number().int().min(1).max(50), run_min: z.number().min(0.1).max(120), walk_min: z.number().min(0).max(30), warm_up_min: z.number().min(0).max(30).default(5) }),
@@ -132,7 +133,7 @@ function buildSession(c: Json, name: string, focus: string, exs: Json[]) {
     const prev = known.get(e.name.toLowerCase())
     const t = String(e.target).replace(/\d+/g, (n: string) => String(Math.min(+n, LIM.reps)))
     return { id: prev ? prev.id : 'c-' + slug(e.name), name: e.name, sets: e.sets, target: t, rest: e.rest_sec, fields: e.track.split(','),
-      muscles: e.muscles.length ? e.muscles : (prev?.muscles || []), cue: e.cue || prev?.cue || '', targets: (e.muscles.length ? e.muscles : (prev?.muscles || [])).slice(0, 3).join(', ') }
+      muscles: e.muscles.length ? e.muscles : (prev?.muscles || []), cue: e.cue || prev?.cue || '', ...((e.video || prev?.video) ? { video: e.video || prev.video } : {}), targets: (e.muscles.length ? e.muscles : (prev?.muscles || [])).slice(0, 3).join(', ') }
   })
   return { name, short: name.slice(0, 14), focus, length: '', exercises }
 }
@@ -258,7 +259,7 @@ function makeServer(sb: SupabaseClient, uid: string) {
     const { c } = await load(sb, uid); const s = c.sessions?.[a.session_key]; if (!s) return fail('Unknown session_key.')
     const i = (s.exercises || []).findIndex((e: Json) => e.name.toLowerCase() === a.old_name.toLowerCase()); if (i < 0) return fail('That exercise is not in the session.')
     const old = s.exercises[i]
-    const merged = { name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '' }
+    const merged = { name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '', ...(a.new_exercise.video ? { video: a.new_exercise.video } : {}) }
     materialize(c); s.exercises[i] = buildSession(c, s.name, s.focus, [exerciseIn.parse(merged)]).exercises[0]
     await saveProgram(sb, uid, c); return ok(`Swapped ${old.name} for ${a.new_exercise.name} in ${s.name}.`)
   })

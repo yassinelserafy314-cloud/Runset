@@ -120,6 +120,17 @@ details li{margin:4px 0}
 /* gym player */
 .ex{border-top:1px solid var(--line);padding:16px 0 6px}
 .ex h4{font-size:17px}
+.vbtn{display:inline-flex;align-items:center;gap:5px;border:0;background:rgba(20,22,16,.07);color:inherit;font:600 12px/1 Inter,system-ui,sans-serif;padding:6px 10px 6px 8px;border-radius:999px;margin:6px 0 2px;cursor:pointer}
+.vbtn i{width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;display:inline-block}
+.vbtn.no{opacity:.6}
+.vsh{position:fixed;inset:0;z-index:40;background:rgba(10,12,6,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:fade .25s ease}
+.vsh .sh{text-align:left}
+.vsh h2{margin:0 0 4px;font-size:22px}
+.vfr{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#111;margin:12px 0}
+.vfr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vsh .vin{display:flex;gap:8px;margin-top:8px}
+.vsh .vin input{flex:1;min-width:0}
+.vsh .lnk{font-size:13px}
 .ex .t{font-size:14px;color:var(--mute);font-weight:500}
 .ex .cue{font-size:13px;color:var(--mute);margin:2px 0 4px}
 .exm{display:flex;gap:12px;align-items:center;margin:8px 0}
@@ -907,13 +918,48 @@ function vToday(){
   app.innerHTML=h;
 }
 
+
+/* ---------- how-to videos ---------- */
+const VID={'goblet-squat':'6mf0oa2GGUc','incline-db-press':'sh5ZsRpEZCw','db-row':'ufhQhwyrx-4','db-rdl':'3USggQXRw_U','face-pull':'7z65m-qWJrA','pallof':'Te5VAYXy0wQ','farmer':'OalyeWGbRb0','lat-pulldown':'trZQjegcRx0','landmine-press':'H94pwr-7iN0','cs-row':'h2Xafysr43E','pushup':'mECzqUIDWfU','ext-rot':'vjUE_9BsPUU','db-curl':'cldwA5ljehI','rope-pushdown':'vPeQu_L-1n0','plank':'mwlp75MS6Rg','kb-swing':'yeB_J0rqc5Q','bb-rdl':'Roe2hOnzXf4','rfess':'26AroIY4eqQ','hip-thrust':'GHzDf35dl6w','calf-raise':'KRJIKsY02nE','side-plank':'44ND4bOB-T0','ab-wheel':'9ZCoAbI7uX0'};
+/* name words → library key, so friends' and custom exercises with the same move get a video too */
+const VIDN=[[/goblet/,'goblet-squat'],[/incline.*(db|dumbbell).*press/,'incline-db-press'],[/chest.?supported/,'cs-row'],[/(one|single|1).?arm.*row|(db|dumbbell) row/,'db-row'],[/barbell.*(romanian|rdl)/,'bb-rdl'],[/romanian|rdl/,'db-rdl'],[/face.?pull/,'face-pull'],[/pallof/,'pallof'],[/farmer/,'farmer'],[/pulldown/,'lat-pulldown'],[/landmine/,'landmine-press'],[/scapular/,null],[/push.?up/,'pushup'],[/external rot/,'ext-rot'],[/hammer/,null],[/(db|dumbbell|bicep).*curl/,'db-curl'],[/pushdown/,'rope-pushdown'],[/side plank/,'side-plank'],[/^plank|\bplank$/,'plank'],[/kettlebell swing|kb swing/,'kb-swing'],[/rear.?foot|bulgarian/,'rfess'],[/hip thrust/,'hip-thrust'],[/calf raise/,'calf-raise'],[/ab wheel|rollout/,'ab-wheel']];
+function ytId(v){v=String(v||'').trim();if(/^[\w-]{11}$/.test(v))return v;const m=v.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/);return m?m[1]:null}
+function vidOf(ex){if(!ex)return null;if(ex.video)return ytId(ex.video);if(VID[ex.id])return VID[ex.id];const n=String(ex.name||'').toLowerCase().replace(/^(warm-up|activation|stretch):\s*/,'');for(const[r,k]of VIDN)if(r.test(n))return k?VID[k]:null;return null}
+const vBtn=(s,ex)=>{const v=vidOf(ex);return`<button class="vbtn ${v?'':'no'}" data-vid="${esc(s)}" data-vex="${esc(ex.id)}" aria-label="How to do ${esc(ex.name)}"><i></i>${v?'How to':'Add video'}</button>`};
+function vClose(){const o=document.getElementById('vsheet');if(o)o.remove();document.removeEventListener('keydown',vKey)}
+function vKey(e){if(e.key==='Escape')vClose()}
+function vOpen(s,exId,edit){
+  vClose();const sess=S.cfg&&S.cfg.sessions&&S.cfg.sessions[s];const ex=sess&&sess.exercises.find(x=>x.id===exId);if(!ex)return;
+  const v=vidOf(ex),q=encodeURIComponent(ex.name.replace(/^(warm-up|activation|stretch):\s*/i,'')+' proper form');
+  const form=`<div class="vin"><input id="vurl" type="url" inputmode="url" placeholder="Paste a YouTube link" value="${esc(ex.video||'')}" autocomplete="off"><button class="btn acc sm" data-vsave="1">Save</button></div>`;
+  const body=v&&!edit
+    ?`<div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&modestbranding=1" title="${esc(ex.name)} how-to video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${ex.cue?`<p class="mute" style="margin:0 0 10px">${esc(ex.cue)}</p>`:''}<div class="row" style="flex-wrap:nowrap;justify-content:space-between"><button class="lnk" data-vedit="1">Use a different video</button><a class="lnk" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Open in YouTube</a></div>`
+    :`<p class="mute" style="margin:6px 0 4px">${v?'Paste a link to the video you’d rather use for this exercise.':'No video for this one yet. Find one you like on YouTube, copy its link, then paste it here.'}</p><a class="btn ghost full" style="margin-top:8px" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Search YouTube</a>${form}${ex.video?'<button class="lnk" style="margin-top:10px" data-vclear="1">Remove my link (use the default)</button>':''}`;
+  document.body.insertAdjacentHTML('beforeend',`<div class="vsh" id="vsheet" role="dialog" aria-modal="true" aria-labelledby="vT" data-s="${esc(s)}" data-ex="${esc(exId)}"><div class="sh"><div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:flex-start"><div><h2 id="vT">${esc(ex.name)}</h2><div class="mute" style="font-size:13px">${esc(ex.targets||'How to do it')}</div></div><button class="icon-btn" data-vclose="1" aria-label="Close">✕</button></div>${body}</div></div>`);
+  document.addEventListener('keydown',vKey);
+}
+async function vSave(s,exId,url){
+  const c=clone(S.cfg),ex=c.sessions[s]&&c.sessions[s].exercises.find(x=>x.id===exId);if(!ex)return;
+  if(url){const id=ytId(url);if(!id){toast('That doesn’t look like a YouTube link');return}ex.video='https://youtu.be/'+id}else delete ex.video;
+  try{await S.db.doc('config/program').set(c);S.cfg=c;toast(url?'Video saved':'Back to the default video');render();vOpen(s,exId)}catch(e){toast('Couldn’t save, try again')}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-vid],[data-vclose],[data-vedit],[data-vsave],[data-vclear],.vsh');if(!t)return;
+  if(t.dataset.vid!=null){e.preventDefault();e.stopPropagation();vOpen(t.dataset.vid,t.dataset.vex);return}
+  const sh=document.getElementById('vsheet');if(!sh)return;
+  if(t.classList.contains('vsh')){if(e.target===t)vClose();return}
+  if(t.dataset.vclose!=null){vClose();return}
+  if(t.dataset.vedit!=null){vOpen(sh.dataset.s,sh.dataset.ex,true);return}
+  if(t.dataset.vsave!=null){const u=document.getElementById('vurl');vSave(sh.dataset.s,sh.dataset.ex,(u&&u.value||'').trim());return}
+  if(t.dataset.vclear!=null){vSave(sh.dataset.s,sh.dataset.ex,'');return}
+},true);
 function gymPreview(date,s,w){
   const sess=S.cfg.sessions[s];
   let h=`<div class="pv"><div class="pvw">Warm-up · 8 min, then ${sess.exercises.length} exercises${weekCfg(w).deload?' · one set fewer this week':''}</div><ol>`;
   sess.exercises.forEach(ex=>{
     const n=setsFor(ex,w),sg=suggest(ex,date,w);
     const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';
-    h+=`<li><div class="top"><b>${esc(ex.name)}</b><span>${n} × ${esc(ex.target)}</span></div>${ex.targets?`<div class="mtg" style="font-size:13px;margin-top:2px">${esc(ex.targets)}</div>`:''}`;
+    h+=`<li><div class="top"><b>${esc(ex.name)}</b><span>${n} × ${esc(ex.target)}</span></div>${ex.targets?`<div class="mtg" style="font-size:13px;margin-top:2px">${esc(ex.targets)}</div>`:''}${vidOf(ex)?vBtn(s,ex):''}`;
     if(sg&&tgtTxt)h+=`<div class="tgt"><b class="${sg.dir==='hold'?'hold':''}">${sg.dir==='up'?'↑ ':''}${esc(tgtTxt)}</b></div>`;
     else if(!lastPerf(ex.id,date))h+=`<div style="font-size:13px;color:var(--mute);margin-top:4px">First time: start light</div>`;
     h+='</li>';
@@ -937,7 +983,7 @@ function cGym(date,s,w){
     const lastTxt=last?'Last time: '+last.sets.map(x=>(x.kg?x.kg+'×':'')+(x.reps||(x.sec?x.sec+'s':''))).join(', '):'First time: start light, the app sets targets from next time';
     const sg=suggest(ex,date,w);
     const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';
-    h+=`<div class="ex"><h4>${esc(ex.name)} <span class="t">· ${n} × ${esc(ex.target)}</span></h4><div class="exm">${(ex.muscles||[]).length?bodySVG(ex.muscles,96):''}<div>${ex.targets?`<div class="mtg">${esc(ex.targets)}</div>`:''}<div class="cue">${esc(ex.cue)}</div><div class="cue">${esc(lastTxt)}</div></div></div>`;
+    h+=`<div class="ex"><h4>${esc(ex.name)} <span class="t">· ${n} × ${esc(ex.target)}</span></h4><div class="exm">${(ex.muscles||[]).length?bodySVG(ex.muscles,96):''}<div>${ex.targets?`<div class="mtg">${esc(ex.targets)}</div>`:''}<div class="cue">${esc(ex.cue)}</div><div class="cue">${esc(lastTxt)}</div>${vBtn(s,ex)}</div></div>`;
     if(sg)h+=`<div class="tgt">${tgtTxt?`<b class="${sg.dir==='hold'?'hold':''}">${sg.dir==='up'?'↑ ':''}${esc(tgtTxt)}</b>`:''}<span>${esc(sg.note)}</span></div>`;
     for(let i=0;i<n;i++){
       const s=cur[i]||{},ls=last&&last.sets[Math.min(i,last.sets.length-1)]||{};
@@ -1209,7 +1255,7 @@ function vBuild(){
       (x.exercises||[]).forEach((e,i)=>{const n=x.exercises.length;
         h+=`<div class="bex"><div class="bexh"><b>${i+1}. ${esc(e.name)}</b><div class="bord"><button class="icon-btn sm" data-bx="exup" data-k="${esc(k)}" data-i="${i}" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="icon-btn sm" data-bx="exdn" data-k="${esc(k)}" data-i="${i}" ${i<n-1?'':'disabled'} aria-label="Move down">↓</button><button class="icon-btn sm" data-bx="exdel" data-k="${esc(k)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div></div>
         <div class="bgrid">${nIn(`sessions.${k}.exercises.${i}.sets`,e.sets,'sets','Sets')}${tIn(`sessions.${k}.exercises.${i}.target`,e.target,(e.fields||[]).includes('sec')&&!(e.fields||[]).includes('reps')?'Time':'Reps','e.g. 8–10',24,1)}${nIn(`sessions.${k}.exercises.${i}.rest`,e.rest,'rest','Rest','sec')}</div>
-        <details class="bmore"><summary>Cue and muscles</summary>${tIn(`sessions.${k}.exercises.${i}.cue`,e.cue,'Cue','How to do it well',160)}<div class="pills sm">${MUS.map(([m,lab])=>`<button class="pill ${(e.muscles||[]).includes(m)?'on':''}" data-bx="exmus" data-k="${esc(k)}" data-i="${i}" data-m="${m}">${lab}</button>`).join('')}</div></details></div>`});
+        <details class="bmore"><summary>Cue, video and muscles</summary>${tIn(`sessions.${k}.exercises.${i}.cue`,e.cue,'Cue','How to do it well',160)}${tIn(`sessions.${k}.exercises.${i}.video`,e.video,'Video link',vidOf(e)?'Has a default video; paste to replace':'Paste a YouTube link',120)}<div class="pills sm">${MUS.map(([m,lab])=>`<button class="pill ${(e.muscles||[]).includes(m)?'on':''}" data-bx="exmus" data-k="${esc(k)}" data-i="${i}" data-m="${m}">${lab}</button>`).join('')}</div></details></div>`});
       h+=`<div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-bx="pick" data-k="${esc(k)}">+ Add exercise</button><button class="btn ghost sm" style="flex:1" data-bx="delsess" data-k="${esc(k)}">Delete session</button></div>`;
       if(S.bdPick===k)h+=pickerHTML(k);
     }
