@@ -90,6 +90,8 @@ async function syncUser(uid: string, days = 7) {
 // ---------- auto-log runs Whoop recorded (no phone app needed) ----------
 // Marks the run done with minutes and heart rate; distance is filled in later from Apple Health.
 async function autoLogRuns(uid: string) {
+  // Off unless the user turns it on (settings.whoopRuns): runs come from Apple Health so one source measures them.
+  const st = await admin.from('settings').select('data').eq('user_id', uid).maybeSingle(); if (!st.data?.data?.whoopRuns) return []
   const since = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)
   const { data: hd } = await admin.from('health_daily').select('day,workouts').eq('user_id', uid).gte('day', since)
   const out: string[] = []
