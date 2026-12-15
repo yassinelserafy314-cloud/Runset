@@ -1559,6 +1559,9 @@ window.HD=null;let hdLoading=false,hdAt=0;
 async function loadHealth(force){if(hdLoading||!window.RS||!RS.uid())return;if(!force&&HD&&Date.now()-hdAt<300000)return;hdLoading=true;
   try{const r=await RS.sb.from('health_daily').select('*').gte('day',addD(today(),-13)).order('day');if(!r.error){HD=r.data||[];hdAt=Date.now();applyWhoopSleep();if(S.view==='today')safeRender()}}catch(x){}hdLoading=false}
 window.loadHealth=loadHealth;
+async function refreshRecentLogs(){try{if(!window.RS||!RS.uid()||!S.logsReady)return;const r=await RS.sb.from('logs').select('day,data').eq('user_id',RS.uid()).gte('day',addD(today(),-2));if(r.error)return;let ch=false;(r.data||[]).forEach(x=>{if(S.dirty[x.day])return;if(JSON.stringify(S.logs[x.day]||{})!==JSON.stringify(x.data)){S.logs[x.day]=x.data;ch=true}});if(ch)safeRender()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshRecentLogs();loadHealth(true)}});
+setInterval(()=>{if(document.visibilityState==='visible')refreshRecentLogs()},120000);
 function applyWhoopSleep(){
   if(!S.logsReady)return setTimeout(applyWhoopSleep,1500);
   [today(),addD(today(),-1)].forEach(d=>{const w=whoopSleep(d);if(!w)return;const v=+(+w.sleep_hours).toFixed(1),l=M(d);let ch=false;

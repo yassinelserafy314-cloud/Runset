@@ -87,6 +87,26 @@ async function syncUser(uid: string, days = 7) {
   }
 }
 
+// ---------- auto-log runs Whoop recorded (no phone app needed) ----------
+// Marks the run done with minutes and heart rate; distance is filled in later from Apple Health.
+async function autoLogRuns(uid: string) {
+  const since = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)
+  const { data: hd } = await admin.from('health_daily').select('day,workouts').eq('user_id', uid).gte('day', since)
+  const out: string[] = []
+  for (const r of hd || []) {
+    const runs = (r.workouts || []).filter((w: any) => /run/i.test(String(w.sport)) && (w.min || 0) >= 8)
+    if (!runs.length) continue
+    const w = runs.sort((a: any, b: any) => (b.min || 0) - (a.min || 0))[0]
+    const lg = await admin.from('logs').select('data').eq('user_id', uid).eq('day', r.day).maybeSingle()
+    const d: any = lg.data?.data || { date: r.day }
+    if (d.run?.done) continue
+    d.run = { ...(d.run || {}), done: true, ts: Date.now(), min: w.min, ...(w.km ? { km: w.km } : {}), ...(w.avg_hr ? { hr: w.avg_hr } : {}), src: 'whoop' }
+    const up = await admin.from('logs').upsert({ user_id: uid, day: r.day, data: d }, { onConflict: 'user_id,day' }); if (up.error) throw new Error(up.error.message)
+    out.push(r.day)
+  }
+  return out
+}
+
 // ---------- morning recovery check (rules only, no AI) ----------
 // Acts once per day, on the first sync after Whoop scores that night's sleep.
 // green/yellow: nothing. red: today's gym is lighter (one set fewer, +1 rep in reserve).
@@ -161,7 +181,8 @@ Deno.serve(async (req) => {
     }
     if (path === '/sync' && req.method === 'POST') {
       const u = await userFrom(req); if (!u) return json({ error: 'Sign in first' }, 401)
-      return json(await syncUser(u.id, 7))
+      const r = await syncUser(u.id, 7); try { await autoLogRuns(u.id) } catch (_) { /* best effort */ }
+      return json(r)
     }
     if (path === '/disconnect' && req.method === 'POST') {
       const u = await userFrom(req); if (!u) return json({ error: 'Sign in first' }, 401)
@@ -170,7 +191,7 @@ Deno.serve(async (req) => {
     if (path === '/cron' && req.method === 'POST') {
       const { data: c } = await admin.rpc('push_config'); if (!c?.[0] || req.headers.get('x-hook-secret') !== c[0].hook_secret) return new Response('forbidden', { status: 403 })
       const { data: links } = await admin.from('whoop_links').select('user_id'); const res: any[] = []
-      for (const l of links || []) { try { const r = await syncUser(l.user_id, 3); let check: any = null; try { check = await recoveryCheck(l.user_id, c[0].hook_secret) } catch (e: any) { check = 'error: ' + String(e?.message || e) } res.push({ ok: true, ...r, check }) } catch (e: any) { res.push({ ok: false, error: String(e?.message || e) }) } }
+      for (const l of links || []) { try { const r = await syncUser(l.user_id, 3); let check: any = null, runs: any = null; try { runs = await autoLogRuns(l.user_id) } catch (e: any) { runs = 'error: ' + String(e?.message || e) } try { check = await recoveryCheck(l.user_id, c[0].hook_secret) } catch (e: any) { check = 'error: ' + String(e?.message || e) } res.push({ ok: true, ...r, runs, check }) } catch (e: any) { res.push({ ok: false, error: String(e?.message || e) }) } }
       return json({ synced: res.length, res })
     }
     return json({ error: 'not found' }, 404)
