@@ -1044,11 +1044,14 @@ function cWater(date){
   <div class="wc"><button class="icon-btn" data-a="water" data-v="-1" aria-label="Remove a bottle">−</button><div class="num">${n}<small>${(n*bl).toFixed(1)} L of ${goalL()} L</small></div><button class="btn acc sm" style="min-width:104px" data-a="water" data-v="1" aria-label="Add a bottle">+ Bottle</button></div>
   <div class="btl">${Array.from({length:show},(_,i)=>b(i<n)).join('')}</div></div>`;
 }
+function whoopSleep(date){const r=(window.HD||[]).find(x=>x.day===date);return r&&r.sleep_hours!=null?r:null}
 function cCheck(date){
-  const c=L(date).check||{},done=Object.keys(c).length>0;
+  const c=L(date).check||{},done=['energy','sore','shoulder'].some(k=>c[k]!=null),ws=whoopSleep(date),hasW=!!(window.HD&&window.HD.length);
+  const sleepRow=ws?`<div class="q"><span>Sleep</span><div style="text-align:right"><b class="num" style="font-size:22px">${(+ws.sleep_hours).toFixed(1)} h</b><div class="mute" style="font-size:12px">from Whoop${ws.sleep_perf!=null?' · '+Math.round(ws.sleep_perf)+'% of what you needed':''}</div></div></div>`
+    :`<div class="q"><span>Sleep${hasW&&date===today()?'<small class="mute" style="display:block;font-size:12px;font-weight:500">Whoop hasn’t scored last night yet</small>':''}</span><div class="row" style="flex-wrap:nowrap"><button class="icon-btn" data-a="sleep" data-v="-0.5" aria-label="Less sleep">−</button><b class="num" style="font-size:22px;min-width:64px;text-align:center">${c.sleep!=null?esc(c.sleep)+' h':'–'}</b><button class="icon-btn" data-a="sleep" data-v="0.5" aria-label="More sleep">+</button></div></div>`;
   const seg=(f,lab,vals)=>`<div class="q"><span>${lab}</span><div class="seg">${vals.map(v=>`<button class="${c[f]==v?'on':''}" data-a="seg" data-f="check.${f}" data-v="${v}">${v}</button>`).join('')}</div></div>`;
   return`<div class="card"><div class="dhead"><h3>Morning check-in<small>${done?'Thanks, that helps me adjust your training.':'10 seconds. Helps me adjust your training.'}</small></h3></div>
-  <div class="q"><span>Sleep</span><div class="row" style="flex-wrap:nowrap"><button class="icon-btn" data-a="sleep" data-v="-0.5" aria-label="Less sleep">−</button><b class="num" style="font-size:22px;min-width:64px;text-align:center">${c.sleep!=null?esc(c.sleep)+' h':'–'}</b><button class="icon-btn" data-a="sleep" data-v="0.5" aria-label="More sleep">+</button></div></div>
+  ${sleepRow}
   ${seg('energy','Energy',[1,2,3,4,5])}${seg('sore','Soreness',[1,2,3,4,5])}${seg('shoulder','Shoulder',[0,1,2,3,4,5])}
   <p class="mute" style="font-size:13px">Energy 5 = great. Soreness and shoulder pain: 0–1 = none, 5 = a lot.</p></div>`;
 }
@@ -1554,8 +1557,14 @@ async function acceptPendingInvite(){let code=null;try{code=localStorage.getItem
 /* ---------- health (Whoop) ---------- */
 window.HD=null;let hdLoading=false,hdAt=0;
 async function loadHealth(force){if(hdLoading||!window.RS||!RS.uid())return;if(!force&&HD&&Date.now()-hdAt<300000)return;hdLoading=true;
-  try{const r=await RS.sb.from('health_daily').select('*').gte('day',addD(today(),-13)).order('day');if(!r.error){HD=r.data||[];hdAt=Date.now();if(S.view==='today')safeRender()}}catch(x){}hdLoading=false}
+  try{const r=await RS.sb.from('health_daily').select('*').gte('day',addD(today(),-13)).order('day');if(!r.error){HD=r.data||[];hdAt=Date.now();applyWhoopSleep();if(S.view==='today')safeRender()}}catch(x){}hdLoading=false}
 window.loadHealth=loadHealth;
+function applyWhoopSleep(){
+  if(!S.logsReady)return setTimeout(applyWhoopSleep,1500);
+  [today(),addD(today(),-1)].forEach(d=>{const w=whoopSleep(d);if(!w)return;const v=+(+w.sleep_hours).toFixed(1),l=M(d);let ch=false;
+    l.check=l.check||{};if(l.check.sleep!==v){l.check.sleep=v;l.check.sleepSrc='whoop';ch=true}
+    if(v>=7&&(S.cfg&&(S.cfg.habits||[]).some(h=>h.id==='sleep'))){l.habits=l.habits||{};if(!l.habits.sleep){l.habits.sleep=true;ch=true}}
+    if(ch)touch(d)})}
 function recoveryHTML(date,items){if(!HD||!HD.length)return'';const t=HD.find(x=>x.day===date),y=HD.find(x=>x.day===addD(date,-1));
   if(!t||t.recovery==null){const last=HD.filter(x=>x.recovery!=null).slice(-1)[0];return last?`<div class="card rec"><div class="rech"><div class="ring" style="--p:0;--c:var(--soft)">–</div><div><b>Recovery</b><small>Waiting for last night’s score from Whoop. Open the Whoop app to sync it.</small></div></div></div>`:''}
   const p=t.recovery,col=p>=67?'#2fa84f':p>=34?'#e7b416':'#d64532',zone=p>=67?'Green':p>=34?'Yellow':'Red';
