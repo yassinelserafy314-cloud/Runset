@@ -87,6 +87,52 @@ async function syncUser(uid: string, days = 7) {
   }
 }
 
+// ---------- morning recovery check (rules only, no AI) ----------
+// Acts once per day, on the first sync after Whoop scores that night's sleep.
+// green/yellow: nothing. red: today's gym is lighter (one set fewer, +1 rep in reserve).
+// red two days running, or HRV down 20%+ vs the week before with recovery under 50%: gym becomes an easy walk + mobility.
+// Never touches tennis or other sports, never acts while Whoop is still calibrating, never changes a session already started.
+async function recoveryCheck(uid: string, secret: string) {
+  const { data: hd } = await admin.from('health_daily').select('day,recovery,hrv,calibrating').eq('user_id', uid).order('day', { ascending: false }).limit(11)
+  const t = hd?.[0]; if (!t || t.recovery == null) return null
+  const done = await admin.from('recovery_actions').select('day').eq('user_id', uid).eq('day', t.day).maybeSingle()
+  if (done.data) return null
+  const rec = (level: string, action: string) => admin.from('recovery_actions').insert({ user_id: uid, day: t.day, recovery: t.recovery, level, action })
+  if (t.calibrating) { await rec('calibrating', 'none'); return 'calibrating' }
+  const y = hd!.find(r => r.day === new Date(new Date(t.day + 'T12:00Z').getTime() - 864e5).toISOString().slice(0, 10))
+  const hrvs = hd!.filter(r => r.hrv != null)
+  const recent = hrvs.slice(0, 3), base = hrvs.slice(3, 10)
+  const avg = (a: any[]) => a.reduce((x, r) => x + +r.hrv, 0) / a.length
+  const hrvDrop = recent.length === 3 && base.length >= 5 && avg(recent) < 0.8 * avg(base)
+  let level = t.recovery >= 34 ? 'ok' : 'red'
+  if ((level === 'red' && y && y.recovery != null && y.recovery < 34) || (hrvDrop && t.recovery < 50)) level = 'rest'
+  if (level === 'ok') { await rec('ok', 'none'); return 'ok' }
+  const { data: prog } = await admin.from('programs').select('data').eq('user_id', uid).maybeSingle()
+  const c = prog?.data; if (!c?.start) { await rec(level, 'no program'); return level }
+  const dow = new Date(t.day + 'T12:00Z').getUTCDay(), ov = { ...((c.overrides || {})[t.day] || {}) }
+  const gym = 'gym' in ov ? ov.gym : (c.gymDays || {})[dow]
+  const lg = await admin.from('logs').select('data').eq('user_id', uid).eq('day', t.day).maybeSingle()
+  const started = !!(lg.data?.data?.gym && (lg.data.data.gym.done || Object.keys(lg.data.data.gym.sets || {}).length))
+  if (!gym || !c.sessions?.[gym] || started) { await rec(level, gym ? 'session already started' : 'no gym today'); return level }
+  const name = c.sessions[gym].name || 'gym'
+  let title = '', body = ''
+  if (level === 'red') {
+    ov.light = true
+    title = `Recovery ${t.recovery}% (red)`
+    body = `${name} is lighter today: one set fewer and one extra rep in reserve.`
+  } else {
+    ov.gym = null; ov.light = true
+    ov.tasks = [...(ov.tasks || []).filter((x: any) => x.id !== 'recovery-day'), { id: 'recovery-day', short: 'Recovery', title: 'Easy walk + mobility', time: 'Morning', text: `Whoop says your body needs a lighter day (recovery ${t.recovery}%${hrvDrop ? ', HRV well below your usual' : ', red two days running'}). Walk 20–30 min at an easy pace, then do the warm-up mobility. ${name} is skipped today, not moved.` }]
+    title = `Recovery ${t.recovery}%: take it easy`
+    body = `${name} is swapped for an easy walk and mobility today. Runs stay, keep them gentle.`
+  }
+  c.overrides = { ...(c.overrides || {}), [t.day]: ov }
+  const up = await admin.from('programs').update({ data: c }).eq('user_id', uid); if (up.error) throw new Error(up.error.message)
+  await rec(level, level === 'red' ? 'lighter' : 'walk')
+  try { await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hook-secret': secret }, body: JSON.stringify({ table: 'coach', op: 'INSERT', record: { to_user: uid, title, body, tag: 'recovery-' + t.day } }) }) } catch (_) { /* the plan change still stands */ }
+  return level
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url); const path = url.pathname.replace(/^.*\/whoop/, '') || '/'
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
@@ -124,7 +170,7 @@ Deno.serve(async (req) => {
     if (path === '/cron' && req.method === 'POST') {
       const { data: c } = await admin.rpc('push_config'); if (!c?.[0] || req.headers.get('x-hook-secret') !== c[0].hook_secret) return new Response('forbidden', { status: 403 })
       const { data: links } = await admin.from('whoop_links').select('user_id'); const res: any[] = []
-      for (const l of links || []) { try { res.push({ ok: true, ...(await syncUser(l.user_id, 3)) }) } catch (e: any) { res.push({ ok: false, error: String(e?.message || e) }) } }
+      for (const l of links || []) { try { const r = await syncUser(l.user_id, 3); let check: any = null; try { check = await recoveryCheck(l.user_id, c[0].hook_secret) } catch (e: any) { check = 'error: ' + String(e?.message || e) } res.push({ ok: true, ...r, check }) } catch (e: any) { res.push({ ok: false, error: String(e?.message || e) }) } }
       return json({ synced: res.length, res })
     }
     return json({ error: 'not found' }, 404)

@@ -473,7 +473,7 @@ const S={cfg:null,cfgState:'loading',set:null,setReady:false,logs:{},date:today(
 
 /* ---------- program helpers ---------- */
 const wk=date=>S.cfg?Math.floor(diff(S.cfg.start,date)/7):0;
-const weekCfg=w=>{const W=S.cfg.weeks;return W[Math.min(Math.max(w,0),W.length-1)]};
+const weekCfg=(w,date)=>{const W=S.cfg.weeks,b=W[Math.min(Math.max(w,0),W.length-1)];if(date&&((S.cfg.overrides||{})[date]||{}).light&&!b.deload)return{...b,deload:true,light:true,rir:Math.min(5,(+b.rir||2)+1)};return b};
 const CORE=['run','gym','task'];
 const NONSP=['gym','run','desk','tasks','check','habits','water','date','times'];
 function sports(){const c=S.cfg;if(!c)return[];if(Array.isArray(c.sports))return c.sports;
@@ -521,7 +521,7 @@ function runFor(date){
   const r=c.runs[Math.min(Math.max(w,0),c.runs.length-1)];
   return r.steady?{...r,reps:1,run:(+r.min||20)*60,walk:0}:r;
 }
-const setsFor=(ex,w)=>weekCfg(w).deload?Math.max(1,ex.sets-1):ex.sets;
+const setsFor=(ex,w,date)=>weekCfg(w,date).deload?Math.max(1,ex.sets-1):ex.sets;
 const L=date=>S.logs[date]||{};
 const M=date=>(S.logs[date]=S.logs[date]||{date});
 function ensureGym(date,s){const l=M(date);if(!l.gym||l.gym.session!==s)l.gym={session:s,sets:{},done:false};return l.gym}
@@ -547,10 +547,10 @@ function suggest(ex,date,w){
   const sets=last.sets,kgs=sets.map(s=>+s.kg||0),lastKg=hasKg?Math.max(0,...kgs):0;
   const val=s=>unit==='sec'?+s.sec||0:+s.reps||0,vals=sets.map(val),minV=Math.min(...vals);
   const lg=S.logs[last.date],feel=lg&&lg.gym&&lg.gym.feel&&lg.gym.feel[ex.id];
-  const wc=weekCfg(w),u=unit==='sec'?' sec':'';
+  const wc=weekCfg(w,date),u=unit==='sec'?' sec':'';const LW=wc.light?'Low recovery today':'Lighter week';
   const out={kg:lastKg||null,v:lo,unit,dir:'hold',note:''};
-  if(lo==null){out.v=null;out.note=wc.deload?'Lighter week: same as last time':'Beat last time if it feels good';return out}
-  if(wc.deload){out.v=Math.min(Math.max(minV,lo),hi);out.note='Lighter week: same weight, one set fewer';return out}
+  if(lo==null){out.v=null;out.note=wc.deload?LW+': same as last time':'Beat last time if it feels good';return out}
+  if(wc.deload){out.v=Math.min(Math.max(minV,lo),hi);out.note=LW+': same weight, one set fewer';return out}
   const allTop=vals.every(v=>v>=hi),short=vals.some(v=>v<lo);
   const easyOk=feel==='easy'||(wc.rir<=2&&feel!=='hard');
   if(allTop&&easyOk){
@@ -955,9 +955,9 @@ document.addEventListener('click',e=>{
 },true);
 function gymPreview(date,s,w){
   const sess=S.cfg.sessions[s];
-  let h=`<div class="pv"><div class="pvw">Warm-up · 8 min, then ${sess.exercises.length} exercises${weekCfg(w).deload?' · one set fewer this week':''}</div><ol>`;
+  let h=`<div class="pv"><div class="pvw">Warm-up · 8 min, then ${sess.exercises.length} exercises${weekCfg(w,date).light?' · one set fewer today (low recovery)':weekCfg(w,date).deload?' · one set fewer this week':''}</div><ol>`;
   sess.exercises.forEach(ex=>{
-    const n=setsFor(ex,w),sg=suggest(ex,date,w);
+    const n=setsFor(ex,w,date),sg=suggest(ex,date,w);
     const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';
     h+=`<li><div class="top"><b>${esc(ex.name)}</b><span>${n} × ${esc(ex.target)}</span></div>${ex.targets?`<div class="mtg" style="font-size:13px;margin-top:2px">${esc(ex.targets)}</div>`:''}${vidOf(ex)?vBtn(s,ex):''}`;
     if(sg&&tgtTxt)h+=`<div class="tgt"><b class="${sg.dir==='hold'?'hold':''}">${sg.dir==='up'?'↑ ':''}${esc(tgtTxt)}</b></div>`;
@@ -974,12 +974,12 @@ function cGym(date,s,w){
     let n=0;Object.values(g.sets||{}).forEach(a=>a.forEach(x=>x&&x.done&&n++));
     return`<div class="card item done">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${n} sets logged</div></div><button class="btn ghost sm" data-a="open" data-k="gym">View</button></div></div>`;
   }
-  if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w).deload?'lighter week':'leave '+weekCfg(w).rir+' reps in reserve'}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn acc" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
-  let h=`<div class="card item">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">Leave ${weekCfg(w).rir} reps in reserve${weekCfg(w).deload?' · one set fewer this week':''}</div></div><button class="btn ghost sm" data-a="close" data-k="gym">Close</button></div>`;
+  if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w,date).light?'lighter today (low recovery) · leave '+weekCfg(w,date).rir+' in reserve':weekCfg(w).deload?'lighter week':'leave '+weekCfg(w).rir+' reps in reserve'}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn acc" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
+  let h=`<div class="card item">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">Leave ${weekCfg(w,date).rir} reps in reserve${weekCfg(w,date).light?' · one set fewer today (low recovery)':weekCfg(w,date).deload?' · one set fewer this week':''}</div></div><button class="btn ghost sm" data-a="close" data-k="gym">Close</button></div>`;
   h+=focusBlk(sess);
   h+=`<details><summary>Warm-up · 8 min</summary><ol>${S.cfg.warmup.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`;
   exs.forEach(ex=>{
-    const n=setsFor(ex,w),cur=(g&&g.sets[ex.id])||[],last=lastPerf(ex.id,date),f=ex.fields;
+    const n=setsFor(ex,w,date),cur=(g&&g.sets[ex.id])||[],last=lastPerf(ex.id,date),f=ex.fields;
     const lastTxt=last?'Last time: '+last.sets.map(x=>(x.kg?x.kg+'×':'')+(x.reps||(x.sec?x.sec+'s':''))).join(', '):'First time: start light, the app sets targets from next time';
     const sg=suggest(ex,date,w);
     const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';

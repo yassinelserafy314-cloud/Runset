@@ -49,6 +49,8 @@ Deno.serve(async (req) => {
     const [a, b] = [r.user_a, r.user_b]; const [na, nb] = await Promise.all([nameOf(a), nameOf(b)])
     await sendTo(a, { title: '🐶 You and ' + nb + ' are now friends', body: 'Say hi in Runset.', url: APP + '#chat-' + b, tag: 'friend-' + b })
     to = b; p = { title: '🐶 You and ' + na + ' are now friends', body: 'Say hi in Runset.', url: APP + '#chat-' + a, tag: 'friend-' + a }
+  } else if (table === 'coach') {
+    to = r.to_user; p = { title: String(r.title).slice(0, 80), body: String(r.body).slice(0, 200), url: APP, tag: r.tag || 'coach' }
   }
   if (!to || !p) return Response.json({ skipped: true })
   return Response.json({ sent: await sendTo(to, p) })
