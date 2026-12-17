@@ -1844,9 +1844,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
 });
 </script>
 <script>
-const RS_BUILD='20261217103806';
+const RS_BUILD='20261217103816';
 /* update check: reload into the newest version when one is published */
-async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.build&&j.build!==RS_BUILD&&!Object.values(S.dirty||{}).some(Boolean)){location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
+async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);setInterval(checkUpdate,300000);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
   const upd=async()=>{const bt=document.getElementById('pushbtn');if(!bt||bt.dataset.chk)return;bt.dataset.chk='1';try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){bt.dataset.on='1';bt.textContent='Turn off';document.getElementById('pushst').textContent='On for this phone'}}catch(x){}};
