@@ -17,7 +17,7 @@ const cclear=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('rs:')).f
 const TABLE={'config/program':'programs','config/settings':'settings'};
 const has=o=>o&&typeof o==='object'&&Object.keys(o).length>0;
 const snap=(data,fromCache)=>({exists:has(data),data:()=>data,metadata:{fromCache}});
-const watchers=[];
+const watchers=[],loaders={};
 function refreshAll(){watchers.forEach(f=>f())}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll()});
 
@@ -30,7 +30,7 @@ function doc(path){
         const load=async()=>{const{data,error}=await sb.from(t).select('data').eq('user_id',user.id).maybeSingle();
           if(error){err&&err(error);return}
           const d=(data&&data.data)||{};cset(path,d);cb(snap(d,false))};
-        watchers.push(load);load();
+        watchers.push(load);loaders[path]=load;load();
       },
       async set(obj){cset(path,obj);
         const{error}=await sb.from(t).upsert({user_id:user.id,data:obj},{onConflict:'user_id'});
@@ -41,8 +41,10 @@ function doc(path){
     const day=path.slice(5);
     return{async set(obj){
       const all=cget('logs')||{};all[day]=obj;cset('logs',all);
-      const{error}=await sb.from('logs').upsert({user_id:user.id,day,data:obj},{onConflict:'user_id,day'});
-      if(error)throw error}};
+      // merge on the server so anything added there (Whoop sleep, synced runs) is kept
+      const{data,error}=await sb.rpc('save_log',{d:day,data:obj});
+      if(error)throw error;
+      if(data&&JSON.stringify(data)!==JSON.stringify(obj)){const a2=cget('logs')||{};a2[day]=data;cset('logs',a2);window.dispatchEvent(new CustomEvent('rs:log',{detail:{day,data}}))}}};
   }
   throw new Error('Unknown doc '+path);
 }
@@ -115,6 +117,16 @@ function authScreen(mode){
 let recovering=false;
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')recovering=true});
 
+/* ---------- live: changes made elsewhere (Claude, Whoop, another phone) arrive instantly ---------- */
+let liveOn=false;
+function live(){if(liveOn||!user)return;liveOn=true;
+  try{sb.channel('me-'+user.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'programs',filter:`user_id=eq.${user.id}`},()=>{loaders['config/program']&&loaders['config/program']()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'settings',filter:`user_id=eq.${user.id}`},()=>{loaders['config/settings']&&loaders['config/settings']()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'logs',filter:`user_id=eq.${user.id}`},p=>{const r=p.new;if(!r||!r.day)return;
+      const a=cget('logs')||{};a[r.day]=r.data;cset('logs',a);window.dispatchEvent(new CustomEvent('rs:log',{detail:{day:r.day,data:r.data}}))})
+    .subscribe()}catch(e){}}
+
 window.RS={
   sb,
   async connect(){
@@ -123,6 +135,7 @@ window.RS={
     else if(data.session)user=data.session.user;
     else{let iv=null;try{iv=localStorage.getItem('rs_invite')}catch(e){}await authScreen(iv?'up':'in')}
     if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
+    live();
     return{doc,collection};
   },
   email(){return user?user.email:''},

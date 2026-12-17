@@ -24,6 +24,11 @@ def handle(route):
     if m == 'OPTIONS': return route.fulfill(status=204, body='')
     if '/auth/v1/token' in u: return route.fulfill(json=session)
     if '/auth/v1/' in u: return route.fulfill(json=user)
+    if '/rest/v1/rpc/save_log' in u:
+        import json as _j; b=_j.loads(req.post_data); cur=state['logs'].get(b['d'],{}); new={**cur,**b['data']}
+        for k in ('check','habits'):
+            if k in cur or k in b['data']: new[k]={**cur.get(k,{}),**b['data'].get(k,{})}
+        state['logs'][b['d']]=new; writes.append(('POST','logs')); return route.fulfill(json=new)
     if '/rest/v1/rpc/friend_board' in u: return route.fulfill(json=board)
     if '/rest/v1/rpc/' in u: writes.append(('rpc', u.split('/rpc/')[1], req.post_data)); return route.fulfill(json=None)
     mt = re.search(r'/rest/v1/(\w+)', u)
