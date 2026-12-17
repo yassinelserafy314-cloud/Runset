@@ -928,6 +928,14 @@ function vidOf(ex){if(!ex)return null;if(ex.video)return ytId(ex.video);if(VID[e
 const vBtn=(s,ex)=>{const v=vidOf(ex);return`<button class="vbtn ${v?'':'no'}" data-vid="${esc(s)}" data-vex="${esc(ex.id)}" aria-label="How to do ${esc(ex.name)}"><i></i>${v?'How to':'Add video'}</button>`};
 function vClose(){const o=document.getElementById('vsheet');if(o)o.remove();document.removeEventListener('keydown',vKey)}
 function vKey(e){if(e.key==='Escape')vClose()}
+const WUV=[[/pull.?apart/i,'54d4TFnM2Z8'],[/wall slide/i,'W_p73Vqhs-8'],[/open book/i,'917w2gqZwZQ'],[/greatest stretch/i,'-CiWQ2IvY34'],[/bodyweight squat|air squat/i,'ZLJBfYF_oO0']];
+const wuVid=t=>{for(const[r,v]of WUV)if(r.test(t))return v;return null};
+function vOpenW(i){
+  vClose();const t=(S.cfg.warmup||[])[i];const v=t&&wuVid(t);if(!v)return;
+  document.body.insertAdjacentHTML('beforeend',`<div class="vsh" id="vsheet" role="dialog" aria-modal="true" aria-labelledby="vT"><div class="sh"><div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:flex-start"><div><h2 id="vT">${esc(t.split(',')[0])}</h2><div class="mute" style="font-size:13px">Warm-up · ${esc(t.split(',').slice(1).join(',').trim())}</div></div><button class="icon-btn" data-vclose="1" aria-label="Close">✕</button></div><div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&modestbranding=1" title="${esc(t)} how-to video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="lnk" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Open in YouTube</a></div></div>`);
+  document.addEventListener('keydown',vKey);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wvid]');if(!b)return;e.preventDefault();e.stopPropagation();vOpenW(+b.dataset.wvid)},true);
 function vOpen(s,exId,edit){
   vClose();const sess=S.cfg&&S.cfg.sessions&&S.cfg.sessions[s];const ex=sess&&sess.exercises.find(x=>x.id===exId);if(!ex)return;
   const v=vidOf(ex),q=encodeURIComponent(ex.name.replace(/^(warm-up|activation|stretch):\s*/i,'')+' proper form');
@@ -977,7 +985,7 @@ function cGym(date,s,w){
   if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w,date).light?'lighter today (low recovery) · leave '+weekCfg(w,date).rir+' in reserve':weekCfg(w).deload?'lighter week':'leave '+weekCfg(w).rir+' reps in reserve'}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn acc" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
   let h=`<div class="card item">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">Leave ${weekCfg(w,date).rir} reps in reserve${weekCfg(w,date).light?' · one set fewer today (low recovery)':weekCfg(w,date).deload?' · one set fewer this week':''}</div></div><button class="btn ghost sm" data-a="close" data-k="gym">Close</button></div>`;
   h+=focusBlk(sess);
-  h+=`<details><summary>Warm-up · 8 min</summary><ol>${S.cfg.warmup.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`;
+  h+=`<details><summary>Warm-up · 8 min</summary><ol>${S.cfg.warmup.map((x,i)=>`<li>${esc(x)}${wuVid(x)?` <button class="vbtn" style="margin:4px 0 2px 6px" data-wvid="${i}" aria-label="How to do ${esc(x)}"><i></i>How to</button>`:''}</li>`).join('')}</ol></details>`;
   exs.forEach(ex=>{
     const n=setsFor(ex,w,date),cur=(g&&g.sets[ex.id])||[],last=lastPerf(ex.id,date),f=ex.fields;
     const lastTxt=last?'Last time: '+last.sets.map(x=>(x.kg?x.kg+'×':'')+(x.reps||(x.sec?x.sec+'s':''))).join(', '):'First time: start light, the app sets targets from next time';
