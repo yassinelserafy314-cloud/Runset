@@ -56,16 +56,21 @@ async function computeUser(uid: string, secret: string | null) {
 }
 
 async function nudgeTeammates(uid: string, today: string, secret: string) {
-  const { data: teams } = await admin.from('teams').select('id,user_a,user_b').eq('status', 'active').or(`user_a.eq.${uid},user_b.eq.${uid}`)
+  const mine = await admin.from('team_members').select('team_id').eq('user_id', uid).eq('status', 'active')
+  const ids = (mine.data || []).map((r: Json) => r.team_id); if (!ids.length) return
+  const { data: teams } = await admin.from('teams').select('id,name,started_on').in('id', ids).eq('status', 'active').not('started_on', 'is', null)
   if (!teams?.length) return
-  const me = await admin.from('profiles').select('name').eq('id', uid).maybeSingle(); const nm = me.data?.name || 'Your teammate'
+  const me = await admin.from('profiles').select('name').eq('id', uid).maybeSingle(); const nm = me.data?.name || 'A teammate'
   for (const tm of teams) {
-    const other = tm.user_a === uid ? tm.user_b : tm.user_a
-    const st = await admin.from('day_status').select('planned,done').eq('user_id', other).eq('day', today).maybeSingle()
-    if (!st.data || st.data.planned === 0 || st.data.done >= st.data.planned) continue
+    const mem = await admin.from('team_members').select('user_id').eq('team_id', tm.id).eq('status', 'active').neq('user_id', uid)
     const sk = await admin.rpc('team_streak_of', { t: tm.id }); const n = sk.data?.[0]?.streak || 0
-    await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hook-secret': secret },
-      body: JSON.stringify({ table: 'coach', op: 'INSERT', record: { to_user: other, title: `🔥 ${nm} finished today’s training`, body: n ? `Your turn: finish yours to keep your ${n}-day team streak.` : 'Your turn: finish yours to start your team streak.', tag: 'team-' + tm.id + '-' + today } }) }).catch(() => {})
+    const label = tm.name ? `the ${tm.name} streak` : 'your group streak'
+    for (const m of mem.data || []) {
+      const st = await admin.from('day_status').select('planned,done').eq('user_id', m.user_id).eq('day', today).maybeSingle()
+      if (!st.data || st.data.planned === 0 || st.data.done >= st.data.planned) continue
+      await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hook-secret': secret },
+        body: JSON.stringify({ table: 'coach', op: 'INSERT', record: { to_user: m.user_id, title: `🔥 ${nm} finished today’s training`, body: n ? `Your turn: finish yours to keep ${label} at ${n} days.` : `Your turn: finish yours to get ${label} going.`, tag: 'team-' + tm.id + '-' + today } }) }).catch(() => {})
+    }
   }
 }
 
