@@ -138,6 +138,7 @@ window.RS={
     live();
     return{doc,collection};
   },
+  refresh(){return Promise.all(watchers.map(f=>f()))},
   email(){return user?user.email:''},
   uid(){return user?user.id:null},
   async signOut(){await sb.auth.signOut();cclear();location.hash='';location.reload()}
