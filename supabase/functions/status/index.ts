@@ -1,0 +1,80 @@
+// Runset status: works out, for each day, how many planned sessions a person had and how many they finished.
+// Feeds session streaks and team streaks. Called by database triggers (on logs, programs, settings) and a nightly job.
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
+const TZ = 'Africa/Cairo'
+const WINDOW = 21
+type Json = any
+
+const localToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+const pd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
+const addD = (s: string, n: number) => { const d = pd(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times']
+
+function sportsOf(c: Json): Json[] {
+  if (Array.isArray(c.sports)) return c.sports
+  const d = c.tennisDays
+  return d && d.length ? [{ id: 'tennis', name: 'Tennis', days: d }] : []
+}
+// Same rules as the app's plan(): one-off changes in settings.dayOv win, then program overrides, then the weekly pattern.
+function planned(c: Json, set: Json, date: string): string[] {
+  if (!c?.start || date < c.start) return []
+  const d = pd(date).getUTCDay(), ov = (c.overrides || {})[date] || {}, uo = ((set && set.dayOv) || {})[date] || {}
+  const out: string[] = []
+  const run = 'run' in uo ? uo.run : 'run' in ov ? ov.run : (c.runDays || []).includes(d)
+  if (run) out.push('run')
+  sportsOf(c).forEach(x => { const on = x.id in uo ? uo[x.id] : x.id in ov ? ov[x.id] : (x.days || []).includes(d); if (on) out.push(x.id) })
+  const gym = 'gym' in ov ? ov.gym : (c.gymDays || {})[d]
+  if (gym && c.sessions?.[gym]) out.push('gym')
+  return out
+}
+const doneKey = (l: Json, k: string) => k === 'gym' ? !!(l?.gym && l.gym.done) : !!(l?.[k] && l[k].done)
+function doneKeys(l: Json) { const o: string[] = []; if (!l) return o; if (l.gym?.done) o.push('gym'); if (l.run?.done) o.push('run'); for (const k in l) if (!NONSP.includes(k) && l[k]?.done) o.push(k); return o }
+
+async function computeUser(uid: string, secret: string | null) {
+  const [p, s] = await Promise.all([admin.from('programs').select('data').eq('user_id', uid).maybeSingle(), admin.from('settings').select('data').eq('user_id', uid).maybeSingle()])
+  const c = p.data?.data, set = s.data?.data || {}
+  if (!c?.start) return { days: 0 }
+  const today = localToday(), from = addD(today, -(WINDOW - 1))
+  const lg = await admin.from('logs').select('day,data').eq('user_id', uid).gte('day', from).lte('day', today)
+  const logs: Record<string, Json> = {}; (lg.data || []).forEach((r: Json) => { logs[r.day] = r.data })
+  const prevToday = await admin.from('day_status').select('planned,done').eq('user_id', uid).eq('day', today).maybeSingle()
+  const rows: Json[] = []
+  for (let d = from; d <= today; d = addD(d, 1)) {
+    if (d < c.start) continue // days before this block keep whatever was recorded at the time
+    const pl = planned(c, set, d), l = logs[d], dk = doneKeys(l)
+    const done = pl.filter(k => doneKey(l, k)).length, extra = dk.filter(k => !pl.includes(k)).length
+    rows.push({ user_id: uid, day: d, planned: pl.length, done, extra, missed: pl.filter(k => !doneKey(l, k)), updated_at: new Date().toISOString() })
+  }
+  if (rows.length) { const r = await admin.from('day_status').upsert(rows, { onConflict: 'user_id,day' }); if (r.error) throw new Error(r.error.message) }
+  // Just finished everything planned today? Tell teammates who still have sessions left.
+  const t = rows.find(r => r.day === today)
+  const wasComplete = prevToday.data && prevToday.data.planned > 0 && prevToday.data.done >= prevToday.data.planned
+  if (secret && t && t.planned > 0 && t.done >= t.planned && !wasComplete) await nudgeTeammates(uid, today, secret)
+  return { days: rows.length }
+}
+
+async function nudgeTeammates(uid: string, today: string, secret: string) {
+  const { data: teams } = await admin.from('teams').select('id,user_a,user_b').eq('status', 'active').or(`user_a.eq.${uid},user_b.eq.${uid}`)
+  if (!teams?.length) return
+  const me = await admin.from('profiles').select('name').eq('id', uid).maybeSingle(); const nm = me.data?.name || 'Your teammate'
+  for (const tm of teams) {
+    const other = tm.user_a === uid ? tm.user_b : tm.user_a
+    const st = await admin.from('day_status').select('planned,done').eq('user_id', other).eq('day', today).maybeSingle()
+    if (!st.data || st.data.planned === 0 || st.data.done >= st.data.planned) continue
+    const sk = await admin.rpc('team_streak_of', { t: tm.id }); const n = sk.data?.[0]?.streak || 0
+    await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hook-secret': secret },
+      body: JSON.stringify({ table: 'coach', op: 'INSERT', record: { to_user: other, title: `🔥 ${nm} finished today’s training`, body: n ? `Your turn: finish yours to keep your ${n}-day team streak.` : 'Your turn: finish yours to start your team streak.', tag: 'team-' + tm.id + '-' + today } }) }).catch(() => {})
+  }
+}
+
+Deno.serve(async (req) => {
+  const { data: c } = await admin.rpc('push_config'); const secret = c?.[0]?.hook_secret
+  if (!secret || req.headers.get('x-hook-secret') !== secret) return new Response('forbidden', { status: 403 })
+  const b = await req.json().catch(() => ({}))
+  const ids: string[] = b.user_id ? [b.user_id] : ((await admin.from('programs').select('user_id')).data || []).map((r: Json) => r.user_id)
+  const res: Json[] = []
+  for (const id of ids) { try { res.push({ id, ...(await computeUser(id, b.user_id ? secret : null)) }) } catch (e: any) { res.push({ id, error: String(e?.message || e) }) } }
+  return Response.json({ n: res.length, res })
+})
