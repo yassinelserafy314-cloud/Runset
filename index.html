@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218133814"></script>
-<script src="src/rs.js?v=20261218133814"></script>
+<script src="vendor/supabase.js?v=20261218134638"></script>
+<script src="src/rs.js?v=20261218134638"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -299,8 +299,8 @@ th{font-weight:600;color:var(--mute);font-size:13px;border-top:0}
 .sh label{display:block;text-align:left;font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 6px}
 .sh .coats{justify-content:center}
 /* nav */
-nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),470px);display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);z-index:5}
-nav.tabs a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:11px;transition:background .3s var(--out),color .3s}
+nav.tabs{position:fixed;left:max(12px,calc(50% - 235px));bottom:calc(10px + env(safe-area-inset-bottom));width:calc(min(100% - 24px,470px) - 62px);display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);z-index:5}
+nav.tabs a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:10.5px;transition:background .3s var(--out),color .3s}
 nav.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
 nav.tabs a.on{background:rgba(17,17,17,.07);color:#111}
 nav.tabs a.on svg{transform:scale(1.08)}
@@ -415,6 +415,13 @@ nav.tabs a.badge .dot{display:block}
 .threads .fm{flex:1;min-width:0}.threads small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .threads .tm{font-size:12px;color:var(--mute)}
 body.inchat nav.tabs{display:none}
+#coachfab{position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom));left:calc(max(12px,50% - 235px) + min(100% - 24px,470px) - 52px);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;text-decoration:none;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);transition:transform .25s var(--spring)}
+#coachfab:active{transform:scale(.93)}#coachfab[hidden]{display:none}
+#coachfab.new{background:rgba(200,238,39,.7);animation:fabpop .6s var(--spring)}
+#coachfab .nb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--orange);color:#fff;font:800 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+@keyframes fabpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@media (max-width:380px){nav.tabs a{font-size:10px}}
+.feed{margin:12px 0}.feed>summary{font-weight:700;cursor:pointer;padding:6px 2px}.feed .nw{background:var(--orange);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px}
 .chat{display:flex;flex-direction:column}
 .chh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 0;background:var(--bg)}
 .chh small{display:block;color:var(--mute);font-size:12px}
@@ -469,6 +476,7 @@ body.inchat nav.tabs{display:none}
 <a href="#progress" data-t="progress"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Progress</a>
 <a href="#settings" data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
+<a id="coachfab" href="#coach" aria-label="Your AI coach" hidden>🐾<b class="nb" hidden></b></a>
 
 <script>
 {
@@ -915,7 +923,7 @@ function keepAwake(on){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&T.iv)keepAwake(true)});
 
 /* ---------- shell ---------- */
-function render(){
+function render(){fabUpdate();
   S.o=compute();
   checkUnlocks();
   if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
@@ -1716,10 +1724,13 @@ async function coachRun(){if(CO.busy)return;CO.busy=true;render();
 async function loadAIChat(){const sb=sbx();if(!sb||!myId()||AI.loading)return;AI.loading=true;
   try{const r=await sb.from('coach_messages').select('id,role,content,created_at').eq('user_id',myId()).order('created_at',{ascending:false}).limit(60);if(!r.error&&(AI.msgs===null||!AI.busy&&(r.data||[]).length>=AI.msgs.length))AI.msgs=(r.data||[]).reverse()}catch(e){}AI.loading=false;if(S.view==='coach')renderAIChat(true)}
 function vCoach(){
+  const fresh=(CO.rows||[]).filter(x=>!x.seen_at).length;markCoachSeen();
+  const feedRows=(CO.rows||[]).slice(0,3),newN=feedRows.filter(x=>x._new).length;
+  const feed=aiOn()&&feedRows.length?`<details class="feed" ${newN?'open':''}><summary>From your coach${newN?`<span class="nw">${newN} new</span>`:''}</summary><div class="card coachc">${coachRows(feedRows)}</div></details>`:'';
   if(!aiOn()){app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><b>Your AI coach</b><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`;return}
   if(AI.msgs===null)loadAIChat();
   app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="fav sm" aria-hidden="true">🐾</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
-  <div class="msgs" id="aimsgs"></div>
+  ${feed}<div class="msgs" id="aimsgs"></div>
   <form class="chin" id="aif"><div class="quick">${['How did this week go?','I feel sore today','Make tomorrow easier','Why this plan?'].map(q=>`<button type="button" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chrow"><textarea id="aitxt" rows="1" maxlength="1000" placeholder="Ask your coach" aria-label="Message your coach"></textarea><button class="btn" type="submit" aria-label="Send" ${AI.busy?'disabled':''}>Send</button></div></form></div>`;
   renderAIChat(true)}
@@ -1737,18 +1748,28 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(b
 document.addEventListener('keydown',e=>{if(e.target.id==='aitxt'&&e.key==='Enter'&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();document.getElementById('aif').requestSubmit()}});
 async function loadCoach(force){const sb=sbx();if(!sb||!myId()||(!force&&Date.now()-CO.at<60000))return;CO.at=Date.now();
   try{const r=await sb.from('coach_decisions').select('id,created_at,title,summary,reasoning,evidence,expected,changed,feedback,feedback_note,undone_at,seen_at,outcome,outcome_score').eq('user_id',myId()).gte('created_at',new Date(Date.now()-10*864e5).toISOString()).order('created_at',{ascending:false}).limit(6);
-    if(!r.error){CO.rows=r.data||[];safeRender();const un=CO.rows.filter(x=>!x.seen_at).map(x=>x.id);if(un.length)sb.from('coach_decisions').update({seen_at:new Date().toISOString()}).in('id',un).then(()=>{})}}catch(e){}}
+    if(!r.error){const keep=new Set((CO.rows||[]).filter(x=>x._new).map(x=>x.id));CO.rows=(r.data||[]).map(x=>keep.has(x.id)?{...x,_new:true}:x);safeRender()}}catch(e){}}
+const coachUnread=()=>(CO.rows||[]).filter(x=>!x.seen_at&&!x.undone_at).length;
+function markCoachSeen(){const sb=sbx(),un=(CO.rows||[]).filter(x=>!x.seen_at);if(!un.length||!sb)return;const t=new Date().toISOString();un.forEach(x=>{x.seen_at=t;x._new=true});sb.from('coach_decisions').update({seen_at:t}).in('id',un.map(x=>x.id)).then(()=>{});fabUpdate()}
+function fabUpdate(){const f=document.getElementById('coachfab');if(!f)return;
+  const show=!!myId()&&!['coach','intake','chat'].includes(S.view);f.hidden=!show;if(!show)return;
+  if(aiOn()&&CO.rows===null)loadCoach(false);
+  const n=aiOn()?coachUnread():0,b=f.querySelector('.nb');b.hidden=!n;b.textContent=n>9?'9+':String(n);
+  const was=f.classList.contains('new');f.classList.toggle('new',n>0);f.setAttribute('aria-label',n?'Your AI coach, '+n+' new':'Your AI coach');if(n&&!was){f.style.animation='none';void f.offsetWidth;f.style.animation=''}}
+setInterval(()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)});
 function agoTxt(t){const m=Math.round((Date.now()-new Date(t).getTime())/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
 function coachHTML(){return(noPlan()?`<div class="card coachc"><h4>🐾 Let your coach build your plan</h4><p class="mute" style="font-size:14px;margin:0">Answer a few quick questions and your coach sets up your sessions, runs and weekly schedule.</p><div class="top"><a class="btn acc sm" href="#intake">Start, about 2 minutes</a></div></div>`:'')+coachHTML0()}
+const coachRows=rows=>rows.map(d=>`<div class="cd"><h4>🐾 ${esc(d.title)}</h4><div class="when">${agoTxt(d.created_at)}${d.changed?' · plan changed':''}${d.outcome_score===1?' · ✓ worked':d.outcome_score===-1?' · ✗ didn’t work, noted':''}</div>
+    ${d.summary?`<p style="margin-top:6px">${esc(d.summary)}</p>`:''}
+    <details><summary>Why</summary><p style="font-size:13px;margin:6px 0">${esc(d.reasoning||'')}</p>${d.expected?`<p style="font-size:13px;margin:0"><b>Expecting:</b> ${esc(d.expected)}</p>`:''}${d.outcome?`<p style="font-size:13px;margin:6px 0 0"><b>Result:</b> ${esc(d.outcome)}</p>`:''}</details>
+    <div class="acts"><button class="btn ghost sm ${d.feedback==='up'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="up" aria-pressed="${d.feedback==='up'}" aria-label="Good call">👍</button><button class="btn ghost sm ${d.feedback==='down'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="down" aria-pressed="${d.feedback==='down'}" aria-label="Bad call">👎</button>${d.changed?(d.undone_at?'<span class="undone">Undone</span>':`<button class="btn ghost sm" data-fx="cundo" data-id="${d.id}">Undo</button>`):''}</div>
+    ${CO.note===d.id?`<div class="cnote"><input id="cnote" maxlength="300" placeholder="What should the coach do differently? (optional)" value="${esc(d.feedback_note||'')}" aria-label="Note for your coach"><button class="btn sm" data-fx="cnote" data-id="${d.id}">Send</button></div>`:d.feedback_note?`<p class="when" style="margin-top:6px">Your note: ${esc(d.feedback_note)}</p>`:''}</div>`).join('')
 function coachHTML0(){
   if(CO.rows===null)loadCoach(false);const rows=(CO.rows||[]).slice(0,3);
   const acts=aiOn()?`<div class="top"><a class="btn ghost sm" href="#coach">💬 Ask your coach</a><button class="btn ghost sm" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking…':'Check my plan'}</button></div>`:`<div class="top"><button class="btn acc sm" data-fx="aion">Turn on AI coach</button></div>`;
   if(!rows.length)return`<div class="card coachc"><h4>🐾 Your AI coach</h4><p class="mute" style="font-size:14px;margin:0">Every evening it reads your recovery, sleep and sessions, adjusts your plan if needed, and tells you why here. It grades its own calls later, so it gets better at coaching you.</p>${acts}</div>`;
-  return`<div class="sec"><h2>From your coach</h2><em>AI</em></div><div class="card coachc">${rows.map(d=>`<div class="cd"><h4>🐾 ${esc(d.title)}</h4><div class="when">${agoTxt(d.created_at)}${d.changed?' · plan changed':''}${d.outcome_score===1?' · ✓ worked':d.outcome_score===-1?' · ✗ didn’t work, noted':''}</div>
-    ${d.summary?`<p style="margin-top:6px">${esc(d.summary)}</p>`:''}
-    <details><summary>Why</summary><p style="font-size:13px;margin:6px 0">${esc(d.reasoning||'')}</p>${d.expected?`<p style="font-size:13px;margin:0"><b>Expecting:</b> ${esc(d.expected)}</p>`:''}${d.outcome?`<p style="font-size:13px;margin:6px 0 0"><b>Result:</b> ${esc(d.outcome)}</p>`:''}</details>
-    <div class="acts"><button class="btn ghost sm ${d.feedback==='up'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="up" aria-pressed="${d.feedback==='up'}" aria-label="Good call">👍</button><button class="btn ghost sm ${d.feedback==='down'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="down" aria-pressed="${d.feedback==='down'}" aria-label="Bad call">👎</button>${d.changed?(d.undone_at?'<span class="undone">Undone</span>':`<button class="btn ghost sm" data-fx="cundo" data-id="${d.id}">Undo</button>`):''}</div>
-    ${CO.note===d.id?`<div class="cnote"><input id="cnote" maxlength="300" placeholder="What should the coach do differently? (optional)" value="${esc(d.feedback_note||'')}" aria-label="Note for your coach"><button class="btn sm" data-fx="cnote" data-id="${d.id}">Send</button></div>`:d.feedback_note?`<p class="when" style="margin-top:6px">Your note: ${esc(d.feedback_note)}</p>`:''}</div>`).join('')}${acts}</div>`}
+  return`<div class="sec"><h2>From your coach</h2><em>AI</em></div><div class="card coachc">${coachRows(rows)}${acts}</div>`}
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 const same=(a,b)=>stab(a)===stab(b),isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 // Puts back what the coach changed, part by part, but only where you haven't changed it again since.
@@ -2025,7 +2046,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218133814';
+const RS_BUILD='20261218134638';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
