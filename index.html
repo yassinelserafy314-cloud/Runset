@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218201307"></script>
-<script src="src/rs.js?v=20261218201307"></script>
+<script src="vendor/supabase.js?v=20261218201728"></script>
+<script src="src/rs.js?v=20261218201728"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,6 +60,11 @@ details.chkin[open]>summary{margin-bottom:8px}details.chkin>summary .dhead{flex:
 .yseg a.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .yseg .ndot{position:absolute;top:8px;margin-left:4px;width:8px;height:8px;border-radius:50%;background:#ff5a1f}
 .tip{margin:12px 0;padding:12px 14px;border-radius:16px;background:rgba(214,255,90,.28);border:1px solid rgba(160,200,30,.35);font-size:14px;line-height:1.45}.tip .btn{display:block;margin-top:10px}
+.wsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:16px 12px}
+.wsum>div{text-align:center;min-width:0}.wsum b{display:block;font-size:26px;line-height:1.1}.wsum b small{font-size:14px;color:var(--mute);font-weight:600}
+.wsum span{display:block;font-size:12px;color:var(--mute);margin-top:2px}.wsum i{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:4px;color:var(--mute)}
+.wsum i.up{color:#3d8b1f}.wsum i.dn{color:#c8331f}
+details.more{margin-top:24px}details.more>summary{font-weight:700;font-size:17px;padding:6px 2px}
 </style>
 </head>
 <body>
@@ -1092,7 +1097,7 @@ function cGym(date,s,w){
   h+=`<details><summary>Warm-up · 8 min</summary><ol>${S.cfg.warmup.map((x,i)=>`<li>${esc(x)}${wuVid(x)?` <button class="vbtn" style="margin:4px 0 2px 6px" data-wvid="${i}" aria-label="How to do ${esc(x)}"><i></i>How to</button>`:''}</li>`).join('')}</ol></details>`;
   exs.forEach(ex=>{
     const n=setsFor(ex,w,date),cur=(g&&g.sets[ex.id])||[],last=lastPerf(ex.id,date),f=ex.fields;
-    const lastTxt=last?'Last time: '+last.sets.map(x=>(x.kg?x.kg+'×':'')+(x.reps||(x.sec?x.sec+'s':''))).join(', '):'First time: start light, the app sets targets from next time';
+    const lastTxt=last?'Last time ('+shortDay(last.date)+'): '+last.sets.map(x=>(x.kg?x.kg+'×':'')+(x.reps||(x.sec?x.sec+'s':''))).join(', '):'First time: start light, the app sets targets from next time';
     const sg=suggest(ex,date,w);
     const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';
     h+=`<div class="ex"><h4>${esc(ex.name)} <span class="t">· ${n} × ${esc(ex.target)}</span></h4><div class="exm">${(ex.muscles||[]).length?bodySVG(ex.muscles,96):''}<div>${ex.targets?`<div class="mtg">${esc(ex.targets)}</div>`:''}<div class="cue">${esc(ex.cue)}</div><div class="cue">${esc(lastTxt)}</div>${vBtn(s,ex)}</div></div>`;
@@ -1260,27 +1265,40 @@ app.addEventListener('pointermove',e=>{const st=e.target.closest&&e.target.close
 app.addEventListener('pointerleave',()=>{app.querySelectorAll('.stage .pup').forEach(s=>{s.style.setProperty('--px','0px');s.style.setProperty('--py','0px')})},true);
 
 /* ---------- progress ---------- */
+function weekSumHTML(o,c){
+  const cur=Math.max(wk(today()),0),sum=w=>{const st=addD(c.start,7*w),en=addD(st,7);let sets=0,km=0;
+    for(let i=0;i<7;i++){const l=L(addD(st,i));if(l.gym&&l.gym.done!==false&&l.gym.sets)Object.values(l.gym.sets).forEach(a=>(a||[]).forEach(x=>{if(x&&x.done)sets++}));if(l.run&&l.run.done)km+=+l.run.km||0}
+    const W=o.weeks[w]||{};return{ses:W.done||0,pl:W.planned||0,sets,km:Math.round(km*10)/10,prs:o.prs.filter(p=>p.date>=st&&p.date<en).length}};
+  const a=sum(cur),b=cur>0?sum(cur-1):null;
+  const d=(k,u)=>{if(!b)return'';const x=Math.round((a[k]-b[k])*10)/10;return x>0?`<i class="up">▲ ${x}${u||''}</i>`:x<0?`<i class="dn">▼ ${-x}${u||''}</i>`:'<i>same</i>'};
+  const tile=(v,lab,k,u)=>`<div><b class="num">${v}</b><span>${lab}</span>${d(k,u)}</div>`;
+  return`<div class="sec"><h2>This week</h2><em>${b?'vs last week':'week 1'}</em></div><div class="card wsum">${tile(a.ses+(a.pl?'<small>/'+a.pl+'</small>':''),'sessions','ses')}${tile(a.sets,'sets','sets')}${tile(a.km,'km run','km',' km')}${tile(a.prs,a.prs===1?'new record':'new records','prs')}</div>`}
 function vProgress(){
   if(!S.cfg){app.innerHTML=header('Progress','')+emptyState();return}
   const o=S.o,c=S.cfg,lv=o.level,un=unlockedIds(o);
   let h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false)+youSeg('progress');
-  h+=`<div class="stats3"><div><div class="num">${lv}</div><span>Level</span></div><div><div class="num">${o.streak}</div><span>Week streak · best ${o.bestStreak}</span></div><div><div class="num">${sessionStreak().cur}</div><span>Session streak · best ${sessionStreak().best}</span></div><div><div class="num">${o.n.gym+o.n.run+o.n.sport}</div><span>Sessions</span></div></div>`;
-  h+=`<div class="sec"><h2>Character stats</h2></div><div class="card">${STATS.map(([k,n,src])=>{const x=o.st[k],l=sLvlOf(x),p=(x-sLvlXP(l))/(sLvlXP(l+1)-sLvlXP(l));return`<div class="stat"><div><b>${n}</b><div class="mute" style="font-size:12px">${src}</div></div><div class="track"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="num">${l}</div></div>`}).join('')}</div>`;
+  const tot=o.n.gym+o.n.run+o.n.sport;
+  if(!tot){h+=`<div class="card"><h3>Your progress starts with your first session</h3><p class="mute" style="margin-top:6px">After it, this page shows what changed each week: sessions, sets, distance and new records, plus which muscles you trained.</p></div><a class="sline" href="#pup" style="margin-top:16px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked · see what earns the rest</small></span><i aria-hidden="true">›</i></a>`;app.innerHTML=h;return}
+  h+=weekSumHTML(o,c);
+  h+=`<div class="stats2" style="margin-top:8px"><div><div class="num">${o.streak}</div><span>Week streak · best ${o.bestStreak}</span></div><div><div class="num">${sessionStreak().cur}</div><span>Session streak · best ${sessionStreak().best}</span></div></div>`;
+  h+=muscleHTML();
+  const names={};Object.values(c.sessions).forEach(s=>s.exercises.forEach(e=>names[e.id]=e));
+  const rows=Object.entries(o.best).filter(([id])=>names[id]);
+  h+=`<div class="sec"><h2>Strength</h2><em>${o.prs.length} personal records</em></div><div class="card">${rows.length?`<table><thead><tr><th>Exercise</th><th>Best</th><th>Change</th></tr></thead><tbody>${rows.map(([id,b])=>`<tr><td>${esc(names[id].name)}</td><td>${b.kg?esc(b.kg)+' kg × '+esc(b.reps):esc(b.reps)+' reps'}</td><td>${b.first&&b.e>b.first?'+'+Math.round((b.e/b.first-1)*100)+'%':'–'}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:13px;margin-top:10px">Change is estimated strength since your first logged session.</p>`:'<p class="mute">Your best sets appear here after your first gym session.</p>'}</div>`;
+  const rs=o.runs.slice(-10),mx=Math.max(1,...rs.map(r=>r.min||0));
+  h+=`<div class="sec"><h2>Runs</h2></div><div class="card">${rs.length?`<div class="bars">${rs.map(r=>`<div><span>${r.km?r.km+'k':''}</span><b style="height:${Math.max((r.min||0)/mx*82,2)}%;background:var(--blue)"></b><span>${pd(r.date).getDate()}/${pd(r.date).getMonth()+1}</span></div>`).join('')}</div><p class="mute" style="font-size:13px;margin-top:10px">Bar height is minutes, label is distance.</p>`:'<p class="mute">Your runs appear here once you log them.</p>'}</div>`;
   const cur=Math.max(wk(today()),0),first=Math.max(0,cur-11);let cells='';
   for(let w=first;w<=cur;w++)for(let i=0;i<7;i++){const d=addD(c.start,7*w+i),l=L(d);let n=0;Object.keys(l).forEach(k=>k!=='desk'&&!['tasks','check','habits','water','date','times'].includes(k)&&isDone(l,k)&&n++);if(l.desk&&l.desk.done)n+=.5;cells+=`<i class="${d>today()?'fut':n>=2?'l3':n>=1?'l2':n>0?'l1':''}" title="${d}"></i>`}
   h+=`<div class="sec"><h2>Consistency</h2><em>Last 12 weeks</em></div><div class="card"><div class="heat">${DOW.map(d=>`<span class="mute" style="font-size:11px;text-align:center">${d[0]}</span>`).join('')}${cells}</div></div>`;
   const ws=o.weeks.slice(-8);
   if(ws.length)h+=`<div class="sec"><h2>Sessions per week</h2></div><div class="card"><div class="bars">${ws.map(W=>`<div><span>${W.done}/${W.planned}</span><b style="height:${W.planned?Math.max(W.done/W.planned*82,2):2}%;${W.hit?'':'opacity:.35'}"></b><span>W${W.w+1}</span></div>`).join('')}</div></div>`;
-  const names={};Object.values(c.sessions).forEach(s=>s.exercises.forEach(e=>names[e.id]=e));
-  const rows=Object.entries(o.best).filter(([id])=>names[id]);
-  h+=muscleHTML();
-  h+=`<div class="sec"><h2>Strength</h2><em>${o.prs.length} personal records</em></div><div class="card">${rows.length?`<table><thead><tr><th>Exercise</th><th>Best</th><th>Change</th></tr></thead><tbody>${rows.map(([id,b])=>`<tr><td>${esc(names[id].name)}</td><td>${b.kg?esc(b.kg)+' kg × '+esc(b.reps):esc(b.reps)+' reps'}</td><td>${b.first&&b.e>b.first?'+'+Math.round((b.e/b.first-1)*100)+'%':'–'}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:13px;margin-top:10px">Change is estimated strength since your first logged session.</p>`:'<p class="mute">Your best sets appear here after your first gym session.</p>'}</div>`;
-  const rs=o.runs.slice(-10),mx=Math.max(1,...rs.map(r=>r.min||0));
-  h+=`<div class="sec"><h2>Runs</h2></div><div class="card">${rs.length?`<div class="bars">${rs.map(r=>`<div><span>${r.km?r.km+'k':''}</span><b style="height:${Math.max((r.min||0)/mx*82,2)}%;background:var(--blue)"></b><span>${pd(r.date).getDate()}/${pd(r.date).getMonth()+1}</span></div>`).join('')}</div><p class="mute" style="font-size:13px;margin-top:10px">Bar height is minutes, label is distance.</p>`:'<p class="mute">Your runs appear here once you log them.</p>'}</div>`;
+  h+=`<details class="more"><summary>More stats</summary>`;
+  h+=`<div class="sec"><h2>Character stats</h2></div><div class="card">${STATS.map(([k,n,src])=>{const x=o.st[k],l=sLvlOf(x),p=(x-sLvlXP(l))/(sLvlXP(l+1)-sLvlXP(l));return`<div class="stat"><div><b>${n}</b><div class="mute" style="font-size:12px">${src}</div></div><div class="track"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="num">${l}</div></div>`}).join('')}</div>`;
   const last7=[...Array(7)].map((_,i)=>L(addD(today(),-i)).check).filter(Boolean);
   const avg=k=>{const v=last7.map(x=>x[k]).filter(x=>x!=null);return v.length?(v.reduce((a,b)=>a+ +b,0)/v.length).toFixed(1):'–'};
   const wd=[...Array(7)].map((_,i)=>L(addD(today(),-i)).water).filter(x=>x>0);
   h+=`<div class="sec"><h2>Last 7 days</h2></div><div class="stats2"><div><div class="num">${wd.length?(wd.reduce((a,b)=>a+b,0)/wd.length*bottleL()).toFixed(1):'–'}</div><span>Avg water (L), days logged</span></div><div><div class="num">${avg('sleep')}</div><span>Avg sleep (h)</span></div><div><div class="num">${avg('energy')}</div><span>Avg energy /5</span></div><div><div class="num">${avg('shoulder')}</div><span>Avg shoulder pain /5</span></div></div>`;
+  h+=`<p class="mute" style="font-size:13px;margin:12px 2px 0">${tot} sessions in total · ${o.total.toLocaleString()} XP</p></details>`;
   h+=`<a class="sline" href="#pup" style="margin-top:24px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked · see what earns the rest</small></span><i aria-hidden="true">›</i></a>`;
   app.innerHTML=h;
 }
@@ -2144,7 +2162,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218201307';
+const RS_BUILD='20261218201728';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
