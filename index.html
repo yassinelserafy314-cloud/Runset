@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218140258"></script>
-<script src="src/rs.js?v=20261218140258"></script>
+<script src="vendor/supabase.js?v=20261218141527"></script>
+<script src="src/rs.js?v=20261218141527"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -487,7 +487,7 @@ body.kb #coachfab{display:none}
 <a href="#progress" data-t="progress"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Progress</a>
 <a href="#settings" data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
-<a id="coachfab" class="r" href="#coach" aria-label="Your AI coach" hidden><span class="in" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16.2" rx="4.6" ry="3.9"/><circle cx="5.6" cy="11.2" r="2.1"/><circle cx="9.4" cy="6.6" r="2.1"/><circle cx="14.6" cy="6.6" r="2.1"/><circle cx="18.4" cy="11.2" r="2.1"/></svg></span><b class="nb" hidden></b><span class="pv" role="status"></span></a>
+<a id="coachfab" class="r" href="#coach" aria-label="Your AI coach" hidden><span class="in" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.5 5 C11.3 10.2 14.3 13 19.5 13.8 C14.3 14.6 11.3 17.4 10.5 22.6 C9.7 17.4 6.7 14.6 1.5 13.8 C6.7 13 9.7 10.2 10.5 5Z"/><path d="M19 1.5 C19.4 3.8 20.2 4.6 22.5 5 C20.2 5.4 19.4 6.2 19 8.5 C18.6 6.2 17.8 5.4 15.5 5 C17.8 4.6 18.6 3.8 19 1.5Z"/></svg></span><b class="nb" hidden></b><span class="pv" role="status"></span></a>
 
 <script>
 {
@@ -1667,7 +1667,7 @@ async function callCoach(body){const sb=sbx();if(!sb)throw new Error('Not connec
   return r.data}
 function aiSheet(){if(document.getElementById('aisheet'))return;
   document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="aisheet" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="sh aish">
-  <h2 id="aiT">🐾 Turn on your AI coach?</h2>
+  <h2 id="aiT">✨ Turn on your AI coach?</h2>
   <p>Your coach reviews your training every evening, adjusts your plan when your recovery or sessions call for it, explains why, and learns from how its changes worked out. You can also chat with it.</p>
   <p><b>To do this, Runset sends this data to Anthropic</b>, the company that makes the Claude AI model, through Runset's own server:</p>
   <ul><li>Your training plan, and the workouts, sets, runs, sports, check-ins and habits you log</li>
@@ -1698,7 +1698,7 @@ function inHas(q){const v=IN.a[q.id];return q.t==='days'||q.t==='many'?(v&&v.len
 function vIntake(){
   if(!IN.loaded){IN.loaded=true;const p=S.set&&S.set.profile;if(p){IN.a={...p};delete IN.a.at;delete IN.a.v}}
   const n=INQ.length,q=INQ[Math.min(IN.step,n-1)],last=IN.step>=n-1,v=IN.a[q.id];
-  if(IN.busy){app.innerHTML=`<div class="inq"><div class="card" style="margin-top:16px;text-align:center"><h2>🐾 Building your plan…</h2><p class="inh">Your coach is turning your answers into sessions, days and runs. This can take up to a minute.</p></div></div>`;return}
+  if(IN.busy){app.innerHTML=`<div class="inq"><div class="card" style="margin-top:16px;text-align:center"><h2>✨ Building your plan…</h2><p class="inh">Your coach is turning your answers into sessions, days and runs. This can take up to a minute.</p></div></div>`;return}
   let body='';
   if(q.t==='one')body=`<div class="opts">${q.o.map(o=>`<button class="o ${v===o[0]?'on':''}" data-in="pick" data-v="${o[0]}" aria-pressed="${v===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
   else if(q.t==='many')body=`<div class="opts">${q.o.map(o=>`<button class="o ${(v||[]).includes(o[0])?'on':''}" data-in="tog" data-v="${o[0]}" aria-pressed="${(v||[]).includes(o[0])}">${esc(o[1])}</button>`).join('')}</div>${q.note?`<textarea id="inT" data-k="limitsNote" rows="2" maxlength="200" placeholder="Anything specific? (optional)" style="margin-top:10px" aria-label="Details">${esc(IN.a.limitsNote||'')}</textarea>`:''}`;
@@ -1740,7 +1740,7 @@ function vCoach(){
   const feed=aiOn()&&feedRows.length?`<details class="feed" ${newN?'open':''}><summary>From your coach${newN?`<span class="nw">${newN} new</span>`:''}</summary><div class="card coachc">${coachRows(feedRows)}</div></details>`:'';
   if(!aiOn()){app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><b>Your AI coach</b><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`;return}
   if(AI.msgs===null)loadAIChat();
-  app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="fav sm" aria-hidden="true">🐾</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
+  app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="fav sm" aria-hidden="true">✨</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
   ${feed}<div class="msgs" id="aimsgs"></div>
   <form class="chin" id="aif"><div class="quick">${['How did this week go?','I feel sore today','Make tomorrow easier','Why this plan?'].map(q=>`<button type="button" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chrow"><textarea id="aitxt" rows="1" maxlength="1000" placeholder="Ask your coach" aria-label="Message your coach"></textarea><button class="btn" type="submit" aria-label="Send" ${AI.busy?'disabled':''}>Send</button></div></form></div>`;
@@ -1810,8 +1810,8 @@ setInterval(()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)},120000);
   document.addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.closest('#coachfab')){e.preventDefault();e.stopPropagation();moved=false}},true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)});
 function agoTxt(t){const m=Math.round((Date.now()-new Date(t).getTime())/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
-function coachHTML(){return(noPlan()?`<div class="card coachc"><h4>🐾 Let your coach build your plan</h4><p class="mute" style="font-size:14px;margin:0">Answer a few quick questions and your coach sets up your sessions, runs and weekly schedule.</p><div class="top"><a class="btn acc sm" href="#intake">Start, about 2 minutes</a></div></div>`:'')+coachHTML0()}
-const coachRows=rows=>rows.map(d=>`<div class="cd"><h4>🐾 ${esc(d.title)}</h4><div class="when">${agoTxt(d.created_at)}${d.changed?' · plan changed':''}${d.outcome_score===1?' · ✓ worked':d.outcome_score===-1?' · ✗ didn’t work, noted':''}</div>
+function coachHTML(){return(noPlan()?`<div class="card coachc"><h4>✨ Let your coach build your plan</h4><p class="mute" style="font-size:14px;margin:0">Answer a few quick questions and your coach sets up your sessions, runs and weekly schedule.</p><div class="top"><a class="btn acc sm" href="#intake">Start, about 2 minutes</a></div></div>`:'')+coachHTML0()}
+const coachRows=rows=>rows.map(d=>`<div class="cd"><h4>✨ ${esc(d.title)}</h4><div class="when">${agoTxt(d.created_at)}${d.changed?' · plan changed':''}${d.outcome_score===1?' · ✓ worked':d.outcome_score===-1?' · ✗ didn’t work, noted':''}</div>
     ${d.summary?`<p style="margin-top:6px">${esc(d.summary)}</p>`:''}
     <details><summary>Why</summary><p style="font-size:13px;margin:6px 0">${esc(d.reasoning||'')}</p>${d.expected?`<p style="font-size:13px;margin:0"><b>Expecting:</b> ${esc(d.expected)}</p>`:''}${d.outcome?`<p style="font-size:13px;margin:6px 0 0"><b>Result:</b> ${esc(d.outcome)}</p>`:''}</details>
     <div class="acts"><button class="btn ghost sm ${d.feedback==='up'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="up" aria-pressed="${d.feedback==='up'}" aria-label="Good call">👍</button><button class="btn ghost sm ${d.feedback==='down'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="down" aria-pressed="${d.feedback==='down'}" aria-label="Bad call">👎</button>${d.changed?(d.undone_at?'<span class="undone">Undone</span>':`<button class="btn ghost sm" data-fx="cundo" data-id="${d.id}">Undo</button>`):''}</div>
@@ -1819,7 +1819,7 @@ const coachRows=rows=>rows.map(d=>`<div class="cd"><h4>🐾 ${esc(d.title)}</h4>
 function coachHTML0(){
   if(CO.rows===null)loadCoach(false);const rows=(CO.rows||[]).slice(0,3);
   const acts=aiOn()?`<div class="top"><a class="btn ghost sm" href="#coach">💬 Ask your coach</a><button class="btn ghost sm" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking…':'Check my plan'}</button></div>`:`<div class="top"><button class="btn acc sm" data-fx="aion">Turn on AI coach</button></div>`;
-  if(!rows.length)return`<div class="card coachc"><h4>🐾 Your AI coach</h4><p class="mute" style="font-size:14px;margin:0">Every evening it reads your recovery, sleep and sessions, adjusts your plan if needed, and tells you why here. It grades its own calls later, so it gets better at coaching you.</p>${acts}</div>`;
+  if(!rows.length)return`<div class="card coachc"><h4>✨ Your AI coach</h4><p class="mute" style="font-size:14px;margin:0">Every evening it reads your recovery, sleep and sessions, adjusts your plan if needed, and tells you why here. It grades its own calls later, so it gets better at coaching you.</p>${acts}</div>`;
   return`<div class="sec"><h2>From your coach</h2><em>AI</em></div><div class="card coachc">${coachRows(rows)}${acts}</div>`}
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 const same=(a,b)=>stab(a)===stab(b),isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -2097,7 +2097,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218140258';
+const RS_BUILD='20261218141527';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
