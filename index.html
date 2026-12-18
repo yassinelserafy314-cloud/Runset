@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218135340"></script>
-<script src="src/rs.js?v=20261218135340"></script>
+<script src="vendor/supabase.js?v=20261218140258"></script>
+<script src="src/rs.js?v=20261218140258"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -415,12 +415,23 @@ nav.tabs a.badge .dot{display:block}
 .threads .fm{flex:1;min-width:0}.threads small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .threads .tm{font-size:12px;color:var(--mute)}
 body.inchat nav.tabs{display:none}
-#coachfab{position:fixed;z-index:6;bottom:calc(86px + env(safe-area-inset-bottom));right:max(12px,calc(50% - 235px));touch-action:none;-webkit-user-select:none;user-select:none;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;text-decoration:none;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);transition:transform .3s var(--spring),opacity .3s}
-#coachfab:active{transform:scale(.93)}#coachfab.peek{transform:translateX(62%);opacity:.55}#coachfab.drag{transition:none}
-body.kb #coachfab{display:none}#coachfab[hidden]{display:none}
-#coachfab.new{background:rgba(200,238,39,.7);animation:fabpop .6s var(--spring)}
-#coachfab .nb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--orange);color:#fff;font:800 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
-@keyframes fabpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+#coachfab{position:fixed;left:0;top:0;z-index:6;width:64px;height:64px;display:block;text-decoration:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform;opacity:0;--dir:1}
+#coachfab.rdy{opacity:1;transition:opacity .3s}#coachfab[hidden]{display:none}
+#coachfab .in{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(2);backdrop-filter:blur(24px) saturate(2);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 14px 30px -10px rgba(0,0,0,.38);transition:transform .38s var(--spring),opacity .3s,background .4s}
+#coachfab .in svg{width:32px;height:32px;fill:#16180c}
+#coachfab.new .in{background:linear-gradient(150deg,#e4f77c,#bfe21a);border-color:#f4fcc4}
+#coachfab.new .in::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(190,226,26,.7);animation:fabring 2.6s ease-out infinite}
+#coachfab.press .in{transform:scale(.9)}
+#coachfab.peek .in{transform:translateX(calc(var(--dir) * 56%));opacity:.55}
+#coachfab .nb{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--orange);color:#fff;font:800 13px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2.5px #fff;transition:opacity .3s}
+#coachfab.peek .nb{opacity:0}
+#coachfab .pv{position:absolute;top:50%;width:max-content;max-width:min(240px,62vw);padding:9px 14px 10px;border-radius:20px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 34px -12px rgba(0,0,0,.35);font-size:14px;font-weight:700;line-height:1.25;color:#16180c;text-align:left;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.92);transition:opacity .25s,transform .35s var(--spring)}
+#coachfab.r .pv{right:74px;transform-origin:right center}#coachfab.l .pv{left:74px;transform-origin:left center}
+#coachfab .pv.on{opacity:1;transform:translateY(-50%) scale(1);pointer-events:auto}
+#coachfab .pv small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6d8a00;margin-bottom:1px}
+body.kb #coachfab{display:none}
+@keyframes fabring{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){#coachfab .in,#coachfab .pv{transition:none}#coachfab.new .in::after{animation:none}}
 .feed{margin:12px 0}.feed>summary{font-weight:700;cursor:pointer;padding:6px 2px}.feed .nw{background:var(--orange);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px}
 .chat{display:flex;flex-direction:column}
 .chh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 0;background:var(--bg)}
@@ -476,7 +487,7 @@ body.kb #coachfab{display:none}#coachfab[hidden]{display:none}
 <a href="#progress" data-t="progress"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Progress</a>
 <a href="#settings" data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
-<a id="coachfab" href="#coach" aria-label="Your AI coach" hidden>🐾<b class="nb" hidden></b></a>
+<a id="coachfab" class="r" href="#coach" aria-label="Your AI coach" hidden><span class="in" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16.2" rx="4.6" ry="3.9"/><circle cx="5.6" cy="11.2" r="2.1"/><circle cx="9.4" cy="6.6" r="2.1"/><circle cx="14.6" cy="6.6" r="2.1"/><circle cx="18.4" cy="11.2" r="2.1"/></svg></span><b class="nb" hidden></b><span class="pv" role="status"></span></a>
 
 <script>
 {
@@ -1752,22 +1763,50 @@ async function loadCoach(force){const sb=sbx();if(!sb||!myId()||(!force&&Date.no
 const coachUnread=()=>(CO.rows||[]).filter(x=>!x.seen_at&&!x.undone_at).length;
 function markCoachSeen(){const sb=sbx(),un=(CO.rows||[]).filter(x=>!x.seen_at);if(!un.length||!sb)return;const t=new Date().toISOString();un.forEach(x=>{x.seen_at=t;x._new=true});sb.from('coach_decisions').update({seen_at:t}).in('id',un.map(x=>x.id)).then(()=>{});fabUpdate()}
 function fabUpdate(){const f=document.getElementById('coachfab');if(!f)return;
-  const show=!!myId()&&!['coach','intake','chat'].includes(S.view);f.hidden=!show;if(!show)return;
+  const show=!!myId()&&!['coach','intake','chat'].includes(S.view);f.hidden=!show;if(!show){FAB.hide&&FAB.hide();return}
   if(aiOn()&&CO.rows===null)loadCoach(false);
-  const n=aiOn()?coachUnread():0,b=f.querySelector('.nb');b.hidden=!n;b.textContent=n>9?'9+':String(n);
-  const was=f.classList.contains('new');f.classList.toggle('new',n>0);f.setAttribute('aria-label',n?'Your AI coach, '+n+' new':'Your AI coach');if(n&&!was){f.style.animation='none';void f.offsetWidth;f.style.animation=''}}
+  const n=aiOn()?coachUnread():0,bd=f.querySelector('.nb');bd.hidden=!n;bd.textContent=n>9?'9+':String(n);
+  f.classList.toggle('new',n>0);f.setAttribute('aria-label',n?'Your AI coach, '+n+' new':'Your AI coach');
+  FAB.home&&FAB.home();
+  if(n>FAB.lastN){const d=(CO.rows||[]).find(x=>!x.seen_at&&!x.undone_at);if(d&&FAB.preview)FAB.preview(d.title,n-1)}
+  FAB.lastN=n}
+const FAB={lastN:0};
 setInterval(()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)},120000);
-// The bubble slides aside while you scroll, hides when the keyboard is open, and can be dragged anywhere (remembered).
-{const f=()=>document.getElementById('coachfab');let tm=0,drag=null,moved=false;
-  window.addEventListener('scroll',()=>{const b=f();if(!b||drag)return;b.classList.add('peek');clearTimeout(tm);tm=setTimeout(()=>b.classList.remove('peek'),700)},{passive:true});
+// Coach bubble: drag it anywhere, it flicks to the nearest screen edge on a spring and remembers where it lives.
+// It slides half out of the way while you scroll, shows a short preview when the coach has something new, and hides with the keyboard.
+{const SZ=64,M=10,K=300,C=25;let side='r',fy=null,pos={x:-200,y:-200},vel={x:0,y:0},raf=0,drag=null,moved=false,scT=0,pvT=0,placed=false,inset=-1;
+  const el=()=>document.getElementById('coachfab');
+  const topInset=()=>{if(inset<0){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;padding-top:env(safe-area-inset-top);visibility:hidden';document.body.appendChild(d);inset=d.offsetHeight;d.remove()}return inset};
+  const lim=()=>{const tb=document.querySelector('nav.tabs'),t=tb?tb.getBoundingClientRect().top:0,tt=t>0?t:innerHeight-90;return{x0:M,x1:innerWidth-SZ-M,y0:topInset()+M,y1:Math.max(topInset()+M,tt-SZ-12)}};
+  const apply=()=>{const f=el();if(!f)return;f.style.transform='translate3d('+pos.x+'px,'+pos.y+'px,0)';const r=pos.x+SZ/2>innerWidth/2;f.classList.toggle('r',r);f.classList.toggle('l',!r);f.style.setProperty('--dir',r?1:-1)};
+  const target=()=>{const L=lim();return{x:side==='r'?L.x1:L.x0,y:fy==null?L.y1:L.y0+fy*(L.y1-L.y0)}};
+  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const stop=()=>{cancelAnimationFrame(raf);raf=0};
+  const settle=()=>{stop();const T=target();if(reduce()){pos={...T};vel={x:0,y:0};apply();return}let last=performance.now();
+    const step=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;
+      for(const k of ['x','y']){const a=-K*(pos[k]-T[k])-C*vel[k];vel[k]+=a*dt;pos[k]+=vel[k]*dt}
+      apply();if(Math.abs(pos.x-T.x)<.4&&Math.abs(pos.y-T.y)<.4&&Math.abs(vel.x)<8&&Math.abs(vel.y)<8){pos={...T};vel={x:0,y:0};apply();raf=0;try{navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive&&navigator.vibrate(6)}catch(e){}return}
+      raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+  const load=()=>{try{const p=JSON.parse(localStorage.getItem('runset.fab')||'null');if(p&&(p.s==='l'||p.s==='r')){side=p.s;fy=typeof p.y==='number'?Math.min(1,Math.max(0,p.y)):null}}catch(e){}};
+  const save=()=>{try{localStorage.setItem('runset.fab',JSON.stringify({s:side,y:fy}))}catch(e){}};
+  FAB.home=()=>{const f=el();if(!f||f.hidden||placed)return;placed=true;load();pos={...target()};if(!reduce()&&side==='r'){pos.x=innerWidth+10}apply();f.classList.add('rdy');settle()};
+  FAB.hide=()=>{placed=false;stop();const f=el();f&&f.classList.remove('rdy');FAB.unpreview()};
+  FAB.preview=(title,more)=>{const f=el();if(!f||f.hidden||drag)return;const pv=f.querySelector('.pv');pv.innerHTML='<small>Your coach</small>'+esc(String(title||'').slice(0,80))+(more>0?' <span style="font-weight:600;color:#6b6f60">+'+more+' more</span>':'');pv.classList.add('on');clearTimeout(pvT);pvT=setTimeout(FAB.unpreview,6500)};
+  FAB.unpreview=()=>{clearTimeout(pvT);const f=el();f&&f.querySelector('.pv').classList.remove('on')};
+  addEventListener('scroll',()=>{const f=el();if(!f||drag)return;f.classList.add('peek');FAB.unpreview();clearTimeout(scT);scT=setTimeout(()=>f.classList.remove('peek'),700)},{passive:true});
+  addEventListener('resize',()=>{if(placed){stop();pos={...target()};vel={x:0,y:0};apply()}});
   document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))document.body.classList.add('kb')});
   document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))document.body.classList.remove('kb')},50));
-  const place=(b,r,t)=>{const w=b.offsetWidth,h=b.offsetHeight;r=Math.min(Math.max(8,r),innerWidth-w-8);t=Math.min(Math.max(8,t),innerHeight-h-8);b.style.right=r+'px';b.style.bottom=t+'px';b.style.top='auto';b.style.left='auto';return [r,t]};
-  const restore=()=>{const b=f();if(!b)return;try{const p=JSON.parse(localStorage.getItem('runset.fab')||'null');if(p&&p.r!=null)place(b,p.r,p.b)}catch(e){}};
-  setTimeout(restore,0);
-  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#coachfab');if(!b)return;const rc=b.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,r:innerWidth-rc.right,b:innerHeight-rc.bottom};moved=false});
-  document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<10)return;moved=true;const b=f();b.classList.add('drag');drag.pos=place(b,drag.r-dx,drag.b-dy)});
-  document.addEventListener('pointerup',()=>{if(!drag)return;const b=f();b.classList.remove('drag');if(moved&&drag.pos)try{localStorage.setItem('runset.fab',JSON.stringify({r:drag.pos[0],b:drag.pos[1]}))}catch(e){}drag=null});
+  document.addEventListener('pointerdown',e=>{const f=el();if(!f||!e.target.closest||!e.target.closest('#coachfab'))return;stop();vel={x:0,y:0};moved=false;FAB.unpreview();f.classList.add('press');try{f.setPointerCapture(e.pointerId)}catch(_){}
+    drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,px:pos.x,py:pos.y,h:[{t:performance.now(),x:e.clientX,y:e.clientY}]}});
+  document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;const f=el();f.classList.remove('press');f.classList.remove('peek');
+    pos.x=Math.min(innerWidth-SZ-4,Math.max(4,drag.px+dx));pos.y=Math.min(innerHeight-SZ-4,Math.max(topInset()+4,drag.py+dy));apply();
+    const t=performance.now();drag.h.push({t,x:e.clientX,y:e.clientY});while(drag.h.length>2&&t-drag.h[0].t>100)drag.h.shift()});
+  const end=e=>{if(!drag||e.pointerId!==drag.id)return;const f=el();f.classList.remove('press');const h=drag.h,a=h[0],b=h[h.length-1];drag=null;if(!moved)return;
+    const dt=Math.max(.016,(b.t-a.t)/1000);let vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt;vx=Math.max(-4000,Math.min(4000,vx));vy=Math.max(-4000,Math.min(4000,vy));
+    const proj=v=>v*0.499;const px=pos.x+proj(vx);side=px+SZ/2<innerWidth/2?'l':'r';
+    const L=lim(),py=Math.min(L.y1,Math.max(L.y0,pos.y+proj(vy)*.5));fy=L.y1>L.y0?(py-L.y0)/(L.y1-L.y0):0;save();vel={x:vx,y:vy};settle()};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
   document.addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.closest('#coachfab')){e.preventDefault();e.stopPropagation();moved=false}},true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)});
 function agoTxt(t){const m=Math.round((Date.now()-new Date(t).getTime())/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
@@ -2058,7 +2097,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218135340';
+const RS_BUILD='20261218140258';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
