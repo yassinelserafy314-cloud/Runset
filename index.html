@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218134638"></script>
-<script src="src/rs.js?v=20261218134638"></script>
+<script src="vendor/supabase.js?v=20261218135340"></script>
+<script src="src/rs.js?v=20261218135340"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--soft)
 <body>
 <style>
 /* shell */
-#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(132px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
 .brand svg{height:24px;width:auto;display:block}
@@ -299,8 +299,8 @@ th{font-weight:600;color:var(--mute);font-size:13px;border-top:0}
 .sh label{display:block;text-align:left;font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 6px}
 .sh .coats{justify-content:center}
 /* nav */
-nav.tabs{position:fixed;left:max(12px,calc(50% - 235px));bottom:calc(10px + env(safe-area-inset-bottom));width:calc(min(100% - 24px,470px) - 62px);display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);z-index:5}
-nav.tabs a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:10.5px;transition:background .3s var(--out),color .3s}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),470px);display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);z-index:5}
+nav.tabs a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:11px;transition:background .3s var(--out),color .3s}
 nav.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
 nav.tabs a.on{background:rgba(17,17,17,.07);color:#111}
 nav.tabs a.on svg{transform:scale(1.08)}
@@ -415,12 +415,12 @@ nav.tabs a.badge .dot{display:block}
 .threads .fm{flex:1;min-width:0}.threads small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .threads .tm{font-size:12px;color:var(--mute)}
 body.inchat nav.tabs{display:none}
-#coachfab{position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom));left:calc(max(12px,50% - 235px) + min(100% - 24px,470px) - 52px);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;text-decoration:none;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);transition:transform .25s var(--spring)}
-#coachfab:active{transform:scale(.93)}#coachfab[hidden]{display:none}
+#coachfab{position:fixed;z-index:6;bottom:calc(86px + env(safe-area-inset-bottom));right:max(12px,calc(50% - 235px));touch-action:none;-webkit-user-select:none;user-select:none;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;text-decoration:none;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 16px 36px -12px rgba(0,0,0,.3);transition:transform .3s var(--spring),opacity .3s}
+#coachfab:active{transform:scale(.93)}#coachfab.peek{transform:translateX(62%);opacity:.55}#coachfab.drag{transition:none}
+body.kb #coachfab{display:none}#coachfab[hidden]{display:none}
 #coachfab.new{background:rgba(200,238,39,.7);animation:fabpop .6s var(--spring)}
 #coachfab .nb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--orange);color:#fff;font:800 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
 @keyframes fabpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
-@media (max-width:380px){nav.tabs a{font-size:10px}}
 .feed{margin:12px 0}.feed>summary{font-weight:700;cursor:pointer;padding:6px 2px}.feed .nw{background:var(--orange);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px}
 .chat{display:flex;flex-direction:column}
 .chh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 0;background:var(--bg)}
@@ -1757,6 +1757,18 @@ function fabUpdate(){const f=document.getElementById('coachfab');if(!f)return;
   const n=aiOn()?coachUnread():0,b=f.querySelector('.nb');b.hidden=!n;b.textContent=n>9?'9+':String(n);
   const was=f.classList.contains('new');f.classList.toggle('new',n>0);f.setAttribute('aria-label',n?'Your AI coach, '+n+' new':'Your AI coach');if(n&&!was){f.style.animation='none';void f.offsetWidth;f.style.animation=''}}
 setInterval(()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)},120000);
+// The bubble slides aside while you scroll, hides when the keyboard is open, and can be dragged anywhere (remembered).
+{const f=()=>document.getElementById('coachfab');let tm=0,drag=null,moved=false;
+  window.addEventListener('scroll',()=>{const b=f();if(!b||drag)return;b.classList.add('peek');clearTimeout(tm);tm=setTimeout(()=>b.classList.remove('peek'),700)},{passive:true});
+  document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))document.body.classList.add('kb')});
+  document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))document.body.classList.remove('kb')},50));
+  const place=(b,r,t)=>{const w=b.offsetWidth,h=b.offsetHeight;r=Math.min(Math.max(8,r),innerWidth-w-8);t=Math.min(Math.max(8,t),innerHeight-h-8);b.style.right=r+'px';b.style.bottom=t+'px';b.style.top='auto';b.style.left='auto';return [r,t]};
+  const restore=()=>{const b=f();if(!b)return;try{const p=JSON.parse(localStorage.getItem('runset.fab')||'null');if(p&&p.r!=null)place(b,p.r,p.b)}catch(e){}};
+  setTimeout(restore,0);
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#coachfab');if(!b)return;const rc=b.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,r:innerWidth-rc.right,b:innerHeight-rc.bottom};moved=false});
+  document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<10)return;moved=true;const b=f();b.classList.add('drag');drag.pos=place(b,drag.r-dx,drag.b-dy)});
+  document.addEventListener('pointerup',()=>{if(!drag)return;const b=f();b.classList.remove('drag');if(moved&&drag.pos)try{localStorage.setItem('runset.fab',JSON.stringify({r:drag.pos[0],b:drag.pos[1]}))}catch(e){}drag=null});
+  document.addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.closest('#coachfab')){e.preventDefault();e.stopPropagation();moved=false}},true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)});
 function agoTxt(t){const m=Math.round((Date.now()-new Date(t).getTime())/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
 function coachHTML(){return(noPlan()?`<div class="card coachc"><h4>🐾 Let your coach build your plan</h4><p class="mute" style="font-size:14px;margin:0">Answer a few quick questions and your coach sets up your sessions, runs and weekly schedule.</p><div class="top"><a class="btn acc sm" href="#intake">Start, about 2 minutes</a></div></div>`:'')+coachHTML0()}
@@ -2046,7 +2058,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218134638';
+const RS_BUILD='20261218135340';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
