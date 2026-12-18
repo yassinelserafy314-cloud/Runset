@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218153201"></script>
-<script src="src/rs.js?v=20261218153201"></script>
+<script src="vendor/supabase.js?v=20261218200350"></script>
+<script src="src/rs.js?v=20261218200350"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +32,26 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--soft)
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.sline{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid var(--gb);font-size:14px;color:var(--ink);text-decoration:none}
+.sline>span:first-child{flex:1;min-width:0}.sline b{display:block;font-size:15px}.sline small{display:block;font-size:13px;color:var(--mute);margin-top:1px}.sline .fz{font-size:13px;font-weight:600}.sline>i,.cline>i,.soline>i{font-style:normal;color:var(--mute);font-size:20px;line-height:1}
+.dot{margin:0 6px;color:var(--mute)}
+.wknote{margin:-2px 2px 4px;font-size:14px;color:var(--mute)}.wknote b{color:var(--ink);font-weight:600}
+.cline{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,rgba(214,255,90,.35),rgba(255,255,255,.6));border:1px solid var(--gb);box-shadow:var(--sh);color:var(--ink);text-decoration:none}
+.cline .ci{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#d6ff5a}.cline .ci svg{width:22px;height:22px;fill:#16180c}
+.cline>div{flex:1;min-width:0}.cline small{display:block;font-size:12px;color:var(--mute)}.cline b{display:block;font-size:16px;margin-top:1px}
+.cline span:not(.ci){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;color:var(--mute);margin-top:2px}
+.cline .nw{font-style:normal;font-size:12px;font-weight:700;background:#ff5a1f;color:#fff;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.cline.off{background:rgba(255,255,255,.55)}.cline.off .ci{background:rgba(17,17,17,.06)}
+.soline{display:flex;align-items:center;gap:6px;margin:10px 0;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.45);border:1px solid var(--gb);font-size:14px;color:var(--ink);text-decoration:none}
+.soline{flex-wrap:wrap}.soline>i{margin-left:auto}
+.card.daily{padding:4px 18px}
+.card.daily>.card{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;border-radius:0;margin:0;padding:16px 0;border-top:1px solid var(--line)}
+.card.daily>.card:first-child{border-top:0}
+.card.daily .wc .num{font-size:30px}
+details.chkin>summary{list-style:none;cursor:pointer}details.chkin>summary::-webkit-details-marker{display:none}
+details.chkin .lnk{font-size:14px;font-weight:600;color:var(--mute)}details.chkin[open] .lnk{visibility:hidden}
+details.chkin[open]>summary{margin-bottom:8px}details.chkin>summary .dhead{flex:1;min-width:0}details.chkin>summary::after{display:none}details.chkin>summary h3{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -971,25 +991,22 @@ function vToday(){
   const sub=(isToday?greet+' · '+DOW[d.getDay()].slice(0,3)+' ':(title===DOW[d.getDay()]?'':DOW[d.getDay()].slice(0,3)+' '))+d.getDate()+' '+MON[d.getMonth()];
   const lv=o.level,cx=o.total-lvlXP(lv),nx=lvlXP(lv+1)-lvlXP(lv),pet=petCfg({happy:anyDoneToday()}),nxt=ITEMS.find(i=>i.req.lvl===lv+1);
   let h=header(title,sub,true);
-  h+=`<a class="card hero" href="#pup" aria-label="Open ${esc(pet.name)}"><div class="hero-pup">${pupSVG(pet)}</div><div class="hero-main"><div class="eyebrow">${esc(pet.name)} · ${stgName(pet.breed,pet.stage)}</div><div class="lvrow"><b class="num">Level ${lv}</b><span>${RANKS[Math.min(lv-1,9)]}</span></div><div class="track"><i style="width:${(cx/nx*100).toFixed(1)}%"></i></div><div class="xpl">${(nx-cx).toLocaleString()} XP to level ${lv+1}${nxt?' · unlocks '+esc(nxt.n.toLowerCase()):''}</div></div></a>`;
-  h+=`<div class="chips"><span class="chip ${o.streak?'hot':''}">${o.streak?o.streak+'-week streak':'Streak starts this week'}</span>${W&&W.planned?`<span class="chip">Week ${Math.max(w,0)+1}: ${W.done}/${W.planned}${W.hit?' · streak safe':' · '+(W.need-W.done)+' to go'}</span>`:''}${(()=>{const q=sessionStreak();return q.ready?`<span class="chip ${q.cur?'hot':''}">${q.cur?'🔥 '+q.cur+' session'+(q.cur===1?'':'s')+' in a row':'Session streak: finish your next one'}</span>`:''})()}${SS.bank&&SS.bank.available?`<span class="chip" title="A missed day uses one automatically, so your streaks survive">🧊 ${SS.bank.available} streak freeze${SS.bank.available===1?'':'s'}</span>`:''}</div>`;
-  if(isToday&&c.coach&&ST('showCoach',true))h+=`<details class="coach"><summary>Note from your coach</summary><p>${esc(c.coach)}</p></details>`;
-  if(isToday){loadFriends(false);const uc=FR.cheers.filter(x=>!x.seen),nd=uc.filter(x=>x.kind==='nudge'),cc=uc.filter(x=>x.kind!=='nudge'),um=unreadCount();
-    if(nd.length)h+=`<a class="banner" href="#friends" style="display:block;text-decoration:none">👋 <b>${esc(nameOf(nd[0].from_user))}</b>${nd.length>1?' and '+(nd.length-1)+' more':''} nudged you. Time to train?</a>`;
-    if(cc.length)h+=`<a class="banner" href="#friends" style="display:block;text-decoration:none">👏 <b>${esc(nameOf(cc[0].from_user))}</b>${cc.length>1?' and '+(cc.length-1)+' more':''} cheered you on.</a>`;
-    if(um){const t=FR.threads.find(x=>x.unread);h+=`<a class="banner" href="#chat-${t?t.friend:''}" style="display:block;text-decoration:none">💬 ${um} new message${um>1?'s':''}${t?' from <b>'+esc(nameOf(t.friend))+'</b>':''}</a>`}}
-  if(isToday){loadHealth(false);const hc=recoveryHTML(date,plan(date));if(hc)h+=hc;h+=coachHTML()}
+  h+=streakLine(o,W,w);
   const weekNote=!before&&weekCfg(w).note;
-  if(weekNote)h+=`<div class="banner"><b>Week ${w+1} of ${c.weeks.length}.</b> ${esc(weekNote)}</div>`;
   const items=plan(date),l=L(date),mi=main(items),dn=mi.filter(p=>isDone(l,p.k)).length;
   const nextP=isToday?items.find(p=>!isDoneP(l,p)&&p.k!=='task'):null;S.nextK=nextP?nextP.k:null;
   h+=`<div class="sec"><h2>${isToday?'Today’s plan':'Plan'}</h2>${mi.length?`<em>${dn} of ${mi.length} done</em>`:''}</div>`;
+  if(weekNote)h+=`<p class="wknote"><b>Week ${w+1} of ${c.weeks.length}</b> · ${esc(weekNote)}</p>`;
   if(!items.length)h+=`<div class="card item"><h3>${before?'Block 1 starts soon':'Rest day'}</h3><p class="mute" style="margin-top:6px">${before?'Your first session is on '+DOW[pd(c.start).getDay()]+'. Get a good night’s sleep.':'Recovery is part of the plan. A walk is a nice extra.'}</p></div>`;
   items.forEach(p=>{h+=p.k==='gym'?cGym(date,p.s,w):p.k==='run'?cRun(date):p.k==='task'?cTask(date,p.t):cSport(date,p.k)});
   const uo=dayOv(date);if(!before)sports().forEach(x=>{if(uo[x.id]!==false)return;const mv=mvOf(uo,x.id);
     h+=`<div class="card item off">${kr(x.id,'<span class="time">'+(mv?'Moved to '+esc(shortDay(mv)):'Cancelled')+'</span>')}<div class="head"><div><h3>No ${esc(x.name.toLowerCase())} today</h3><div class="mute">${mv?'Your session is on '+esc(shortDay(mv))+' instead.':'Doesn’t count against your week or streak.'}</div></div><button class="btn ghost sm" data-a="sundo" data-s="${esc(x.id)}" data-d="${date}">Undo</button></div></div>`});
-  const dl=[ST('showCheck',true)&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean).join('');
-  if(dl)h+=`<div class="sec"><h2>Daily</h2><em>Bonus XP</em></div>`+dl;
+  if(isToday){h+=coachLine();loadHealth(false);const hc=recoveryHTML(date,items);if(hc)h+=hc;
+    loadFriends(false);const uc=FR.cheers.filter(x=>!x.seen),nd=uc.filter(x=>x.kind==='nudge'),cc=uc.filter(x=>x.kind!=='nudge'),um=unreadCount(),t=um&&FR.threads.find(x=>x.unread);
+    const so=[nd.length&&`👋 <b>${esc(nameOf(nd[0].from_user))}</b>${nd.length>1?' +'+(nd.length-1):''} nudged you`,cc.length&&`👏 <b>${esc(nameOf(cc[0].from_user))}</b>${cc.length>1?' +'+(cc.length-1):''} cheered you on`,um&&`💬 ${um} new message${um>1?'s':''}${t?' from <b>'+esc(nameOf(t.friend))+'</b>':''}`].filter(Boolean);
+    if(so.length)h+=`<a class="soline" href="${um&&!nd.length&&!cc.length&&t?'#chat-'+t.friend:'#friends'}">${so.join('<span class="dot">·</span>')}<i aria-hidden="true">›</i></a>`}
+  const dl=[ST('showCheck',true)&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean);
+  if(dl.length)h+=`<div class="sec"><h2>Daily</h2><em>Bonus XP</em></div><div class="card daily">${dl.join('')}</div>`;
   app.innerHTML=h;
 }
 
@@ -1134,10 +1151,11 @@ function cCheck(date){
   const sleepRow=ws?`<div class="q"><span>Sleep</span><div style="text-align:right"><b class="num" style="font-size:22px">${(+ws.sleep_hours).toFixed(1)} h</b><div class="mute" style="font-size:12px">from Whoop${ws.sleep_perf!=null?' · '+Math.round(ws.sleep_perf)+'% of what you needed':''}</div></div></div>`
     :`<div class="q"><span>Sleep${hasW&&date===today()?'<small class="mute" style="display:block;font-size:12px;font-weight:500">Whoop hasn’t scored last night yet</small>':''}</span><div class="row" style="flex-wrap:nowrap"><button class="icon-btn" data-a="sleep" data-v="-0.5" aria-label="Less sleep">−</button><b class="num" style="font-size:22px;min-width:64px;text-align:center">${c.sleep!=null?esc(c.sleep)+' h':'–'}</b><button class="icon-btn" data-a="sleep" data-v="0.5" aria-label="More sleep">+</button></div></div>`;
   const seg=(f,lab,vals)=>`<div class="q"><span>${lab}</span><div class="seg">${vals.map(v=>`<button class="${c[f]==v?'on':''}" data-a="seg" data-f="check.${f}" data-v="${v}">${v}</button>`).join('')}</div></div>`;
-  return`<div class="card"><div class="dhead"><h3>Morning check-in<small>${done?'Thanks, that helps me adjust your training.':'10 seconds. Helps me adjust your training.'}</small></h3></div>
-  ${sleepRow}
-  ${seg('energy','Energy',[1,2,3,4,5])}${seg('sore','Soreness',[1,2,3,4,5])}${seg('shoulder','Shoulder',[0,1,2,3,4,5])}
-  <p class="mute" style="font-size:13px">Energy 5 = great. Soreness and shoulder pain: 0–1 = none, 5 = a lot.</p></div>`;
+  const body=`${sleepRow}${seg('energy','Energy',[1,2,3,4,5])}${seg('sore','Soreness',[1,2,3,4,5])}${seg('shoulder','Shoulder',[0,1,2,3,4,5])}<p class="mute" style="font-size:13px">Energy 5 = great. Soreness and shoulder pain: 0–1 = none, 5 = a lot.</p>`;
+  const sl=ws?(+ws.sleep_hours).toFixed(1):c.sleep;
+  const full=['energy','sore','shoulder'].every(k=>c[k]!=null);
+  if(full)return`<details class="card chkin" ${S.chkEdit===date?'open':''}><summary><div class="dhead"><h3>Checked in ✓<small>${[sl!=null&&sl!==''?sl+' h sleep':'',c.energy!=null?'energy '+c.energy:'',c.sore!=null?'soreness '+c.sore:'',c.shoulder!=null?'shoulder '+c.shoulder:''].filter(Boolean).join(' · ')}</small></h3><span class="lnk">Edit</span></div></summary>${body}</details>`;
+  return`<div class="card"><div class="dhead"><h3>Morning check-in<small>10 seconds. Helps me adjust your training.</small></h3></div>${body}</div>`;
 }
 function cHabits(date){
   const h=L(date).habits||{};
@@ -1738,7 +1756,8 @@ async function loadAIChat(){const sb=sbx();if(!sb||!myId()||AI.loading)return;AI
 function vCoach(){
   const fresh=(CO.rows||[]).filter(x=>!x.seen_at).length;markCoachSeen();
   const feedRows=(CO.rows||[]).slice(0,3),newN=feedRows.filter(x=>x._new).length;
-  const feed=aiOn()&&feedRows.length?`<details class="feed" ${newN?'open':''}><summary>From your coach${newN?`<span class="nw">${newN} new</span>`:''}</summary><div class="card coachc">${coachRows(feedRows)}</div></details>`:'';
+  const cn=S.cfg&&S.cfg.coach,ck=`<div class="top"><button class="btn ghost sm" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking…':'Check my plan now'}</button></div>`;
+  const feed=aiOn()&&(feedRows.length||cn)?`<details class="feed" ${newN?'open':''}><summary>From your coach${newN?`<span class="nw">${newN} new</span>`:''}</summary><div class="card coachc">${coachRows(feedRows)}${cn?`<div class="cd"><h4>Note for this block</h4><p style="margin-top:6px">${esc(cn)}</p></div>`:''}${ck}</div></details>`:'';
   if(!aiOn()){app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><b>Your AI coach</b><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`;return}
   if(AI.msgs===null)loadAIChat();
   app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="fav sm" aria-hidden="true">✨</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
@@ -1769,7 +1788,7 @@ function fabUpdate(){const f=document.getElementById('coachfab');if(!f)return;
   const n=aiOn()?coachUnread():0,bd=f.querySelector('.nb');bd.hidden=!n;bd.textContent=n>9?'9+':String(n);
   f.classList.toggle('new',n>0);f.setAttribute('aria-label',n?'Your AI coach, '+n+' new':'Your AI coach');
   FAB.home&&FAB.home();
-  if(n>FAB.lastN){const d=(CO.rows||[]).find(x=>!x.seen_at&&!x.undone_at);if(d&&FAB.preview)FAB.preview(d.title,n-1)}
+  if(n>FAB.lastN){const d=(CO.rows||[]).find(x=>!x.seen_at&&!x.undone_at);if(d&&FAB.preview&&S.view!=='today')FAB.preview(d.title,n-1)}
   FAB.lastN=n}
 const FAB={lastN:0};
 setInterval(()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)},120000);
@@ -1811,7 +1830,22 @@ setInterval(()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)},120000);
   document.addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.closest('#coachfab')){e.preventDefault();e.stopPropagation();moved=false}},true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)});
 function agoTxt(t){const m=Math.round((Date.now()-new Date(t).getTime())/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function streakLine(o,W,w){
+  const st=o.streak?`🔥 ${o.streak}-week streak`:'Streak starts this week';
+  const wk=W&&W.planned?`${W.done} of ${W.planned} sessions this week${W.hit?' · streak safe ✓':W.need>W.done?' · '+(W.need-W.done)+' more keeps your streak':''}`:'';
+  const fz=SS.bank&&SS.bank.available?`<span class="fz" title="A missed day uses one automatically">🧊 ${SS.bank.available}</span>`:'';
+  return`<a class="sline" href="#progress" aria-label="Your streak and progress"><span><b>${st}</b>${wk?`<small>${wk}</small>`:''}</span>${fz}<i aria-hidden="true">›</i></a>`}
+function coachLine(){
+  if(noPlan())return coachHTML();
+  if(!aiOn())return`<div class="cline off"><span class="ci" aria-hidden="true">${COACH_ICON}</span><div><small>AI coach</small><b>Off</b><span>Adjusts your plan from your recovery and sessions.</span></div><button class="btn acc sm" data-fx="aion">Turn on</button></div>`;
+  if(CO.rows===null)loadCoach(false);
+  const d=(CO.rows||[]).find(x=>!x.undone_at&&Date.now()-new Date(x.created_at)<7*864e5),nw=(CO.rows||[]).filter(x=>!x.seen_at&&!x.undone_at).length;
+  const c=S.cfg||{};
+  const [lab,ttl,sub]=d?[agoTxt(d.created_at)+(d.changed?' · plan changed':''),d.title,d.summary||'']
+    :c.coach?['Your coach','Note for this block',c.coach]:['Your coach','Ask me anything','About your plan, a sore muscle, or a busy day.'];
+  return`<a class="cline" href="#coach"><span class="ci" aria-hidden="true">${COACH_ICON}</span><div><small>${esc(lab)}</small><b>${esc(ttl)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>${nw?`<em class="nw">${nw} new</em>`:''}<i aria-hidden="true">›</i></a>`}
 function coachHTML(){return(noPlan()?`<div class="card coachc"><h4>✨ Let your coach build your plan</h4><p class="mute" style="font-size:14px;margin:0">Answer a few quick questions and your coach sets up your sessions, runs and weekly schedule.</p><div class="top"><a class="btn acc sm" href="#intake">Start, about 2 minutes</a></div></div>`:'')+coachHTML0()}
+const COACH_ICON='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 3H17A4 4 0 0 1 21 7V13A4 4 0 0 1 17 17H11L6 21.5V17H7A4 4 0 0 1 3 13V7A4 4 0 0 1 7 3Z M12 5.8C12.4 8.4 13.6 9.6 16.2 10C13.6 10.4 12.4 11.6 12 14.2C11.6 11.6 10.4 10.4 7.8 10C10.4 9.6 11.6 8.4 12 5.8Z"/></svg>';
 const coachRows=rows=>rows.map(d=>`<div class="cd"><h4>✨ ${esc(d.title)}</h4><div class="when">${agoTxt(d.created_at)}${d.changed?' · plan changed':''}${d.outcome_score===1?' · ✓ worked':d.outcome_score===-1?' · ✗ didn’t work, noted':''}</div>
     ${d.summary?`<p style="margin-top:6px">${esc(d.summary)}</p>`:''}
     <details><summary>Why</summary><p style="font-size:13px;margin:6px 0">${esc(d.reasoning||'')}</p>${d.expected?`<p style="font-size:13px;margin:0"><b>Expecting:</b> ${esc(d.expected)}</p>`:''}${d.outcome?`<p style="font-size:13px;margin:6px 0 0"><b>Result:</b> ${esc(d.outcome)}</p>`:''}</details>
@@ -1942,7 +1976,7 @@ app.addEventListener('click',e=>{
     if(k==='run'&&runFor(date).boss)l.run.boss=true;
     const first=!l[k].done;l[k].done=true;l[k].ts=l[k].ts||Date.now();S.open[date+k]=false;touch(date);
     if(first)toast('+80 XP');render();return}
-  if(a==='seg'){const l=M(date),v=+b.dataset.v;setPath(l,b.dataset.f,getPath(l,b.dataset.f)===v?null:v);touch(date);render();return}
+  if(a==='seg'){const l=M(date),v=+b.dataset.v;if(/^check\./.test(b.dataset.f))S.chkEdit=date;setPath(l,b.dataset.f,getPath(l,b.dataset.f)===v?null:v);touch(date);render();return}
   if(a==='sleep'){const l=M(date);l.check=l.check||{};const v=l.check.sleep==null?7:Math.min(12,Math.max(0,l.check.sleep+ +b.dataset.v));l.check.sleep=v;touch(date);render();return}
   if(a==='habit'){const l=M(date);l.habits=l.habits||{};l.habits[b.dataset.h]=!l.habits[b.dataset.h];touch(date);render();return}
   if(a==='water'){const l=M(date),n=Math.max(0,Math.min(20,(l.water||0)+ +b.dataset.v));if(n===(l.water||0))return;l.water=n;l.habits=l.habits||{};l.habits.water=n>=goalB();touch(date);if(n===goalB()&&+b.dataset.v>0)toast(goalL()+' L reached · +10 XP');render();return}
@@ -1976,7 +2010,7 @@ document.getElementById('timer').addEventListener('click',e=>{const b=e.target.c
   if(b.dataset.a==='tskip')T.end=Date.now();});
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
+function route(){S.chkEdit=null;const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
   document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='coach'||S.view==='intake'?'today':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
@@ -2098,7 +2132,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218153201';
+const RS_BUILD='20261218200350';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
