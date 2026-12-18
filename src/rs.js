@@ -70,7 +70,7 @@ const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:c
 #rsAuth p{margin:0;text-align:center;color:#66665f;font-size:14px}
 #rsAuth input{font:inherit;font-size:16px;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
 #rsAuth button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px;cursor:pointer}
-#rsAuth .go{background:#111;color:#fff}
+#rsAuth .go{background:linear-gradient(180deg,#e2ff6a,#c8ee27);color:#111}
 #rsAuth .go:disabled{opacity:.5}
 #rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:14px}
 #rsAuth .msg{min-height:20px;font-size:14px;text-align:center;color:#66665f;background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}

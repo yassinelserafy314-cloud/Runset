@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218201728"></script>
-<script src="src/rs.js?v=20261218201728"></script>
+<script src="vendor/supabase.js?v=20261218202517"></script>
+<script src="src/rs.js?v=20261218202517"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,6 +65,9 @@ details.chkin[open]>summary{margin-bottom:8px}details.chkin>summary .dhead{flex:
 .wsum span{display:block;font-size:12px;color:var(--mute);margin-top:2px}.wsum i{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:4px;color:var(--mute)}
 .wsum i.up{color:#3d8b1f}.wsum i.dn{color:#c8331f}
 details.more{margin-top:24px}details.more>summary{font-weight:700;font-size:17px;padding:6px 2px}
+details.sgrp{margin-top:14px;border-radius:22px;background:rgba(255,255,255,.45);border:1px solid var(--gb);padding:4px 16px 12px}
+details.sgrp>summary{padding:12px 0 6px;min-height:52px}details.sgrp>summary span{display:block;font-size:17px;font-weight:700}details.sgrp>summary small{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-top:2px}
+details.sgrp:not([open]){padding-bottom:4px}details.sgrp .sec:first-child{margin-top:8px}
 </style>
 </head>
 <body>
@@ -93,7 +96,7 @@ details.more{margin-top:24px}details.more>summary{font-weight:700;font-size:17px
 .banner{background:rgba(255,255,255,.5);border:1px solid var(--gb);border-radius:18px;padding:12px 14px;font-size:14px;margin:10px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#111;color:#fff;border-radius:999px;padding:0 20px;min-height:50px;font-weight:600;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px -10px rgba(0,0,0,.55)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,var(--lime2),var(--lime));color:#111;border-radius:999px;padding:0 20px;min-height:50px;font-weight:600;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 16px -10px rgba(110,140,0,.8)}
 .btn.acc{background:linear-gradient(180deg,var(--lime2),var(--lime));color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 16px -10px rgba(110,140,0,.8)}
 .btn.ghost{background:var(--soft);color:var(--ink);box-shadow:none}
 .btn.sm{min-height:44px;padding:0 16px;font-size:15px}
@@ -1196,7 +1199,7 @@ function vWeek(){
   for(let n=1;n<=days;n++){const d=y+'-'+pad(m)+'-'+pad(n),it=plan(d),l=L(d),inB=diff(c.start,d)>=0,mn=main(it),rest=inB&&!mn.length&&!it.length;
     const all=mn.length&&mn.every(p=>isDoneP(l,p));
     cells+=`<button class="cd ${d===today()?'td':''} ${d===sel?'sel':''} ${rest?'rest':''} ${inB?'':'pre'} ${all?'all':''}" data-a="sel" data-d="${d}" aria-label="${d}"><b>${n}</b>${rest?'<em>Rest</em>':`<span class="dots">${it.map(p=>`<i class="d-${kcls(p.k)}"></i>`).join('')}</span>`}</button>`}
-  h+=`<div class="card"><div class="cal">${cells}</div><div class="key"><span><i class="d-run"></i>Run</span>${sports().length?`<span><i class="d-sport"></i>${sports().length===1?esc(sports()[0].name):'Sports'}</span>`:''}<span><i class="d-gym"></i>Gym</span><span><i class="d-task"></i>Task</span><span><b class="rk"></b>Rest</span><span>✓ all done</span></div></div>`;
+  h+=`<div class="card"><div class="cal">${cells}</div><div class="key"><span><i class="d-run"></i>Run</span>${sports().length?`<span><i class="d-sport"></i>${sports().length<=3?sports().map(x=>esc(x.name)).join(', '):'Sports'}</span>`:''}<span><i class="d-gym"></i>Gym</span><span><i class="d-task"></i>Task</span><span><b class="rk"></b>Rest</span><span>✓ all done</span></div></div>`;
   const it=plan(sel),l=L(sel),dd=pd(sel),inB=diff(c.start,sel)>=0,past=sel<today();
   h+=`<div class="card"><h3 style="font-size:22px;font-weight:800">${DOW[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()]}</h3>`;
   if(!inB)h+=`<p class="mute" style="margin-top:6px">Before Block ${c.block}. Training starts ${DOW[pd(c.start).getDay()]} ${pd(c.start).getDate()} ${MON[pd(c.start).getMonth()]}.</p>`;
@@ -1212,10 +1215,6 @@ function vWeek(){
     h+=`<button class="btn full" data-a="goto" data-d="${sel}">Open this day</button>`}
   h+='</div>';
   const w=Math.max(wk(sel),0),start=addD(c.start,7*w),W=o.weeks[w];
-  h+=`<div class="sec"><h2>Week ${w+1}</h2><em>${weekCfg(w).deload?'Lighter week':weekCfg(w).rir+' reps in reserve'}</em></div><div class="card wk">`;
-  for(let i=0;i<7;i++){const d=addD(start,i),l2=L(d),its=plan(d),r=!its.length;
-    h+=`<button class="day ${d===today()?'today':''} ${r?'rest':''}" data-a="goto" data-d="${d}"><span class="d">${DOW[pd(d).getDay()].slice(0,3)} ${pd(d).getDate()}</span><span>${r?'<span class="mute">Rest day</span>':its.map(p=>`<span class="tag ${isDoneP(l2,p)?'on':''}">${p.k==='gym'?esc(c.sessions[p.s].short):p.k==='task'?esc(p.t.short||'Task'):p.k==='run'?'Run':esc(sportOf(p.k).name)}</span>`).join('')}</span></button>`}
-  h+='</div>';
   if(W){h+=`<div class="sec"><h2>Weekly quests</h2><em>+50 XP each</em></div><div class="card">${W.quests.map(q=>`<div class="qst"><div><span>${q.n}</span><b class="num">${Math.min(q.v,q.t)}/${q.t}</b></div><div class="track"><i style="width:${Math.min(q.v/q.t,1)*100}%"></i></div></div>`).join('')}</div>`}
   h+=`<div class="sec"><h2>Block ${c.block} at a glance</h2><a href="#build">Edit</a></div><div class="card"><table><thead><tr><th>Week</th><th>Gym</th><th>Runs</th></tr></thead><tbody>${c.weeks.map((x,i)=>{const r=c.runs[Math.min(i,c.runs.length-1)];return`<tr${i===w?' style="font-weight:700"':''}><td>${i+1}</td><td>${x.deload?'Lighter, one set fewer':x.rir+' reps in reserve'}</td><td>${r.steady?r.min+' min steady':r.reps+' × '+mmss(r.run)+' / '+mmss(r.walk)}${c.boss&&c.boss.week===i+1?' + boss test':''}</td></tr>`}).join('')}</tbody></table>
   <a class="btn ghost sm full" style="margin-top:12px" href="#build">Edit program</a></div>`;
@@ -1306,23 +1305,31 @@ function vProgress(){
 /* ---------- settings ---------- */
 function tog(k,def,label,sub){const on=!!ST(k,def);return`<div class="srow"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><button class="tog ${on?'on':''}" data-a="stog" data-k="${k}" data-d="${def?1:0}" role="switch" aria-checked="${on}" aria-label="${label}"></button></div>`}
 function stepper(k,lab,val,sub){return`<div class="srow"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div><div class="step"><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="-1" aria-label="Less">−</button><span class="num">${val} L</span><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`}
-function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Whoop</b><small id="whoopst">Recovery, strain and sleep from your Whoop</small></div><button class="btn ghost sm" data-rs="whoop" id="whoopbtn">Connect</button></div><div class="srow" id="whooprow2" style="display:none"><div><small>Syncs every hour</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-rs="whoopsync">Sync now</button><button class="lnk" style="color:var(--red)" data-rs="whoopoff">Disconnect</button></div></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Claude connector</b><small>Let your Claude coach you. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div></div>`}
+const WHOOP_ROWS=`<div class="srow"><div><b>Whoop</b><small id="whoopst">Recovery, strain and sleep from your Whoop</small></div><button class="btn ghost sm" data-rs="whoop" id="whoopbtn">Connect</button></div><div class="srow" id="whooprow2" style="display:none"><div><small>Syncs every hour</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-rs="whoopsync">Sync now</button><button class="lnk" style="color:var(--red)" data-rs="whoopoff">Disconnect</button></div></div>`;
+function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
+function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>Let your own Claude read and edit your plan. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div>`}
 function vSettings(){
-  if(!S.cfg){app.innerHTML=header('Settings','')+emptyState()+acctHTML();return}
+  if(!S.cfg){app.innerHTML=header('Settings','')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`;return}
   const c=S.cfg,hid=ST('hideHabits',[]),bl=bottleL(),pet=petCfg();
   let h=header('Settings','Changes save straight away',false);
   h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b><small>Used in your greeting</small></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
+  h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. Turn on to get an AI coach that adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div><div class="srow"><div><b>Plan questions</b><small>Your goals, days and equipment. Your coach can build a new plan from them</small></div><a class="btn ghost sm" href="#intake">${S.set&&S.set.profile?'Update':'Start'}</a></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
+  h+=`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}<div class="srow"><div><b>Apple Health runs</b><small>${esc(syncText())}</small></div>${SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div></div>`;
+  h+=acctHTML();
+  h+=`<details class="sgrp"><summary><span>Training<small>Session times, sports, program, workout timer</small></span></summary>`;
   h+=`<div class="sec"><h2>Session times</h2></div><div class="card">${[['run','Run'],['gym','Gym'],...sports().map(x=>[x.id,x.name])].map(([k,n])=>`<div class="srow"><div><b>${n}</b><small>Usual start time</small></div><input type="time" data-dt="${k}" value="${esc(baseT(k).v)}" aria-label="${n} usual time"></div>`).join('')}<p class="mute" style="font-size:13px;margin-top:8px">To move just one day, tap the time on that day’s card.</p></div>`;
   h+=`<div class="sec"><h2>Sports</h2><a href="#build">Edit</a></div><div class="card">${sports().length?sports().map(x=>`<div class="srow"><div><b>${esc((x.emoji||'')+' '+x.name)}</b><small>${(x.days||[]).length?(x.days||[]).map(i=>DOW[i].slice(0,3)).join(', '):'No usual days'}</small></div></div>`).join(''):'<p class="mute">No sports yet.</p>'}<a class="btn ghost sm full" style="margin-top:10px" href="#build">Add or edit sports</a></div>`;
-  h+=`<div class="sec"><h2>Water</h2></div><div class="card">${stepper('bottle','Bottle size',String(+bl.toFixed(2)))}${stepper('waterGoal','Daily goal',String(goalL()),goalB()+' bottles a day')}</div>`;
-  h+=`<div class="sec"><h2>Today screen</h2></div><div class="card">${tog('showCoach',true,'Coach note')}${tog('showCheck',true,'Morning check-in')}${tog('showWater',true,'Water')}${tog('showHabits',true,'Habits')}${tog('showDesk',true,'Desk reset')}</div>`;
-  h+=`<div class="sec"><h2>Habits</h2></div><div class="card">${c.habits.map(x=>{const on=!hid.includes(x.id),n=x.id==='water'?goalL()+' L water':x.name;return`<div class="srow"><b>${esc(n)}</b><button class="tog ${on?'on':''}" data-a="shab" data-h="${esc(x.id)}" role="switch" aria-checked="${on}" aria-label="Show ${esc(n)}"></button></div>`}).join('')}</div>`;
-  h+=`<div class="sec"><h2>Workout timer</h2></div><div class="card">${tog('sound',true,'Sounds','Timer beeps and pup sounds')}${tog('awake',true,'Keep screen on','While a timer is running')}</div>`;
-  h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. Turn on to get an AI coach that adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div><div class="srow"><div><b>Plan questions</b><small>Your goals, days and equipment. Your coach can build a new plan from them</small></div><a class="btn ghost sm" href="#intake">${S.set&&S.set.profile?'Update':'Start'}</a></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
-  h+=`<div class="sec"><h2>Connections</h2></div><div class="card"><div class="srow"><div><b>Apple Health runs</b><small>${esc(syncText())}</small></div>${SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div><div class="srow"><div><b>Whoop</b><small>Not linked yet. Once it arrives, ask Claude in chat to connect it.</small></div></div></div>`;
-  h+=acctHTML();
-  h+=`<div class="sec"><h2>Your data</h2></div><div class="card"><div class="srow"><div><b>Back up</b><small>${Object.keys(S.logs).length} days logged. Copies everything as text you can paste into a note.</small></div><button class="btn ghost sm" data-a="export">Copy</button></div></div>`;
   h+=`<div class="sec"><h2>Program</h2></div><div class="card"><div class="srow"><div><b>Block ${esc(c.block)}</b><small>Started ${pd(c.start).getDate()} ${MON[pd(c.start).getMonth()]} · ${c.weeks.length} weeks</small></div></div><a class="btn ghost sm full" style="margin-top:8px" href="#build">Edit program</a></div>`;
+  h+=`<div class="sec"><h2>Workout timer</h2></div><div class="card">${tog('sound',true,'Sounds','Timer beeps and pup sounds')}${tog('awake',true,'Keep screen on','While a timer is running')}</div>`;
+  h+=`</details>`;
+  h+=`<details class="sgrp"><summary><span>Today screen<small>What shows on Today, habits, water</small></span></summary>`;
+  h+=`<div class="sec"><h2>Today screen</h2></div><div class="card">${tog('showCheck',true,'Morning check-in')}${tog('showWater',true,'Water')}${tog('showHabits',true,'Habits')}${tog('showDesk',true,'Desk reset')}</div>`;
+  h+=`<div class="sec"><h2>Habits</h2></div><div class="card">${c.habits.map(x=>{const on=!hid.includes(x.id),n=x.id==='water'?goalL()+' L water':x.name;return`<div class="srow"><b>${esc(n)}</b><button class="tog ${on?'on':''}" data-a="shab" data-h="${esc(x.id)}" role="switch" aria-checked="${on}" aria-label="Show ${esc(n)}"></button></div>`}).join('')}</div>`;
+  h+=`<div class="sec"><h2>Water</h2></div><div class="card">${stepper('bottle','Bottle size',String(+bl.toFixed(2)))}${stepper('waterGoal','Daily goal',String(goalL()),goalB()+' bottles a day')}</div>`;
+  h+=`</details>`;
+  h+=`<details class="sgrp"><summary><span>Advanced<small>Claude connector, connected apps, backup</small></span></summary>`;
+  h+=`<div class="card" style="margin-top:10px">${advHTML()}<div class="srow"><div><b>Back up</b><small>${Object.keys(S.logs).length} days logged. Copies everything as text you can paste into a note.</small></div><button class="btn ghost sm" data-a="export">Copy</button></div></div>`;
+  h+=`</details>`;
   h+=`<p class="mute" style="text-align:center;font-size:12px;margin:24px 0 0">Runset</p>`;
   app.innerHTML=h;
 }
@@ -2048,7 +2055,7 @@ window.addEventListener('hashchange',route);
 const SY={state:'wait',at:0,msg:'',busy:false,last:0,mcp:null};
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'}
 function syncText(){
-  if(SY.state==='off')return'Syncing works when Runset is opened from Claude.';
+  if(SY.state==='off')return'Runs from Apple Health are added automatically when your account is linked through athletedata. Full Apple Health support comes with the iPhone app.';
   if(SY.state==='busy')return'Checking Apple Health for your runs…';
   if(SY.state==='ok')return'Runs from the adidas app fill in by themselves. Checked '+ago(SY.at)+'.';
   if(SY.state==='err'||SY.state==='allow')return SY.msg;
@@ -2162,7 +2169,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218201728';
+const RS_BUILD='20261218202517';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

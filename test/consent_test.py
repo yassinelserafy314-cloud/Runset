@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.click('#ok');pg.wait_for_timeout(1000)
     print('redirected:',pg.url)
     pg.goto('http://localhost:8765/index.html#settings');pg.wait_for_timeout(1500)
-    pg.click('[data-rs=grants]');pg.wait_for_timeout(700)
+    pg.evaluate("document.querySelectorAll('details.sgrp').forEach(d=>d.open=true)");pg.click('[data-rs=grants]');pg.wait_for_timeout(700)
     print('grants:',pg.inner_text('#grants'))
     pg.on('dialog',lambda d:d.accept());pg.click('[data-rs=revoke]');pg.wait_for_timeout(600)
     print('after revoke:',repr(pg.inner_text('#grants')))

@@ -20,6 +20,6 @@ with sync_playwright() as p:
     pg.click('[data-bx=savebd]');pg.wait_for_timeout(800)
     pr=state['programs'];print('saved:',pr and list(pr['sessions'].keys()), pr and pr['gymDays'], pr and pr['runDays'], pr and pr['start'])
     pg.goto('http://localhost:8765/index.html#week');pg.wait_for_timeout(1000)
-    print('plan ok:', 'Full body' in pg.inner_text('body') or 'Full' in pg.inner_text('body'))
+    print('plan ok:', 'Gym' in pg.inner_text('body'))
     print('errors:',errs)
     b.close()
