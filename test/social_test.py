@@ -19,7 +19,7 @@ def h2(route):
         return route.fulfill(status=201,json={"id":2,"from_user":ME,"to_user":b['to_user'],"body":b['body'],"created_at":NOW,"read_at":None})
     return handle(route)
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);pg.add_init_script("try{localStorage.setItem('rs_seen','1')}catch(e){}")
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(SB+'/**',h2);pg.route(re.compile(r'https://fonts\..*'),lambda r:r.abort())
     pg.goto('http://localhost:8765/test/blank.html');state['programs']=pg.evaluate(H+';window.__FX.program')

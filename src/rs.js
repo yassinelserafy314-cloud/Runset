@@ -73,7 +73,7 @@ const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:c
 #rsAuth .go{background:#111;color:#fff}
 #rsAuth .go:disabled{opacity:.5}
 #rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:14px}
-#rsAuth .msg{min-height:20px;font-size:14px;text-align:center;color:#66665f}
+#rsAuth .msg{min-height:20px;font-size:14px;text-align:center;color:#66665f;background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
 #rsAuth .msg.err{color:#c8331f}`;
 
 function authScreen(mode){
@@ -90,7 +90,7 @@ function authScreen(mode){
         <button class="go" type="submit">${t[2]}</button>
         <div class="msg ${isErr?'err':''}" role="status">${msg||''}</div>
         ${m==='in'?'<button type="button" class="link" data-m="up">New here? Create an account</button><button type="button" class="link" data-m="reset">Forgot password</button>':''}
-        ${m==='up'||m==='reset'?'<button type="button" class="link" data-m="in">Back to sign in</button>':''}</form>`;
+        ${m==='up'||m==='reset'?(m==='up'?'<button type="button" class="link" data-m="in">Already have an account? Sign in</button>':'<button type="button" class="link" data-m="in">Back to sign in</button>'):''}</form>`;
       el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw()});
       el.querySelector('form').onsubmit=async e=>{
         e.preventDefault();const f=e.target,go=f.querySelector('.go'),v=n=>(f[n]&&f[n].value||'').trim();
@@ -107,7 +107,7 @@ function authScreen(mode){
         }catch(x){r={error:x}}
         if(r&&r.error){draw(r.error.message||'Something went wrong. Try again.',true);return}
         const{data}=await sb.auth.getSession();
-        if(data.session){user=data.session.user;el.remove();resolve(user)}else draw();
+        if(data.session){try{localStorage.setItem('rs_seen','1')}catch(e){}user=data.session.user;el.remove();resolve(user)}else draw();
       };
     };
     draw();
@@ -132,8 +132,8 @@ window.RS={
   async connect(){
     const{data}=await sb.auth.getSession();
     if(recovering||/type=recovery/.test(location.hash)){user=data.session&&data.session.user;await authScreen('newpw')}
-    else if(data.session)user=data.session.user;
-    else{let iv=null;try{iv=localStorage.getItem('rs_invite')}catch(e){}await authScreen(iv?'up':'in')}
+    else if(data.session){user=data.session.user;try{localStorage.setItem('rs_seen','1')}catch(e){}}
+    else{let iv=null;try{iv=localStorage.getItem('rs_invite')}catch(e){}let seen=null;try{seen=localStorage.getItem('rs_seen')}catch(e){}await authScreen(iv||!seen?'up':'in')}
     if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
     live();
     return{doc,collection};

@@ -2,13 +2,13 @@ import re,sys
 exec(open('test/e2e.py').read().split('def run():')[0])
 state['programs']=None; state['settings']={}; state['logs']={}
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);pg.add_init_script("try{localStorage.setItem('rs_seen','1')}catch(e){}")
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(SB+'/**',handle);pg.route(re.compile(r'https://fonts\..*'),lambda r:r.abort())
     pg.goto('http://localhost:8765/index.html');pg.wait_for_timeout(600)
     pg.fill('input[name=email]','n@x.com');pg.fill('input[name=pw]','goodpass1');pg.click('.go');pg.wait_for_timeout(1500)
     pg.screenshot(path='test/s_new_today.png')
-    print('welcome:','Build my program' in pg.inner_text('body'), 'sheet:', pg.query_selector('.sheet') is not None)
+    print('welcome:','Build my plan with the coach' in pg.inner_text('body'), 'sheet:', pg.query_selector('.sheet') is not None)
     # close pup onboarding if present
     if pg.query_selector('[data-a=petgo]'): pg.click('[data-a=petgo]'); pg.wait_for_timeout(400)
     pg.goto('http://localhost:8765/index.html#build');pg.wait_for_timeout(1000)

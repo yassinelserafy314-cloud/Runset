@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218200725"></script>
-<script src="src/rs.js?v=20261218200725"></script>
+<script src="vendor/supabase.js?v=20261218201307"></script>
+<script src="src/rs.js?v=20261218201307"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,6 +59,7 @@ details.chkin[open]>summary{margin-bottom:8px}details.chkin>summary .dhead{flex:
 .yseg a{position:relative;flex:1;text-align:center;padding:10px 0;border-radius:999px;font-weight:600;font-size:15px;color:var(--mute);text-decoration:none;transition:background .25s,color .25s}
 .yseg a.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .yseg .ndot{position:absolute;top:8px;margin-left:4px;width:8px;height:8px;border-radius:50%;background:#ff5a1f}
+.tip{margin:12px 0;padding:12px 14px;border-radius:16px;background:rgba(214,255,90,.28);border:1px solid rgba(160,200,30,.35);font-size:14px;line-height:1.45}.tip .btn{display:block;margin-top:10px}
 </style>
 </head>
 <body>
@@ -984,7 +985,7 @@ function header(title,sub,nav){
 function emptyState(){
   if(S.cfgState==='loading')return'<p class="mute">Loading your program…</p>';
   if(S.cfgState==='slow')return'<div class="banner">Can’t reach your data yet. It will appear here as soon as the connection answers.</div>';
-  if(S.cfgState==='none')return'<div class="card"><h3>Welcome to Runset</h3><p class="mute" style="margin:6px 0 14px">Build your week: gym sessions, runs and any sports you play. Or ask your Claude to write a plan for you through the Runset connector.</p><a class="btn full" href="#build">Build my program</a></div>';
+  if(S.cfgState==='none')return'<div class="card welcome"><h3>Welcome to Runset 👋</h3><p class="mute" style="margin:6px 0 14px">Answer a few quick questions and your AI coach builds your week: gym sessions, runs and the sports you already play. It takes about 2 minutes.</p><a class="btn acc full" href="#intake">Build my plan with the coach</a><a class="btn ghost full" href="#build" style="margin-top:8px">I’ll build it myself</a></div>';
   return'<div class="banner">Can’t reach your account right now. Check your connection and reopen the app.</div>';
 }
 const kr=(k,t,next)=>`<div class="kr"><span class="kic k-${kcls(k)}">${ICON[k]||'<span class="emo">'+esc(sportOf(k).emoji||'🏅')+'</span>'}</span>${t}${next?'<span class="upnext">Up next</span>':''}</div>`;
@@ -1019,6 +1020,7 @@ function vToday(){
 }
 
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;try{localStorage.setItem('runset.tipRir','1')}catch(x){}const t=b.closest('.tip');if(t)t.remove()});
 /* ---------- how-to videos ---------- */
 const VID={'goblet-squat':'6mf0oa2GGUc','incline-db-press':'sh5ZsRpEZCw','db-row':'ufhQhwyrx-4','db-rdl':'3USggQXRw_U','face-pull':'7z65m-qWJrA','pallof':'Te5VAYXy0wQ','farmer':'OalyeWGbRb0','lat-pulldown':'trZQjegcRx0','landmine-press':'H94pwr-7iN0','cs-row':'h2Xafysr43E','pushup':'mECzqUIDWfU','ext-rot':'vjUE_9BsPUU','db-curl':'cldwA5ljehI','rope-pushdown':'vPeQu_L-1n0','plank':'mwlp75MS6Rg','kb-swing':'yeB_J0rqc5Q','bb-rdl':'Roe2hOnzXf4','rfess':'26AroIY4eqQ','hip-thrust':'GHzDf35dl6w','calf-raise':'KRJIKsY02nE','side-plank':'44ND4bOB-T0','ab-wheel':'9ZCoAbI7uX0'};
 /* name words → library key, so friends' and custom exercises with the same move get a video too */
@@ -1084,6 +1086,8 @@ function cGym(date,s,w){
   }
   if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w,date).light?'lighter today (low recovery) · leave '+weekCfg(w,date).rir+' in reserve':weekCfg(w).deload?'lighter week':'leave '+weekCfg(w).rir+' reps in reserve'}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn acc" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
   let h=`<div class="card item">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">Leave ${weekCfg(w,date).rir} reps in reserve${weekCfg(w,date).light?' · one set fewer today (low recovery)':weekCfg(w,date).deload?' · one set fewer this week':''}</div></div><button class="btn ghost sm" data-a="close" data-k="gym">Close</button></div>`;
+  let tipOff=false;try{tipOff=!!localStorage.getItem('runset.tipRir')}catch(e){}
+  if(!tipOff&&!(S.o&&S.o.n&&S.o.n.gym))h+=`<div class="tip"><b>First session?</b> “Leave ${weekCfg(w,date).rir} reps in reserve” means stop each set while you could still do about ${weekCfg(w,date).rir} more clean reps. Pick a weight that feels like that; the app remembers it for next time. Tap <b>How to</b> on any exercise for a video.<button class="btn ghost sm" data-tip="rir">Got it</button></div>`;
   h+=focusBlk(sess);
   h+=`<details><summary>Warm-up · 8 min</summary><ol>${S.cfg.warmup.map((x,i)=>`<li>${esc(x)}${wuVid(x)?` <button class="vbtn" style="margin:4px 0 2px 6px" data-wvid="${i}" aria-label="How to do ${esc(x)}"><i></i>How to</button>`:''}</li>`).join('')}</ol></details>`;
   exs.forEach(ex=>{
@@ -2140,7 +2144,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218200725';
+const RS_BUILD='20261218201307';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

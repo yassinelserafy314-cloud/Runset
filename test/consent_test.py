@@ -8,7 +8,7 @@ def handle2(route):
     if '/user/oauth/grants' in u: return route.fulfill(json=[{"client_id":"c1","client_name":"Claude"}]) if route.request.method=='GET' else route.fulfill(status=204,body='')
     return handle(route)
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);pg.add_init_script("try{localStorage.setItem('rs_seen','1')}catch(e){}")
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(SB+'/**',handle2);pg.route(re.compile(r'https://fonts\..*'),lambda r:r.abort())
     pg.goto('http://localhost:8765/oauth/consent/?authorization_id=abc123');pg.wait_for_timeout(700)

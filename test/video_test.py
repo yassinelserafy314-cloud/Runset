@@ -1,7 +1,7 @@
 import re, json, time
 exec(open('test/e2e.py').read().split('def run():')[0])
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);pg.add_init_script("try{localStorage.setItem('rs_seen','1')}catch(e){}")
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     saved=[]
     def h(route):
