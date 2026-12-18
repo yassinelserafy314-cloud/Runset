@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218202908"></script>
-<script src="src/rs.js?v=20261218202908"></script>
+<script src="vendor/supabase.js?v=20261218203602"></script>
+<script src="src/rs.js?v=20261218203602"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1149,7 +1149,7 @@ function cSport(date,id){
   <div class="q"><span>How it went</span><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${x.rating==v?'on':''}" data-a="seg" data-f="${esc(id)}.rating" data-v="${v}">${v}</button>`).join('')}</div></div>
   <div class="q"><span>Worked on</span><input data-in="${esc(id)}.focus" value="${esc(x.focus??'')}" placeholder="What you practised"></div>
   <button class="btn full" data-a="done" data-k="${esc(id)}">${x.done?'Save changes':'Mark '+esc(sp.name.toLowerCase())+' done'}</button>
-  ${x.done?'':`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(id)}" data-d="${date}">Cancelled</button><label class="btn ghost sm tmove" style="flex:1">Move day<input type="date" data-smove="${date}" data-s="${esc(id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>`}${fr?`<p class="mute" style="font-size:13px;margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`;
+  ${x.done?'':(()=>{const lf=lateFix(date,id);if(!lf.ok)return`<p class="mute" style="font-size:13px;margin-top:8px">${esc(lf.why)}</p>`;return`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(id)}" data-d="${date}">Cancelled</button><label class="btn ghost sm tmove" style="flex:1">Move day<input type="date" data-smove="${date}" data-s="${esc(id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>${lf.late?'<p class="mute" style="font-size:13px;margin-top:6px">Missed it? You can fix one past day a week, until the end of the next day.</p>':lf.free?'<p class="mute" style="font-size:13px;margin-top:6px">A plan change put this here, so fixing it never costs your streak.</p>':''}`})()}${fr?`<p class="mute" style="font-size:13px;margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`;
 }
 function cTask(date,t){const x=(L(date).tasks||{})[t.id];
   return`<div class="card item ${x?'done':''}">${kr('task',`<span class="time">${esc(t.time||'')}</span>`)}<h3>${esc(t.title)}</h3><p class="mute" style="margin:6px 0 12px">${esc(t.text)}</p><button class="pill ${x?'on':''}" data-a="task" data-id="${esc(t.id)}">${x?'Done ✓':'Mark done'}</button></div>`}
@@ -1647,6 +1647,20 @@ function startLive(){const sb=sbx(),me=myId();if(!sb||!me||CH.chan)return;
       toast('💬 '+nameOf(m.from_user)+': '+m.body.slice(0,40));safeRender()}}).subscribe()}catch(x){}}
 setInterval(()=>{if(document.visibilityState==='visible'&&['friends','today'].includes(S.view))loadFriends(false);if(document.visibilityState==='visible'&&S.view==='chat'&&CH.with)loadChat(CH.with)},30000);
 
+/* ---------- fixing a missed session after the day ----------
+   Up to the end of the next day you can cancel or move a missed session (one late fix a week).
+   Sessions put there by a plan change (not your usual days, not added by you) can always be fixed.
+   Older days lock; a streak freeze covers a missed day automatically if you have one. */
+function lateFix(date,k){const t=today();if(date>=t)return{ok:true};
+  const c=S.cfg||{},d=pd(date).getDay(),ov=(c.overrides||{})[date]||{},uo=dayOv(date);
+  const base=k==='run'?(c.runDays||[]).includes(d):k==='gym'?!!(c.gymDays&&c.gymDays[d]):(sportOf(k).days||[]).includes(d);
+  if(!base&&uo[k]!==true&&!(uo.fr&&uo.fr[k])&&ov[k])return{ok:true,free:true};
+  const fz=SS.bank&&SS.bank.available?` You have ${SS.bank.available} streak freeze${SS.bank.available===1?'':'s'}, and one covers a missed day automatically.`:' A streak freeze would cover it automatically; you earn one by finishing every session in a week.';
+  if(date<addD(t,-1))return{ok:false,why:'Past days lock after a day, so this one can’t be changed.'+fz};
+  if(lateUsed())return{ok:false,why:'You’ve already fixed a past day this week (one a week).'+fz};
+  return{ok:true,late:true}}
+const lateUsed=()=>((S.set&&S.set.lateCx)||[]).some(x=>x.at>=weekStartOf(today()));
+function noteLate(date,k){const f=lateFix(date,k);if(!f.late)return;const a=((S.set&&S.set.lateCx)||[]).filter(x=>x.at>=addD(today(),-60));a.push({d:date,k,at:today()});S.set={...S.set,lateCx:a};saveSet()}
 function weekStartOf(d){const x=pd(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ds(x)}
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(!b)return;const a=b.dataset.fx,sb=sbx(),id=b.dataset.id;if(!sb)return;
   try{
@@ -1977,7 +1991,7 @@ function readRow(row,date,exId,i){
 }
 app.addEventListener('change',e=>{
   const t=e.target,f=t.dataset.in;
-  if(t.dataset.smove){const from=t.dataset.smove,id=t.dataset.s,to=t.value;if(!to||to===from)return;moveSport(id,from,to);
+  if(t.dataset.smove){const from=t.dataset.smove,id=t.dataset.s,to=t.value;if(!to||to===from)return;if(!lateFix(from,id).ok)return;noteLate(from,id);moveSport(id,from,to);
     toast(sportOf(id).name+' moved to '+shortDay(to));t.blur();S.need=false;render();return}
   if(t.dataset.pf){const v=t.value.trim().slice(0,24);if(t.dataset.pf==='name'){S.set={...(S.set||{}),name:v};saveSet()}else savePet({name:v});safeRender();return}
   if(t.dataset.dt){const k=t.dataset.dt,cur=(S.set&&S.set.times)||{};S.set={...(S.set||{}),times:{...cur,[k]:t.value||null}};
@@ -2031,7 +2045,7 @@ app.addEventListener('click',e=>{
   if(a==='equip'){const it=IBY[b.dataset.id];if(!it)return;if(!unlockedIds(S.o).includes(it.id)){toast('Locked · '+reqText(it));return}
     const eq={...(((S.set&&S.set.pet)||{}).equip||{neck:'collar'})};eq[it.slot]=eq[it.slot]===it.id?null:it.id;savePet({equip:eq});render();return}
   if(a==='coat'){savePet({coat:b.dataset.v});render();return}
-  if(a==='scancel'){const id=b.dataset.s;setDayOv(b.dataset.d,{[id]:false});toast(sportOf(id).name+' cancelled · streak safe');render();return}
+  if(a==='scancel'){const id=b.dataset.s;if(!lateFix(b.dataset.d,id).ok)return;noteLate(b.dataset.d,id);setDayOv(b.dataset.d,{[id]:false});toast(sportOf(id).name+' cancelled · streak safe');render();return}
   if(a==='sadd'){const id=b.dataset.s;setDayOv(b.dataset.d,{[id]:true});toast(sportOf(id).name+' added · '+shortDay(b.dataset.d));render();return}
   if(a==='sundo'){undoSport(b.dataset.s,b.dataset.d);toast('Back to the usual plan');render();return}
   if(a==='breed'){const cur=petCfg();savePet({breed:b.dataset.v,coat:coatOf(b.dataset.v,cur.coat).key});render();return}
@@ -2170,7 +2184,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218202908';
+const RS_BUILD='20261218203602';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
