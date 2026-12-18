@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218103423"></script>
-<script src="src/rs.js?v=20261218103423"></script>
+<script src="vendor/supabase.js?v=20261218105931"></script>
+<script src="src/rs.js?v=20261218105931"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -149,6 +149,9 @@ details li{margin:4px 0}
 .set input{padding-right:42px}
 .chk{width:50px;height:46px;border-radius:15px;background:var(--soft);font-size:20px;color:var(--mute)}
 .set.on input{opacity:.65}
+.sh.aish{text-align:left}.aish h2{margin:2px 0 6px}.aish ul{margin:8px 0 10px;padding-left:20px;font-size:14px}.aish li{margin:4px 0}.aish p{font-size:14px;margin:6px 0}.aish .row{display:flex;gap:10px;margin-top:14px}.aish .row .btn{flex:1}
+.coachc .top{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.coachc .top .btn{flex:1}
+.msg.ai{background:linear-gradient(135deg,rgba(236,247,196,.95),rgba(255,255,255,.9))}.msg.ai p{white-space:pre-wrap}.msg.think p{color:#6d6e66;font-style:italic}
 .coachc .cd+.cd{border-top:1px solid var(--gb);padding-top:12px;margin-top:12px}.coachc h4{font-size:15px;margin:0 0 4px}.coachc p{font-size:14px;margin:0 0 6px}.coachc .when{font-size:12px;color:#7d7d76}.coachc details{font-size:13px;color:#5f6058;margin:4px 0 8px}.coachc details summary{cursor:pointer;font-weight:600;color:#3f403a}.coachc .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.coachc .acts button.on{background:#b3dd10;border-color:#b3dd10}.coachc .undone{font-size:13px;color:#7d7d76}.coachc .cnote{display:flex;gap:8px;margin-top:8px}.coachc .cnote input{flex:1;min-width:0;border:1px solid var(--gb);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;background:rgba(255,255,255,.8)}
 .cmp{font-size:13px;font-weight:600;margin:6px 0 2px}.cmp.up{color:#3d7a12}.cmp.dn{color:#b4462e}.cmp.eq{color:#6d6e66}
 .body .h1{fill:#e3f0b0}.body .h2{fill:#c9e65e}.body .h3{fill:#97bf0a}
@@ -908,7 +911,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function render(){
   S.o=compute();
   checkUnlocks();
-  if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else vToday();
+  if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else vToday();
   pushStats();
   if(S.sheet)app.insertAdjacentHTML('beforeend',sheetHTML());
   const tab=document.querySelector('nav.tabs a[data-t="pup"]');if(tab)tab.classList.toggle('badge',newIds().length>0);
@@ -1241,6 +1244,7 @@ function vSettings(){
   h+=`<div class="sec"><h2>Today screen</h2></div><div class="card">${tog('showCoach',true,'Coach note')}${tog('showCheck',true,'Morning check-in')}${tog('showWater',true,'Water')}${tog('showHabits',true,'Habits')}${tog('showDesk',true,'Desk reset')}</div>`;
   h+=`<div class="sec"><h2>Habits</h2></div><div class="card">${c.habits.map(x=>{const on=!hid.includes(x.id),n=x.id==='water'?goalL()+' L water':x.name;return`<div class="srow"><b>${esc(n)}</b><button class="tog ${on?'on':''}" data-a="shab" data-h="${esc(x.id)}" role="switch" aria-checked="${on}" aria-label="Show ${esc(n)}"></button></div>`}).join('')}</div>`;
   h+=`<div class="sec"><h2>Workout timer</h2></div><div class="card">${tog('sound',true,'Sounds','Timer beeps and pup sounds')}${tog('awake',true,'Keep screen on','While a timer is running')}</div>`;
+  h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. Turn on to get an AI coach that adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
   h+=`<div class="sec"><h2>Connections</h2></div><div class="card"><div class="srow"><div><b>Apple Health runs</b><small>${esc(syncText())}</small></div>${SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div><div class="srow"><div><b>Whoop</b><small>Not linked yet. Once it arrives, ask Claude in chat to connect it.</small></div></div></div>`;
   h+=acctHTML();
   h+=`<div class="sec"><h2>Your data</h2></div><div class="card"><div class="srow"><div><b>Back up</b><small>${Object.keys(S.logs).length} days logged. Copies everything as text you can paste into a note.</small></div><button class="btn ghost sm" data-a="export">Copy</button></div></div>`;
@@ -1597,6 +1601,9 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(
       toast('Added. Pick a day for it in Program.');loadFriends(true);return}
     if(a==='mkinv'){const r=await sb.from('invites').insert({}).select('code').single();if(r.error)throw r.error;FR.invite=r.data.code;render();return}
     if(a==='shareinv'){const u=inviteURL();if(navigator.share){try{await navigator.share({title:'Train with me on Runset',text:'Join me on Runset, and our pups can compare progress.',url:u})}catch(x){}}else{try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(x){toast('Copy the link above')}}return}
+    if(a==='aion'){aiSheet();return}
+    if(a==='aioff'){aiOff();return}
+    if(a==='crun'){await coachRun();return}
     if(a==='cfb'){const d=(CO.rows||[]).find(x=>x.id===id);if(!d)return;const v=d.feedback===b.dataset.v?null:b.dataset.v;d.feedback=v;CO.note=v==='down'?id:null;render();if(v==='down')setTimeout(()=>{const i=document.getElementById('cnote');if(i)i.focus()},50);const r=await sb.from('coach_decisions').update({feedback:v}).eq('id',id);if(r.error)throw r.error;return}
     if(a==='cnote'){const d=(CO.rows||[]).find(x=>x.id===id),i=document.getElementById('cnote');if(!d||!i)return;const t=i.value.trim().slice(0,300);d.feedback_note=t||null;CO.note=null;render();const r=await sb.from('coach_decisions').update({feedback_note:t||null}).eq('id',id);if(r.error)throw r.error;toast('Sent to your coach');return}
     if(a==='cundo'){b.disabled=true;await coachUndo(id);return}
@@ -1624,19 +1631,67 @@ function eventsToPost(){const out=[],det=FR.share&&FR.share.details;
    +1 for every session finished; a planned session missed on a past day resets to 0.
    Rest days, cancelled and moved sessions never break it; extra sessions count. Today can only add. */
 const SS={rows:null,at:0,bank:null};
-const CO={rows:null,at:0,note:null};
+const CO={rows:null,at:0,note:null,busy:false};
+const AI={msgs:null,busy:false,loading:false};
+const aiOn=()=>!!(S.set&&S.set.ai&&S.set.ai.on);
+async function callCoach(body){const sb=sbx();if(!sb)throw new Error('Not connected');
+  const r=await sb.functions.invoke('coach',{body});
+  if(r.error){let m='Your coach couldn’t answer right now. Try again in a minute.';try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}
+  return r.data}
+function aiSheet(){if(document.getElementById('aisheet'))return;
+  document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="aisheet" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="sh aish">
+  <h2 id="aiT">🐾 Turn on your AI coach?</h2>
+  <p>Your coach reviews your training every evening, adjusts your plan when your recovery or sessions call for it, explains why, and learns from how its changes worked out. You can also chat with it.</p>
+  <p><b>To do this, Runset sends this data to Anthropic</b>, the company that makes the Claude AI model, through Runset's own server:</p>
+  <ul><li>Your training plan, and the workouts, sets, runs, sports, check-ins and habits you log</li>
+  <li>Recovery, HRV, resting heart rate, sleep and strain from Whoop, and runs from Apple Health, if you connected them</li>
+  <li>Your first name, your feedback on the coach's changes, and the messages you send the coach</li></ul>
+  <p>It's used only to coach you. It isn't used for ads, and it isn't shared with anyone else. Your email and friends are never sent.</p>
+  <p class="mute" style="font-size:13px">You can turn this off any time in Settings. Without it, Runset still adjusts lighter days from your recovery with simple rules. <a href="privacy/" target="_blank" rel="noopener">Privacy policy</a></p>
+  <div class="row"><button class="btn ghost" data-ai="no">Not now</button><button class="btn acc" data-ai="yes">Allow AI coach</button></div></div></div>`);
+  setTimeout(()=>{const b=document.querySelector('#aisheet [data-ai=yes]');b&&b.focus()},50)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;const v=b.dataset.ai;const sh=document.getElementById('aisheet');if(sh)sh.remove();
+  if(v==='yes'){S.set={...S.set,ai:{on:true,at:new Date().toISOString(),v:1}};saveSet();toast('AI coach on. It checks your plan every evening');render()}});
+function aiOff(){S.set={...S.set,ai:{...(S.set.ai||{}),on:false,off_at:new Date().toISOString()}};saveSet();toast('AI coach off');render()}
+async function coachRun(){if(CO.busy)return;CO.busy=true;render();
+  try{const r=await callCoach({action:'run'});toast(r.changed?'Your coach updated your plan':'Plan checked: '+(r.summary||'no changes needed').slice(0,80));if(r.changed){window.RS&&RS.refresh&&RS.refresh()}await loadCoach(true)}
+  catch(e){toast(e.message)}CO.busy=false;render()}
+/* ---------- coach chat ---------- */
+async function loadAIChat(){const sb=sbx();if(!sb||!myId()||AI.loading)return;AI.loading=true;
+  try{const r=await sb.from('coach_messages').select('id,role,content,created_at').eq('user_id',myId()).order('created_at',{ascending:false}).limit(60);if(!r.error&&(AI.msgs===null||!AI.busy&&(r.data||[]).length>=AI.msgs.length))AI.msgs=(r.data||[]).reverse()}catch(e){}AI.loading=false;if(S.view==='coach')renderAIChat(true)}
+function vCoach(){
+  if(!aiOn()){app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><b>Your AI coach</b><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`;return}
+  if(AI.msgs===null)loadAIChat();
+  app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="fav sm" aria-hidden="true">🐾</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
+  <div class="msgs" id="aimsgs"></div>
+  <form class="chin" id="aif"><div class="quick">${['How did this week go?','I feel sore today','Make tomorrow easier','Why this plan?'].map(q=>`<button type="button" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div class="chrow"><textarea id="aitxt" rows="1" maxlength="1000" placeholder="Ask your coach" aria-label="Message your coach"></textarea><button class="btn" type="submit" aria-label="Send" ${AI.busy?'disabled':''}>Send</button></div></form></div>`;
+  renderAIChat(true)}
+function renderAIChat(scroll){const el=document.getElementById('aimsgs');if(!el)return;
+  const list=AI.msgs||[];
+  el.innerHTML=(AI.msgs===null?'<p class="mute">Loading…</p>':!list.length?'<p class="mute" style="text-align:center;margin-top:30px">Ask anything about your training: how you’re doing, why the plan looks the way it does, or to change something.</p>':'')+
+    list.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}"><p>${esc(m.content)}</p></div>`).join('')+(AI.busy?'<div class="msg ai think" role="status"><p>Coach is looking at your data…</p></div>':'');
+  if(scroll)window.scrollTo(0,document.body.scrollHeight)}
+async function sendAI(t){t=t.trim();if(!t||AI.busy)return;AI.msgs=AI.msgs||[];AI.msgs.push({role:'user',content:t});AI.busy=true;renderAIChat(true);
+  try{const r=await callCoach({action:'chat',message:t});AI.msgs.push({role:'assistant',content:r.reply});if(r.changed){window.RS&&RS.refresh&&RS.refresh();loadCoach(true)}}
+  catch(e){AI.msgs.push({role:'assistant',content:'⚠️ '+e.message})}
+  AI.busy=false;if(S.view==='coach')vCoach()}
+document.addEventListener('submit',e=>{if(e.target.id!=='aif')return;e.preventDefault();const ta=document.getElementById('aitxt');const v=ta.value;ta.value='';sendAI(v)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(b)sendAI(b.dataset.aq)});
+document.addEventListener('keydown',e=>{if(e.target.id==='aitxt'&&e.key==='Enter'&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();document.getElementById('aif').requestSubmit()}});
 async function loadCoach(force){const sb=sbx();if(!sb||!myId()||(!force&&Date.now()-CO.at<60000))return;CO.at=Date.now();
   try{const r=await sb.from('coach_decisions').select('id,created_at,title,summary,reasoning,evidence,expected,changed,feedback,feedback_note,undone_at,seen_at,outcome,outcome_score').eq('user_id',myId()).gte('created_at',new Date(Date.now()-10*864e5).toISOString()).order('created_at',{ascending:false}).limit(6);
     if(!r.error){CO.rows=r.data||[];safeRender();const un=CO.rows.filter(x=>!x.seen_at).map(x=>x.id);if(un.length)sb.from('coach_decisions').update({seen_at:new Date().toISOString()}).in('id',un).then(()=>{})}}catch(e){}}
 function agoTxt(t){const m=Math.round((Date.now()-new Date(t).getTime())/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
 function coachHTML(){
   if(CO.rows===null)loadCoach(false);const rows=(CO.rows||[]).slice(0,3);
-  if(!rows.length)return`<div class="card coachc"><h4>🐾 Your AI coach</h4><p class="mute" style="font-size:14px;margin:0">Every morning it reads your Whoop recovery, sleep and last sessions, adjusts your plan if needed, and tells you why here. It grades its own calls later, so it gets better at coaching you.</p></div>`;
+  const acts=aiOn()?`<div class="top"><a class="btn ghost sm" href="#coach">💬 Ask your coach</a><button class="btn ghost sm" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking…':'Check my plan'}</button></div>`:`<div class="top"><button class="btn acc sm" data-fx="aion">Turn on AI coach</button></div>`;
+  if(!rows.length)return`<div class="card coachc"><h4>🐾 Your AI coach</h4><p class="mute" style="font-size:14px;margin:0">Every evening it reads your recovery, sleep and sessions, adjusts your plan if needed, and tells you why here. It grades its own calls later, so it gets better at coaching you.</p>${acts}</div>`;
   return`<div class="sec"><h2>From your coach</h2><em>AI</em></div><div class="card coachc">${rows.map(d=>`<div class="cd"><h4>🐾 ${esc(d.title)}</h4><div class="when">${agoTxt(d.created_at)}${d.changed?' · plan changed':''}${d.outcome_score===1?' · ✓ worked':d.outcome_score===-1?' · ✗ didn’t work, noted':''}</div>
     ${d.summary?`<p style="margin-top:6px">${esc(d.summary)}</p>`:''}
     <details><summary>Why</summary><p style="font-size:13px;margin:6px 0">${esc(d.reasoning||'')}</p>${d.expected?`<p style="font-size:13px;margin:0"><b>Expecting:</b> ${esc(d.expected)}</p>`:''}${d.outcome?`<p style="font-size:13px;margin:6px 0 0"><b>Result:</b> ${esc(d.outcome)}</p>`:''}</details>
     <div class="acts"><button class="btn ghost sm ${d.feedback==='up'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="up" aria-pressed="${d.feedback==='up'}" aria-label="Good call">👍</button><button class="btn ghost sm ${d.feedback==='down'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="down" aria-pressed="${d.feedback==='down'}" aria-label="Bad call">👎</button>${d.changed?(d.undone_at?'<span class="undone">Undone</span>':`<button class="btn ghost sm" data-fx="cundo" data-id="${d.id}">Undo</button>`):''}</div>
-    ${CO.note===d.id?`<div class="cnote"><input id="cnote" maxlength="300" placeholder="What should the coach do differently? (optional)" value="${esc(d.feedback_note||'')}" aria-label="Note for your coach"><button class="btn sm" data-fx="cnote" data-id="${d.id}">Send</button></div>`:d.feedback_note?`<p class="when" style="margin-top:6px">Your note: ${esc(d.feedback_note)}</p>`:''}</div>`).join('')}</div>`}
+    ${CO.note===d.id?`<div class="cnote"><input id="cnote" maxlength="300" placeholder="What should the coach do differently? (optional)" value="${esc(d.feedback_note||'')}" aria-label="Note for your coach"><button class="btn sm" data-fx="cnote" data-id="${d.id}">Send</button></div>`:d.feedback_note?`<p class="when" style="margin-top:6px">Your note: ${esc(d.feedback_note)}</p>`:''}</div>`).join('')}${acts}</div>`}
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 const same=(a,b)=>stab(a)===stab(b),isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 // Puts back what the coach changed, part by part, but only where you haven't changed it again since.
@@ -1791,8 +1846,8 @@ document.getElementById('timer').addEventListener('click',e=>{const b=e.target.c
   if(b.dataset.a==='tskip')T.end=Date.now();});
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',S.view==='chat');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
-  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();window.scrollTo(0,0)}
+function route(){const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
+  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='coach'?'today':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- Apple Health run sync (via athletedata) ---------- */
@@ -1893,7 +1948,7 @@ route();
   el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
   document.body.appendChild(el);
   const MAX=90,GO=64;let y0=null,d=0,busy=false;
-  const blocked=()=>busy||document.getElementById('vsheet')||document.getElementById('rsAuth')||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
+  const blocked=()=>busy||document.getElementById('vsheet')||document.getElementById('rsAuth')||document.getElementById('aisheet')||S.view==='chat'||S.view==='coach'||(typeof T!=='undefined'&&T&&T.iv)||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
   const show=(v,rot)=>{el.style.transition='none';el.style.opacity=Math.min(1,v/GO);el.style.transform=`translateY(${v-50}px)`;el.querySelector('svg').style.transform=`rotate(${rot}deg)`};
   const hide=()=>{el.style.transition='transform .25s, opacity .25s';el.style.opacity=0;el.style.transform='translateY(-50px)';el.classList.remove('spin')};
   window.addEventListener('touchstart',e=>{if(window.scrollY>0||e.touches.length!==1||blocked()){y0=null;return}y0=e.touches[0].clientY;d=0},{passive:true});
@@ -1913,9 +1968,9 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218103423';
+const RS_BUILD='20261218105931';
 /* update check: reload into the newest version when one is published */
-async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
+async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);setInterval(checkUpdate,300000);
 }
