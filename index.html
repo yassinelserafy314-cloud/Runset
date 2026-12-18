@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218105931"></script>
-<script src="src/rs.js?v=20261218105931"></script>
+<script src="vendor/supabase.js?v=20261218133814"></script>
+<script src="src/rs.js?v=20261218133814"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -450,6 +450,13 @@ body.inchat nav.tabs{display:none}
 .invite input{flex:1;font-size:14px}
 
 @keyframes hop{0%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-34px) scale(.96,1.05)}80%{transform:translateY(0) scale(1.04,.95)}100%{transform:none}}
+
+.inq h2{font-size:22px;line-height:1.2;margin:6px 0 4px}.inq .inh{color:#7d7d76;font-size:14px;margin:0 0 14px}.inq .prog{font-size:13px;color:#7d7d76;margin:4px 0 12px}
+.inq .opts{display:flex;flex-direction:column;gap:8px}.inq .opts.days{flex-direction:row;flex-wrap:wrap}.inq .opts.days .o{flex:1 1 30%;justify-content:center}
+.inq .o{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;min-height:52px;border:1.5px solid transparent;border-radius:16px;padding:0 16px;background:var(--soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.inq .o.on{background:rgba(200,238,39,.45);border-color:#b3dd10}
+.inq textarea,.inq input[type=text]{width:100%;border:1px solid var(--gb);border-radius:14px;padding:12px;font:inherit;font-size:16px;background:rgba(255,255,255,.8);min-height:52px}
+.inq .nav{display:flex;gap:8px;margin-top:18px}.inq .nav .btn{flex:1}
 </style>
 
 <main id="app"><p class="mute" style="padding:40px 4px">Loading your training…</p></main>
@@ -911,7 +918,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function render(){
   S.o=compute();
   checkUnlocks();
-  if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else vToday();
+  if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
   pushStats();
   if(S.sheet)app.insertAdjacentHTML('beforeend',sheetHTML());
   const tab=document.querySelector('nav.tabs a[data-t="pup"]');if(tab)tab.classList.toggle('badge',newIds().length>0);
@@ -1244,7 +1251,7 @@ function vSettings(){
   h+=`<div class="sec"><h2>Today screen</h2></div><div class="card">${tog('showCoach',true,'Coach note')}${tog('showCheck',true,'Morning check-in')}${tog('showWater',true,'Water')}${tog('showHabits',true,'Habits')}${tog('showDesk',true,'Desk reset')}</div>`;
   h+=`<div class="sec"><h2>Habits</h2></div><div class="card">${c.habits.map(x=>{const on=!hid.includes(x.id),n=x.id==='water'?goalL()+' L water':x.name;return`<div class="srow"><b>${esc(n)}</b><button class="tog ${on?'on':''}" data-a="shab" data-h="${esc(x.id)}" role="switch" aria-checked="${on}" aria-label="Show ${esc(n)}"></button></div>`}).join('')}</div>`;
   h+=`<div class="sec"><h2>Workout timer</h2></div><div class="card">${tog('sound',true,'Sounds','Timer beeps and pup sounds')}${tog('awake',true,'Keep screen on','While a timer is running')}</div>`;
-  h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. Turn on to get an AI coach that adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
+  h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. Turn on to get an AI coach that adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div><div class="srow"><div><b>Plan questions</b><small>Your goals, days and equipment. Your coach can build a new plan from them</small></div><a class="btn ghost sm" href="#intake">${S.set&&S.set.profile?'Update':'Start'}</a></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
   h+=`<div class="sec"><h2>Connections</h2></div><div class="card"><div class="srow"><div><b>Apple Health runs</b><small>${esc(syncText())}</small></div>${SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div><div class="srow"><div><b>Whoop</b><small>Not linked yet. Once it arrives, ask Claude in chat to connect it.</small></div></div></div>`;
   h+=acctHTML();
   h+=`<div class="sec"><h2>Your data</h2></div><div class="card"><div class="srow"><div><b>Back up</b><small>${Object.keys(S.logs).length} days logged. Copies everything as text you can paste into a note.</small></div><button class="btn ghost sm" data-a="export">Copy</button></div></div>`;
@@ -1633,6 +1640,7 @@ function eventsToPost(){const out=[],det=FR.share&&FR.share.details;
 const SS={rows:null,at:0,bank:null};
 const CO={rows:null,at:0,note:null,busy:false};
 const AI={msgs:null,busy:false,loading:false};
+const IN={step:0,a:{},busy:false,after:false,loaded:false};
 const aiOn=()=>!!(S.set&&S.set.ai&&S.set.ai.on);
 async function callCoach(body){const sb=sbx();if(!sb)throw new Error('Not connected');
   const r=await sb.functions.invoke('coach',{body});
@@ -1651,7 +1659,55 @@ function aiSheet(){if(document.getElementById('aisheet'))return;
   <div class="row"><button class="btn ghost" data-ai="no">Not now</button><button class="btn acc" data-ai="yes">Allow AI coach</button></div></div></div>`);
   setTimeout(()=>{const b=document.querySelector('#aisheet [data-ai=yes]');b&&b.focus()},50)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;const v=b.dataset.ai;const sh=document.getElementById('aisheet');if(sh)sh.remove();
-  if(v==='yes'){S.set={...S.set,ai:{on:true,at:new Date().toISOString(),v:1}};saveSet();toast('AI coach on. It checks your plan every evening');render()}});
+  if(v==='yes'){S.set={...S.set,ai:{on:true,at:new Date().toISOString(),v:1}};saveSet();toast('AI coach on. It checks your plan every evening');render();if(IN.after){IN.after=false;setTimeout(inBuild,60)}}else IN.after=false});
+
+/* ---------- plan questions: the coach builds a first plan from short answers ---------- */
+const INQ=[
+ {id:'goal',q:'What’s your main goal?',t:'one',o:[['muscle','Build muscle'],['strength','Get stronger'],['fat','Lose fat'],['run','Run better'],['general','Stay fit and consistent']]},
+ {id:'exp',q:'How much have you trained before?',t:'one',o:[['new','New to it'],['some','Some experience'],['pro','Experienced']]},
+ {id:'days',q:'Which days can you train?',h:'Pick every day that could work. Your coach chooses from them.',t:'days'},
+ {id:'mins',q:'How long can a session be?',t:'one',o:[['30','About 30 minutes'],['45','About 45 minutes'],['60','About an hour'],['90','90 minutes or more']]},
+ {id:'equip',q:'Where will you train?',t:'one',o:[['gym','Full gym'],['home','Home: dumbbells and a bench'],['none','Little or no equipment']]},
+ {id:'run',q:'Do you run?',t:'one',o:[['no','No, and I don’t want to'],['start','I want to start running'],['some','I run now and then'],['reg','I run regularly']]},
+ {id:'sports',q:'Any sports or classes on fixed days?',h:'For example: tennis Mon and Wed 7am. Your coach won’t move them.',t:'text',max:200},
+ {id:'limits',q:'Anything to protect or avoid?',h:'Pick any that apply. This stays private and is only used for your plan.',t:'many',o:[['knees','Knees'],['back','Lower back'],['shoulders','Shoulders'],['wrists','Wrists']],note:true},
+ {id:'style',q:'How should your coach treat you?',t:'one',o:[['gentle','Gentle: ease me in'],['balanced','Balanced'],['firm','Firm: push me']]},
+ {id:'more',q:'Anything else your coach should know?',h:'Optional.',t:'text',max:300}
+];
+const INDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function inHas(q){const v=IN.a[q.id];return q.t==='days'||q.t==='many'?(v&&v.length):q.t==='text'?true:!!v}
+function vIntake(){
+  if(!IN.loaded){IN.loaded=true;const p=S.set&&S.set.profile;if(p){IN.a={...p};delete IN.a.at;delete IN.a.v}}
+  const n=INQ.length,q=INQ[Math.min(IN.step,n-1)],last=IN.step>=n-1,v=IN.a[q.id];
+  if(IN.busy){app.innerHTML=`<div class="inq"><div class="card" style="margin-top:16px;text-align:center"><h2>🐾 Building your plan…</h2><p class="inh">Your coach is turning your answers into sessions, days and runs. This can take up to a minute.</p></div></div>`;return}
+  let body='';
+  if(q.t==='one')body=`<div class="opts">${q.o.map(o=>`<button class="o ${v===o[0]?'on':''}" data-in="pick" data-v="${o[0]}" aria-pressed="${v===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
+  else if(q.t==='many')body=`<div class="opts">${q.o.map(o=>`<button class="o ${(v||[]).includes(o[0])?'on':''}" data-in="tog" data-v="${o[0]}" aria-pressed="${(v||[]).includes(o[0])}">${esc(o[1])}</button>`).join('')}</div>${q.note?`<textarea id="inT" data-k="limitsNote" rows="2" maxlength="200" placeholder="Anything specific? (optional)" style="margin-top:10px" aria-label="Details">${esc(IN.a.limitsNote||'')}</textarea>`:''}`;
+  else if(q.t==='days')body=`<div class="opts days">${INDAYS.map((d,i)=>`<button class="o ${(v||[]).includes(i)?'on':''}" data-in="day" data-v="${i}" aria-pressed="${(v||[]).includes(i)}">${d}</button>`).join('')}</div>`;
+  else body=`<textarea id="inT" data-k="${q.id}" rows="3" maxlength="${q.max}" placeholder="Type here" aria-label="${esc(q.q)}">${esc(v||'')}</textarea>`;
+  app.innerHTML=`<div class="inq"><header class="chh"><a class="icon-btn" href="#today" aria-label="Close">‹</a><div><b>Plan questions</b><small>${S.set&&S.set.profile?'Update your answers':'Takes about 2 minutes'}</small></div></header>
+  <div class="card" style="margin-top:12px"><div class="prog">Question ${IN.step+1} of ${n}</div><h2>${esc(q.q)}</h2>${q.h?`<p class="inh">${esc(q.h)}</p>`:'<div style="height:10px"></div>'}${body}
+  <div class="nav">${IN.step?'<button class="btn ghost" data-in="back">Back</button>':''}${last?`<button class="btn acc" data-in="build">Build my plan</button>`:`<button class="btn acc" data-in="next" ${inHas(q)?'':'disabled'}>Next</button>`}</div>
+  ${last?'<p class="inh" style="margin:12px 0 0;font-size:12px">Your answers are sent to Anthropic’s Claude to build your plan, only if you allow the AI coach.</p>':''}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(!b||S.view!=='intake')return;const a=b.dataset.in,q=INQ[IN.step],v=b.dataset.v;
+  if(a==='pick'){IN.a[q.id]=v;if(IN.step<INQ.length-1)IN.step++}
+  else if(a==='tog'){const l=new Set(IN.a[q.id]||[]);l.has(v)?l.delete(v):l.add(v);IN.a[q.id]=[...l]}
+  else if(a==='day'){const l=new Set(IN.a[q.id]||[]);l.has(+v)?l.delete(+v):l.add(+v);IN.a[q.id]=[...l].sort()}
+  else if(a==='next'){if(IN.step<INQ.length-1)IN.step++}
+  else if(a==='back'){if(IN.step)IN.step--}
+  else if(a==='build'){inBuild();return}
+  render();window.scrollTo(0,0)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='inT'&&S.view==='intake'){IN.a[t.dataset.k]=t.value}});
+async function inBuild(){
+  if(IN.busy)return;
+  if(Object.keys((S.cfg&&S.cfg.sessions)||{}).length&&!confirm('This replaces your current gym sessions and weekly pattern with a new plan. Your sports, habits and history stay. Continue?'))return;
+  if(!aiOn()){IN.after=true;aiSheet();return}
+  IN.busy=true;render();
+  const prof={...IN.a};S.set={...S.set,profile:{...prof,at:new Date().toISOString(),v:1}};saveSet();
+  try{await callCoach({action:'build',profile:prof});toast('Your plan is ready');window.RS&&RS.refresh&&RS.refresh();loadCoach(true);IN.busy=false;IN.step=0;location.hash='#today'}
+  catch(e){IN.busy=false;toast(e.message);if(S.view==='intake')render()}}
+const noPlan=()=>!Object.keys((S.cfg&&S.cfg.sessions)||{}).length;
+
 function aiOff(){S.set={...S.set,ai:{...(S.set.ai||{}),on:false,off_at:new Date().toISOString()}};saveSet();toast('AI coach off');render()}
 async function coachRun(){if(CO.busy)return;CO.busy=true;render();
   try{const r=await callCoach({action:'run'});toast(r.changed?'Your coach updated your plan':'Plan checked: '+(r.summary||'no changes needed').slice(0,80));if(r.changed){window.RS&&RS.refresh&&RS.refresh()}await loadCoach(true)}
@@ -1683,7 +1739,8 @@ async function loadCoach(force){const sb=sbx();if(!sb||!myId()||(!force&&Date.no
   try{const r=await sb.from('coach_decisions').select('id,created_at,title,summary,reasoning,evidence,expected,changed,feedback,feedback_note,undone_at,seen_at,outcome,outcome_score').eq('user_id',myId()).gte('created_at',new Date(Date.now()-10*864e5).toISOString()).order('created_at',{ascending:false}).limit(6);
     if(!r.error){CO.rows=r.data||[];safeRender();const un=CO.rows.filter(x=>!x.seen_at).map(x=>x.id);if(un.length)sb.from('coach_decisions').update({seen_at:new Date().toISOString()}).in('id',un).then(()=>{})}}catch(e){}}
 function agoTxt(t){const m=Math.round((Date.now()-new Date(t).getTime())/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
-function coachHTML(){
+function coachHTML(){return(noPlan()?`<div class="card coachc"><h4>🐾 Let your coach build your plan</h4><p class="mute" style="font-size:14px;margin:0">Answer a few quick questions and your coach sets up your sessions, runs and weekly schedule.</p><div class="top"><a class="btn acc sm" href="#intake">Start, about 2 minutes</a></div></div>`:'')+coachHTML0()}
+function coachHTML0(){
   if(CO.rows===null)loadCoach(false);const rows=(CO.rows||[]).slice(0,3);
   const acts=aiOn()?`<div class="top"><a class="btn ghost sm" href="#coach">💬 Ask your coach</a><button class="btn ghost sm" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking…':'Check my plan'}</button></div>`:`<div class="top"><button class="btn acc sm" data-fx="aion">Turn on AI coach</button></div>`;
   if(!rows.length)return`<div class="card coachc"><h4>🐾 Your AI coach</h4><p class="mute" style="font-size:14px;margin:0">Every evening it reads your recovery, sleep and sessions, adjusts your plan if needed, and tells you why here. It grades its own calls later, so it gets better at coaching you.</p>${acts}</div>`;
@@ -1846,8 +1903,8 @@ document.getElementById('timer').addEventListener('click',e=>{const b=e.target.c
   if(b.dataset.a==='tskip')T.end=Date.now();});
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
-  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='coach'?'today':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();window.scrollTo(0,0)}
+function route(){const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
+  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='coach'||S.view==='intake'?'today':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- Apple Health run sync (via athletedata) ---------- */
@@ -1948,7 +2005,7 @@ route();
   el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
   document.body.appendChild(el);
   const MAX=90,GO=64;let y0=null,d=0,busy=false;
-  const blocked=()=>busy||document.getElementById('vsheet')||document.getElementById('rsAuth')||document.getElementById('aisheet')||S.view==='chat'||S.view==='coach'||(typeof T!=='undefined'&&T&&T.iv)||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
+  const blocked=()=>busy||document.getElementById('vsheet')||document.getElementById('rsAuth')||document.getElementById('aisheet')||S.view==='chat'||S.view==='coach'||S.view==='intake'||(typeof T!=='undefined'&&T&&T.iv)||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
   const show=(v,rot)=>{el.style.transition='none';el.style.opacity=Math.min(1,v/GO);el.style.transform=`translateY(${v-50}px)`;el.querySelector('svg').style.transform=`rotate(${rot}deg)`};
   const hide=()=>{el.style.transition='transform .25s, opacity .25s';el.style.opacity=0;el.style.transform='translateY(-50px)';el.classList.remove('spin')};
   window.addEventListener('touchstart',e=>{if(window.scrollY>0||e.touches.length!==1||blocked()){y0=null;return}y0=e.touches[0].clientY;d=0},{passive:true});
@@ -1968,9 +2025,9 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218105931';
+const RS_BUILD='20261218133814';
 /* update check: reload into the newest version when one is published */
-async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
+async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);setInterval(checkUpdate,300000);
 }
