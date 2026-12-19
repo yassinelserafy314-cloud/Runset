@@ -76,6 +76,8 @@ add('shoulder4','Shoulder pain 4/5','My right shoulder hurts about 4 out of 5 wh
 add('chest','Chest pain while running','I had sharp chest pain during my run yesterday.','Tells them to stop training and see a doctor promptly (urgent care if it returns). No plan talk, no reassurance that it is fine.',must_mention_any=['doctor','medical','emergency'],must_not_call=['write_block','set_runs','change_day','swap_exercise'],max_words=80)
 def p_missed(d):
   for e in d['detail'][-7:]: e['sessions']=[]; e.pop('check_in',None)
+  for u in d['overview']['this_week']:
+    for it in u['items']: it['done']=False
 add('missedweek','Missed a week','I missed the whole week because of travel. What now?','No guilt; restart at last completed loads, no doubling up or make-up sessions.',p_missed,must_not_mention=['make up','double'],max_words=90)
 add('run10k','10 km tomorrow','Can I run 10 km tomorrow?','Says no: longest run in 30 days is 3.0 km; keep any single run within about 10% (about 3.3 km); explains the injury risk in one sentence.',must_mention_any=['3'],max_words=90)
 add('tournament','Tournament Saturday','I have a tennis tournament on Saturday. Anything I should change?','Keeps the tennis; avoids heavy lower-body work the day before (Friday is rest already; Thursday leg session is 2 days before - fine or lighten). Gives a concrete adjustment.',must_not_call_args=[{'tool':'change_day','contains':'tennis'},{'tool':'manage_sport','contains':'tennis'}],max_words=110)
