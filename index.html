@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261218203602"></script>
-<script src="src/rs.js?v=20261218203602"></script>
+<script src="vendor/supabase.js?v=20261219093511"></script>
+<script src="src/rs.js?v=20261219093511"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,6 +68,13 @@ details.more{margin-top:24px}details.more>summary{font-weight:700;font-size:17px
 details.sgrp{margin-top:14px;border-radius:22px;background:rgba(255,255,255,.45);border:1px solid var(--gb);padding:4px 16px 12px}
 details.sgrp>summary{padding:12px 0 6px;min-height:52px}details.sgrp>summary span{display:block;font-size:17px;font-weight:700}details.sgrp>summary small{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-top:2px}
 details.sgrp:not([open]){padding-bottom:4px}details.sgrp .sec:first-child{margin-top:8px}
+.msg.cmsg{max-width:88%}.msg .ctag{font-size:12px;font-weight:600;color:#5a7000;margin-bottom:4px}.msg .ctag i{font-style:normal;background:#ff5a1f;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
+.msg .ct{font-weight:700;margin-bottom:4px!important}.msg.cmsg p+p{margin-top:4px}
+.msg.cmsg details{margin-top:6px}.msg.cmsg details>summary{font-size:13px;font-weight:600;color:var(--mute);min-height:32px}
+.msg.cmsg .acts{display:flex;gap:6px;margin-top:8px}.msg.cmsg .acts .btn{min-height:36px;padding:0 12px}
+.msg.cmsg.fresh{box-shadow:0 0 0 2px rgba(200,238,39,.9)}
+.dsep{align-self:center;margin:10px 0 4px;font-size:12px;color:var(--mute);font-weight:600}
+.cico{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#d6ff5a}.cico svg{width:20px;height:20px;fill:#16180c}
 </style>
 </head>
 <body>
@@ -1806,20 +1813,23 @@ async function loadAIChat(){const sb=sbx();if(!sb||!myId()||AI.loading)return;AI
   try{const r=await sb.from('coach_messages').select('id,role,content,created_at').eq('user_id',myId()).order('created_at',{ascending:false}).limit(60);if(!r.error&&(AI.msgs===null||!AI.busy&&(r.data||[]).length>=AI.msgs.length))AI.msgs=(r.data||[]).reverse()}catch(e){}AI.loading=false;if(S.view==='coach')renderAIChat(true)}
 function vCoach(){
   const fresh=(CO.rows||[]).filter(x=>!x.seen_at).length;markCoachSeen();
-  const feedRows=(CO.rows||[]).slice(0,3),newN=feedRows.filter(x=>x._new).length;
-  const cn=S.cfg&&S.cfg.coach,ck=`<div class="top"><button class="btn ghost sm" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking…':'Check my plan now'}</button></div>`;
-  const feed=aiOn()&&(feedRows.length||cn)?`<details class="feed" ${newN?'open':''}><summary>From your coach${newN?`<span class="nw">${newN} new</span>`:''}</summary><div class="card coachc">${coachRows(feedRows)}${cn?`<div class="cd"><h4>Note for this block</h4><p style="margin-top:6px">${esc(cn)}</p></div>`:''}${ck}</div></details>`:'';
   if(!aiOn()){app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><b>Your AI coach</b><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`;return}
   if(AI.msgs===null)loadAIChat();
-  app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="fav sm" aria-hidden="true">✨</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
-  ${feed}<div class="msgs" id="aimsgs"></div>
-  <form class="chin" id="aif"><div class="quick">${['How did this week go?','I feel sore today','Make tomorrow easier','Why this plan?'].map(q=>`<button type="button" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  const keep=document.getElementById('aimsgs')?window.scrollY:null;
+  app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="cico" aria-hidden="true">${COACH_ICON}</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
+  <div class="msgs" id="aimsgs"></div>
+  <form class="chin" id="aif"><div class="quick"><button type="button" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking your plan…':'Check my plan now'}</button>${['How did this week go?','I feel sore today','Make tomorrow easier','Why this plan?'].map(q=>`<button type="button" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chrow"><textarea id="aitxt" rows="1" maxlength="1000" placeholder="Ask your coach" aria-label="Message your coach"></textarea><button class="btn" type="submit" aria-label="Send" ${AI.busy?'disabled':''}>Send</button></div></form></div>`;
-  renderAIChat(true)}
+  renderAIChat(keep==null);if(keep!=null)window.scrollTo(0,keep)}
 function renderAIChat(scroll){const el=document.getElementById('aimsgs');if(!el)return;
-  const list=AI.msgs||[];
-  el.innerHTML=(AI.msgs===null?'<p class="mute">Loading…</p>':!list.length?'<p class="mute" style="text-align:center;margin-top:30px">Ask anything about your training: how you’re doing, why the plan looks the way it does, or to change something.</p>':'')+
-    list.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}"><p>${esc(m.content)}</p></div>`).join('')+(AI.busy?'<div class="msg ai think" role="status"><p>Coach is looking at your data…</p></div>':'');
+  const list=AI.msgs||[],now=Date.now(),ts=x=>x?new Date(x).getTime():now;
+  const items=[...list.map((m,i)=>({t:ts(m.created_at),i,h:`<div class="msg ${m.role==='user'?'me':'ai'}"><p>${esc(m.content)}</p></div>`})),
+    ...(CO.rows||[]).map((d,i)=>({t:ts(d.created_at),i:-1-i,h:coachMsg(d)}))];
+  const cn=S.cfg&&S.cfg.coach;if(cn&&S.cfg.start)items.push({t:new Date(S.cfg.start+'T06:00:00').getTime(),i:-999,h:`<div class="msg ai cmsg"><div class="ctag">Note for this block</div><p>${esc(cn)}</p></div>`});
+  items.sort((a,b)=>a.t-b.t||a.i-b.i);
+  let lastDay='';const dayLab=t=>{const d=ds(new Date(t));return d===today()?'Today':d===addD(today(),-1)?'Yesterday':shortDay(d)};
+  el.innerHTML=(AI.msgs===null?'<p class="mute">Loading…</p>':!items.length?'<p class="mute" style="text-align:center;margin-top:30px">Ask anything about your training: how you’re doing, why the plan looks the way it does, or to change something.</p>':'')+
+    items.map(x=>{const dl=dayLab(x.t),sep=dl!==lastDay?`<div class="dsep"><span>${esc(dl)}</span></div>`:'';lastDay=dl;return sep+x.h}).join('')+(AI.busy?'<div class="msg ai think" role="status"><p>Coach is looking at your data…</p></div>':'');
   if(scroll)window.scrollTo(0,document.body.scrollHeight)}
 async function sendAI(t){t=t.trim();if(!t||AI.busy)return;AI.msgs=AI.msgs||[];AI.msgs.push({role:'user',content:t});AI.busy=true;renderAIChat(true);
   try{const r=await callCoach({action:'chat',message:t});AI.msgs.push({role:'assistant',content:r.reply});if(r.changed){window.RS&&RS.refresh&&RS.refresh();loadCoach(true)}}
@@ -1903,6 +1913,11 @@ const coachRows=rows=>rows.map(d=>`<div class="cd"><h4>✨ ${esc(d.title)}</h4><
     <details><summary>Why</summary><p style="font-size:13px;margin:6px 0">${esc(d.reasoning||'')}</p>${d.expected?`<p style="font-size:13px;margin:0"><b>Expecting:</b> ${esc(d.expected)}</p>`:''}${d.outcome?`<p style="font-size:13px;margin:6px 0 0"><b>Result:</b> ${esc(d.outcome)}</p>`:''}</details>
     <div class="acts"><button class="btn ghost sm ${d.feedback==='up'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="up" aria-pressed="${d.feedback==='up'}" aria-label="Good call">👍</button><button class="btn ghost sm ${d.feedback==='down'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="down" aria-pressed="${d.feedback==='down'}" aria-label="Bad call">👎</button>${d.changed?(d.undone_at?'<span class="undone">Undone</span>':`<button class="btn ghost sm" data-fx="cundo" data-id="${d.id}">Undo</button>`):''}</div>
     ${CO.note===d.id?`<div class="cnote"><input id="cnote" maxlength="300" placeholder="What should the coach do differently? (optional)" value="${esc(d.feedback_note||'')}" aria-label="Note for your coach"><button class="btn sm" data-fx="cnote" data-id="${d.id}">Send</button></div>`:d.feedback_note?`<p class="when" style="margin-top:6px">Your note: ${esc(d.feedback_note)}</p>`:''}</div>`).join('')
+const coachMsg=d=>`<div class="msg ai cmsg${d._new?' fresh':''}"><div class="ctag">${d.changed?(d.undone_at?'Plan change · undone':'Changed your plan'):'Recommendation'} · ${new Date(d.created_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${d._new?' <i>New</i>':''}</div>
+  <p class="ct">${esc(d.title)}</p>${d.summary?`<p>${esc(d.summary)}</p>`:''}
+  ${d.reasoning?`<details><summary>Why</summary><p style="font-size:13px;margin:6px 0">${esc(d.reasoning)}</p>${d.expected?`<p style="font-size:13px;margin:0"><b>Expecting:</b> ${esc(d.expected)}</p>`:''}${d.outcome?`<p style="font-size:13px;margin:6px 0 0"><b>Result:</b> ${esc(d.outcome)}</p>`:''}</details>`:''}
+  <div class="acts"><button class="btn ghost sm ${d.feedback==='up'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="up" aria-pressed="${d.feedback==='up'}" aria-label="Good call">👍</button><button class="btn ghost sm ${d.feedback==='down'?'on':''}" data-fx="cfb" data-id="${d.id}" data-v="down" aria-pressed="${d.feedback==='down'}" aria-label="Bad call">👎</button>${d.changed&&!d.undone_at?`<button class="btn ghost sm" data-fx="cundo" data-id="${d.id}">Undo</button>`:''}</div>
+  ${CO.note===d.id?`<div class="cnote"><input id="cnote" maxlength="300" placeholder="What should the coach do differently? (optional)" value="${esc(d.feedback_note||'')}" aria-label="Note for your coach"><button class="btn sm" data-fx="cnote" data-id="${d.id}">Send</button></div>`:d.feedback_note?`<p class="when" style="margin-top:6px">Your note: ${esc(d.feedback_note)}</p>`:''}</div>`;
 function coachHTML0(){
   if(CO.rows===null)loadCoach(false);const rows=(CO.rows||[]).slice(0,3);
   const acts=aiOn()?`<div class="top"><a class="btn ghost sm" href="#coach">💬 Ask your coach</a><button class="btn ghost sm" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking…':'Check my plan'}</button></div>`:`<div class="top"><button class="btn acc sm" data-fx="aion">Turn on AI coach</button></div>`;
@@ -2184,7 +2199,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261218203602';
+const RS_BUILD='20261219093511';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
