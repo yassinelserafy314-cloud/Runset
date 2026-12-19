@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261219140957"></script>
-<script src="src/rs.js?v=20261219140957"></script>
+<script src="vendor/supabase.js?v=20261219171507"></script>
+<script src="src/rs.js?v=20261219171507"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -709,7 +709,8 @@ const BREEDS={
   husky:{n:'Husky',ear:'up',tail:'curl',mask:1,eye:'#4f9be0',coats:{grey:['#8b919a','#5b616b','#f5f6f8','Grey'],black:['#3a3a3e','#222224','#f6f6f6','Black'],red:['#b06a3b','#7d4520','#fbefe6','Red']}},
   corgi:{n:'Corgi',ear:'bigup',tail:'stub',body:'short',blaze:1,brows:['tri'],coats:{red:['#de8f40','#b4672a','#fff6ea','Red'],tri:['#3a302b','#221b17','#fff4e8','Tricolour']}},
   frenchie:{n:'French bulldog',ear:'bat',tail:'stub',flat:1,coats:{fawn:['#d9b48a','#b08a62','#f6e7d3','Fawn'],brindle:['#4a3c33','#2b221c','#efe6dc','Brindle'],cream:['#efe2cc','#d4bf9e','#fffaf1','Cream']}},
-  cat:{n:'Cat',cat:1,ear:'cat',tail:'cat',eye:'#8cc63f',coats:{orange:['#e99b4f','#c4702a','#fde9d2','Orange tabby',1],grey:['#959ca6','#6a717b','#eef0f2','Grey tabby',1],black:['#2d2b2b','#141313','#5a5656','Black'],white:['#f3efe9','#ddd3c7','#ffffff','White']}}};
+  cat:{n:'Cat',cat:1,ear:'cat',tail:'cat',eye:'#8cc63f',coats:{orange:['#e99b4f','#c4702a','#fde9d2','Orange tabby',1],grey:['#959ca6','#6a717b','#eef0f2','Grey tabby',1],black:['#2d2b2b','#141313','#5a5656','Black'],white:['#f3efe9','#ddd3c7','#ffffff','White']}},
+  fluffcat:{n:'Fluffy cat',cat:1,fluff:1,ear:'cat',tail:'plume',eye:'#5aa9e6',coats:{cream:['#f3e4c8','#d8c19b','#fffaf0','Cream'],snow:['#fbf9f6','#e2dbd2','#ffffff','Snow white'],silver:['#c4cad3','#98a0ac','#f4f6f8','Silver'],ginger:['#f0a95d','#cf7e33','#fdebd6','Ginger'],smoke:['#8a8f99','#5f646e','#d9dce1','Smoke grey'],tabby:['#b9a58a','#7d6a52','#f1e8d8','Brown tabby',1]}}};
 const BKEYS=Object.keys(BREEDS);
 function coatOf(b,k){const B=BREEDS[b]||BREEDS.golden,cs=B.coats,key=cs[k]?k:Object.keys(cs)[0],v=cs[key];return{key,c:v[0],d:v[1],l:v[2],n:v[3],stripe:!!v[4]}}
 const STG=[{n:'Puppy',hr:50,hy:82,rx:38,ry:33,cy:153},{n:'Young pup',hr:46,hy:76,rx:43,ry:38,cy:150},{n:'Grown dog',hr:42,hy:68,rx:48,ry:43,cy:147}];
@@ -781,6 +782,8 @@ function tailSVG(B,C,x,y){
   if(t==='thin')return`<g class="tail"><path d="M${x} ${y+8} q 24 0 30 -24" fill="none" stroke="${C.c}" stroke-width="8" stroke-linecap="round"/></g>`;
   if(t==='curl')return`<g class="tail"><path d="M${x} ${y} c 26 -6 30 -40 8 -44 c -10 -2 -14 8 -6 12" fill="none" stroke="${C.c}" stroke-width="13" stroke-linecap="round"/><path d="M${x+8} ${y-44} c -10 -2 -14 8 -6 12" fill="none" stroke="${C.l}" stroke-width="10" stroke-linecap="round"/></g>`;
   if(t==='cat'){const d=`M${x} ${y+6} c 26 4 30 -26 22 -40 c -4 -8 4 -18 12 -14`;return`<g class="tail"><path d="${d}" fill="none" stroke="${C.c}" stroke-width="9" stroke-linecap="round"/>${C.stripe?`<path d="${d}" fill="none" stroke="${C.d}" stroke-width="9" stroke-dasharray="4 9"/>`:''}</g>`}
+  if(t==='plume'){const P0=[x-2,y+6],segs=[[[30,6],[40,-22],[28,-44]],[[-6,-10],[2,-22],[12,-16]]],d=`M${P0[0]} ${P0[1]} c 30 6 40 -22 28 -44 c -6 -10 2 -22 12 -16`;let o=P0,tf='';segs.forEach((sg,k)=>{for(let i=0;i<=5;i++){const u=i/5,w=1-u,b=n=>3*w*w*u*sg[0][n]+3*w*u*u*sg[1][n]+u*u*u*sg[2][n],px=o[0]+b(0),py=o[1]+b(1),j=(i+k)%2?3.5:-3.5;tf+=`<circle cx="${(px+j).toFixed(1)}" cy="${(py+(i%2?-1:2)).toFixed(1)}" r="${(10.5+(i%3)).toFixed(1)}" fill="${C.c}"/>`}o=[o[0]+sg[2][0],o[1]+sg[2][1]]});
+    return`<g class="tail"><path d="${d}" fill="none" stroke="${C.c}" stroke-width="18" stroke-linecap="round"/>${tf}<path d="${d}" fill="none" stroke="${C.l}" stroke-width="5" stroke-linecap="round" opacity=".5"/>${C.stripe?`<path d="${d}" fill="none" stroke="${C.d}" stroke-width="18" stroke-dasharray="5 11" opacity=".7"/>`:''}</g>`}
   if(t==='feather')return`<g class="tail"><path d="M${x} ${y+10} q 30 -4 34 -40" fill="none" stroke="${C.c}" stroke-width="15" stroke-linecap="round"/><path d="M${x+8} ${y+12} q 26 -2 30 -34" fill="none" stroke="${C.l}" stroke-width="5" stroke-linecap="round" opacity=".75"/></g>`;
   return`<g class="tail"><path d="M${x} ${y+10} q 30 -4 32 -38" fill="none" stroke="${C.c}" stroke-width="13" stroke-linecap="round"/><path d="M${x+31} ${y-24} q 1 -5 0 -6" fill="none" stroke="${C.l}" stroke-width="12" stroke-linecap="round"/></g>`;
 }
@@ -797,12 +800,15 @@ function pupSVG(cfg,opt){
   g+=A('back',ny);
   g+=tailSVG(B,C,+f(100+rx-12),cy);
   g+=`<ellipse cx="${f(100-rx+7)}" cy="187" rx="17" ry="10" fill="${C.c}"/><ellipse cx="${f(100+rx-7)}" cy="187" rx="17" ry="10" fill="${C.c}"/>`;
+  if(B.fluff){for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g+=`<circle cx="${f(100+Math.cos(a)*rx*.97)}" cy="${f(cy+Math.sin(a)*ry*.97)}" r="${f(rx*.2)}" fill="${C.c}"/>`}}
   g+=`<ellipse cx="100" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${C.c}"/><ellipse cx="100" cy="${f(cy+6)}" rx="${f(rx*.5)}" ry="${f(ry*.72)}" fill="${C.l}"/>`;
   if(C.stripe)g+=`<path d="M${f(100-rx*.92)} ${f(cy-ry*.25)}q7 4 13 1M${f(100-rx*.96)} ${f(cy+ry*.1)}q7 4 13 1M${f(100+rx*.92)} ${f(cy-ry*.25)}q-7 4 -13 1M${f(100+rx*.96)} ${f(cy+ry*.1)}q-7 4 -13 1" fill="none" stroke="${C.d}" stroke-width="3" stroke-linecap="round"/>`;
   g+=`<rect x="${103-lw-8}" y="${f(cy)}" width="${lw}" height="${f(190-cy)}" rx="${lw/2}" fill="${C.c}"/><rect x="105" y="${f(cy)}" width="${lw}" height="${f(190-cy)}" rx="${lw/2}" fill="${C.c}"/>`;
   g+=`<ellipse cx="87" cy="189" rx="11" ry="6.5" fill="${C.l}"/><ellipse cx="113" cy="189" rx="11" ry="6.5" fill="${C.l}"/><path d="M84 190v-3M90 190v-3M110 190v-3M116 190v-3" stroke="${C.d}" stroke-width="1.3" stroke-linecap="round"/>`;
   g+=A('feet')+A('neck',ny);
   g+=`<g class="head">`+earSVG(B,C,hr,hy);
+  if(B.fluff){for(let i=0;i<16;i++){const a=i/16*Math.PI*2,sy=Math.sin(a);if(sy<-.55)continue;g+=`<circle cx="${f(100+Math.cos(a)*hr*.97)}" cy="${f(hy+sy*hr*.97)}" r="${f(hr*.2)}" fill="${sy>.6?C.l:C.c}"/>`}
+    for(const sd of[-1,1])g+=`<path d="M${f(100+sd*hr*.82)} ${f(hy+hr*.1)}q${f(sd*hr*.5)} ${f(hr*.22)} ${f(sd*hr*.36)} ${f(hr*.62)}q${f(-sd*hr*.2)} ${f(-hr*.1)} ${f(-sd*hr*.34)} ${f(-hr*.02)}z" fill="${C.c}" stroke="${C.c}" stroke-width="4" stroke-linejoin="round"/>`}
   g+=`<circle cx="100" cy="${hy}" r="${hr}" fill="${C.c}"/>`;
   if(!B.cat&&!B.flat)g+=`<path d="M93 ${hy-hr+3} q7 -11 14 0" fill="${C.c}"/>`;
   if(B.mask)g+=`<path d="M${f(100-hr*.94)} ${f(hy+hr*.1)} Q${f(100-hr*.6)} ${f(hy-hr*.6)} 100 ${f(hy-hr*.32)} Q${f(100+hr*.6)} ${f(hy-hr*.6)} ${f(100+hr*.94)} ${f(hy+hr*.1)} Q${f(100+hr*.8)} ${f(hy+hr*.96)} 100 ${f(hy+hr)} Q${f(100-hr*.8)} ${f(hy+hr*.96)} ${f(100-hr*.94)} ${f(hy+hr*.1)} Z" fill="${C.l}"/><ellipse cx="100" cy="${f(hy-hr*.5)}" rx="${f(hr*.1)}" ry="${f(hr*.26)}" fill="${C.c}"/>`;
@@ -2200,7 +2206,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261219140957';
+const RS_BUILD='20261219171507';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
