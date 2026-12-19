@@ -45,7 +45,23 @@ function runText(r: Json) {
 }
 function runTotal(r: Json) { return r.steady ? Math.round((r.warm || 0) / 60 + (+r.min || 0)) : Math.round(((r.warm || 0) + (r.reps || 0) * ((r.run || 0) + (r.walk || 0))) / 60) }
 function estMin(sess: Json) { let s = 480; (sess.exercises || []).forEach((e: Json) => { s += (e.sets || 3) * (40 + (+e.rest || 60)) }); return Math.round(s / 60) }
+// A run that shares its day with gym or a sport is shortened automatically in the app (about 60%).
+// If every run day of a week is shared, the user may pick one to stay full (settings.runFull[weekStart] = date).
+const weekStartOf = (d: string) => addD(d, -((pd(d).getUTCDay() + 6) % 7))
+const hasOther = (it: Json[]) => it.some(p => p.kind !== 'run' && p.kind !== 'task')
+function runIsShort(c: Json, set: Json, date: string) {
+  if (c.boss && Math.floor(diff(c.start, date) / 7) === c.boss.week - 1 && pd(date).getUTCDay() === c.boss.day) return false
+  if (!hasOther(planRaw(c, set, date))) return false
+  const ws = weekStartOf(date); let solo = false
+  for (let i = 0; i < 7; i++) { const it = planRaw(c, set, addD(ws, i)); if (it.some(p => p.kind === 'run') && !hasOther(it)) { solo = true; break } }
+  return solo || !(set && set.runFull && set.runFull[ws] === date)
+}
 function planFor(c: Json, set: Json, date: string) {
+  const it = planRaw(c, set, date), r = it.find(p => p.kind === 'run')
+  if (r && hasOther(it) && runIsShort(c, set, date)) r.name += ' (short run: shares the day with another session)'
+  return it
+}
+function planRaw(c: Json, set: Json, date: string) {
   if (!c || !c.start || diff(c.start, date) < 0) return []
   const d = pd(date).getUTCDay(), ov = (c.overrides || {})[date] || {}, uo = ((set && set.dayOv) || {})[date] || {}
   const it: Json[] = []
@@ -148,7 +164,7 @@ function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<
 // ---------- the server ----------
 export function makeServer(sb: SupabaseClient, uid: string) {
   const server = new McpServer({ name: 'runset', version: '1.0.0' }, {
-    instructions: `Runset is the user's training app (${APP_URL}). You act as their coach. Read with get_overview before changing anything. Dates are YYYY-MM-DD in the user's local time. Program edits apply immediately in their app. Limits: sets 1–12, reps up to 100, rest up to 10 min, gym sessions up to 3 hours, runs up to 4 hours, weekly running time should rise by no more than about 10% week to week. You cannot delete history, change sharing settings, or add friends. When coaching on your own: read coach_journal first and follow its lessons, call coach_start before changing the plan, and record_decision after, with an expected result and review date. Grade due decisions with review_decision.`,
+    instructions: `Runset is the user's training app (${APP_URL}). You act as their coach. Read with get_overview before changing anything. Dates are YYYY-MM-DD in the user's local time. Program edits apply immediately in their app. Limits: sets 1–12, reps up to 100, rest up to 10 min, gym sessions up to 3 hours, runs up to 4 hours, weekly running time should rise by no more than about 10% week to week. A run on a day that also has gym or a sport is automatically shortened to about 60% in the app (marked "short run" in the plan); that is intended, not a missed or reduced run, so judge run progression on the full runs. You cannot delete history, change sharing settings, or add friends. When coaching on your own: read coach_journal first and follow its lessons, call coach_start before changing the plan, and record_decision after, with an expected result and review date. Grade due decisions with review_decision.`,
   })
 
   server.registerTool('get_overview', {

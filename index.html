@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261219171507"></script>
-<script src="src/rs.js?v=20261219171507"></script>
+<script src="vendor/supabase.js?v=20261219175200"></script>
+<script src="src/rs.js?v=20261219175200"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -321,6 +321,7 @@ th{font-weight:600;color:var(--mute);font-size:13px;border-top:0}
 .it.on::after{content:"Wearing";position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;background:#111;color:#fff;padding:2px 7px;border-radius:999px}
 .it.new::before{content:"New";position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;background:var(--orange);color:#fff;padding:2px 7px;border-radius:999px;z-index:1}
 .coats{display:flex;gap:10px;flex-wrap:wrap}
+.shortn{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(160,220,0,.14);font-size:13px;line-height:1.45;color:var(--ink,#111)}.shortn .lnk{background:none;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;color:inherit;cursor:pointer}
 .breeds{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
 .breeds::-webkit-scrollbar{display:none}
 .br{flex:none;scroll-snap-align:start;width:92px;border-radius:20px;background:rgba(255,255,255,.62);border:1px solid var(--gb);padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:1.2;text-align:center}
@@ -602,8 +603,23 @@ function plan(date){
 function runFor(date){
   const c=S.cfg,w=wk(date),d=pd(date).getDay();
   if(c.boss&&w===c.boss.week-1&&d===c.boss.day)return{boss:true,...c.boss};
-  const r=c.runs[Math.min(Math.max(w,0),c.runs.length-1)];
-  return r.steady?{...r,reps:1,run:(+r.min||20)*60,walk:0}:r;
+  const r=c.runs[Math.min(Math.max(w,0),c.runs.length-1)],o=r.steady?{...r,reps:1,run:(+r.min||20)*60,walk:0}:r;
+  if(!runIsShort(date))return o;
+  // shared day: about 60% of the week's run (never under 10 min); the week's own plan and next week's build are untouched
+  if(r.steady){const m=Math.min(+r.min||20,Math.max(10,Math.round((+r.min||20)*RUN_SHORT)));return{...o,min:m,run:m*60,short:true}}
+  const per=(+r.run||0)+(+r.walk||0)||1,n=Math.min(r.reps,Math.max(2,Math.round(r.reps*RUN_SHORT),Math.ceil(600/per)));
+  return{...o,reps:n,short:true}
+}
+const RUN_SHORT=.6;
+const runShared=date=>plan(date).some(p=>p.k!=='run'&&p.k!=='task');
+const runDatesOfWeek=date=>{const ws=weekStartOf(date),a=[];for(let i=0;i<7;i++){const d=addD(ws,i);if(plan(d).some(p=>p.k==='run'))a.push(d)}return a};
+const weekNoSolo=date=>{const a=runDatesOfWeek(date);return a.length>0&&a.every(runShared)};
+const runPick=date=>((S.set&&S.set.runFull)||{})[weekStartOf(date)];
+function runIsShort(date){
+  const c=S.cfg,w=wk(date),d=pd(date).getDay();
+  if(c.boss&&w===c.boss.week-1&&d===c.boss.day)return false;
+  if(!runShared(date))return false;
+  return !(weekNoSolo(date)&&runPick(date)===date)
 }
 const setsFor=(ex,w,date)=>weekCfg(w,date).deload?Math.max(1,ex.sets-1):ex.sets;
 const L=date=>S.logs[date]||{};
@@ -1150,8 +1166,10 @@ function cRun(date){
   const total=runPhases(r).reduce((a,p)=>a+p.s,0);
   const desc=r.boss?esc(r.text):r.steady?`${r.min} min steady run${r.warm?' after a '+Math.round(r.warm/60)+' min brisk walk':''} · about ${Math.round(total/60)} min · conversational pace`:`${r.reps} × (run ${mmss(r.run)}, walk ${mmss(r.walk)}) after a ${Math.round((r.warm||300)/60)} min brisk walk · about ${Math.round(total/60)} min · conversational pace`;
   const title=r.boss?esc(r.title):r.steady?'Steady run':'Run / walk';
+  const oth=plan(date).filter(q=>q.k!=='run'&&q.k!=='task').map(q=>itemName(q,date).split(' ·')[0]),solo=weekNoSolo(date),picked=solo&&runPick(date)===date;
+  const note=r.boss||!oth.length?'':r.short?`<p class="shortn"><b>Short run today</b> because you also have ${esc(oth[0])}. Your week's plan and next week's build stay the same.${solo?` Every run this week shares a day. <button class="lnk" data-a="runfull" data-d="${date}">Make this the full run this week</button>`:''}</p>`:picked?`<p class="shortn"><b>Full run</b> · your pick this week. <button class="lnk" data-a="runfull0" data-d="${date}">Undo</button></p>`:'';
   if(x.done&&!open)return`<div class="card item done">${kr('run',tLabel('run',date,' · outdoors'))}<div class="head"><div><h3>${title}</h3><div class="mute">${x.km?esc(x.km)+' km · ':''}${x.min?esc(x.min)+' min':''}${paceOf(x)?' · '+esc(paceOf(x)):''}${x.rpe?' · effort '+esc(x.rpe)+'/10':''}</div>${x.ah?'<span class="srcl">Matched with Apple Health</span>':''}${x.rpe?'':'<div class="mute" style="font-size:13px;margin-top:6px">Tap Edit to add how hard it felt.</div>'}</div><button class="btn ghost sm" data-a="open" data-k="run">Edit</button></div></div>`;
-  return`<div class="card item ${nx?'next':''}">${kr('run',tLabel('run',date,' · outdoors'),nx)}<h3>${title}</h3><p class="mute" style="margin:6px 0 12px">${desc}</p>
+  return`<div class="card item ${nx?'next':''}">${kr('run',tLabel('run',date,' · outdoors'),nx)}<h3>${title}</h3><p class="mute" style="margin:6px 0 12px">${desc}</p>${note}
   <button class="btn acc" data-a="runtimer">Start interval timer</button>
   <div class="grid3"><label>Distance<input inputmode="decimal" data-in="run.km" value="${esc(x.km??'')}" placeholder="km"></label><label>${r.boss?'Minutes run':'Minutes'}<input inputmode="numeric" data-in="run.min" value="${esc(x.min??'')}" placeholder="min"></label><label>Effort<select data-in="run.rpe">${['',1,2,3,4,5,6,7,8,9,10].map(v=>`<option ${String(x.rpe??'')===String(v)?'selected':''} value="${v}">${v===''?'–':v+'/10'}</option>`).join('')}</select></label></div>
   <button class="btn full" data-a="done" data-k="run">${x.done?'Save changes':'Mark run done'}</button></div>`;
@@ -1200,7 +1218,7 @@ function cHabits(date){
 /* ---------- plan ---------- */
 function itemName(p,date){const c=S.cfg;
   if(p.k==='gym')return c.sessions[p.s].name;
-  if(p.k==='run'){const r=runFor(date);return r.boss?r.title:r.steady?'Steady run · '+r.min+' min':'Run / walk · '+r.reps+' × '+mmss(r.run)}
+  if(p.k==='run'){const r=runFor(date);return(r.boss?r.title:r.steady?'Steady run · '+r.min+' min':'Run / walk · '+r.reps+' × '+mmss(r.run))+(r.short?' · short':'')}
   if(p.k==='task')return p.t.title;return sportOf(p.k).name}
 function itemTime(p,d){if(p.k==='task')return p.t.time||'';const t=timeOf(p.k,d);return fmtT(t.v)+t.sfx}
 function vWeek(){
@@ -1426,6 +1444,7 @@ function vBuild(){
     ${own?'':`<p class="mute" style="font-size:13px">Same as week ${c.runs.length}. Edit to change just this week.</p>`}
     <div class="bgrid">${r.steady?nIn(`runs.${i}.min`,r.min,'smin','Run','min')+nIn(`runs.${i}.warmm`,Math.round((r.warm||0)/60),'','Warm-up','min'):nIn(`runs.${i}.reps`,r.reps,'rpt','Repeats')+nIn(`runs.${i}.runm`,+(r.run/60).toFixed(2),'','Run','min')+nIn(`runs.${i}.walkm`,+(r.walk/60).toFixed(2),'','Walk','min')+nIn(`runs.${i}.warmm`,Math.round((r.warm||0)/60),'','Warm-up','min')}</div>
     <small class="mute">About ${t} min in total${t>240?' · over the 4-hour limit':''}</small></div>`});
+  h+=`<p class="mute" style="font-size:13px;margin:8px 2px 0">On a day when a run shares the day with gym or a sport, Runset shortens it automatically to about 60%. Your weekly plan above stays as written.</p>`;
   h+=`</div>`;
   // weeks
   h+=`<div class="sec"><h2>Block</h2><em>${c.weeks.length} weeks</em></div><div class="card"><div class="bgrid">${nIn('block',c.block,'','Block number')}<label class="bin"><span>Starts</span><input type="date" data-bp="start" data-txt="1" value="${esc(c.start)}"></label></div>
@@ -2058,6 +2077,7 @@ app.addEventListener('click',e=>{
   if(a==='sel'){S.sel=b.dataset.d;render();return}
   if(a==='mon'){const [y,m]=S.month.split('-').map(Number);const d=new Date(y,m-1+ +b.dataset.v,1);S.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render();enter();return}
   if(a==='desk'){const l=M(date);l.desk=l.desk||{};l.desk.done=!l.desk.done;if(l.desk.done)l.desk.ts=Date.now();touch(date);if(l.desk.done)toast('+20 XP');render();return}
+  if(a==='runfull'||a==='runfull0'){const d0=b.dataset.d||date,ws=weekStartOf(d0),m={...((S.set&&S.set.runFull)||{})};if(a==='runfull')m[ws]=d0;else delete m[ws];S.set={...(S.set||{}),runFull:m};saveSet();toast(a==='runfull'?'This is your full run this week':'Back to a short run');render();return}
   if(a==='runtimer'){const r=runFor(date);startTimer(runPhases(r),()=>{const l=M(date);l.run=l.run||{};if(l.run.min==null){l.run.min=Math.round(runPhases(r).reduce((x,p)=>x+p.s,0)/60);touch(date);render()}toast('Intervals done. Log your distance.')});return}
   if(a==='stog'){const k=b.dataset.k;S.set={...(S.set||{}),[k]:!ST(k,b.dataset.d==='1')};render();saveSet();return}
   if(a==='shab'){const id=b.dataset.h,hd=ST('hideHabits',[]);S.set={...(S.set||{}),hideHabits:hd.includes(id)?hd.filter(x=>x!==id):[...hd,id]};render();saveSet();return}
@@ -2206,7 +2226,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261219171507';
+const RS_BUILD='20261219175200';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
