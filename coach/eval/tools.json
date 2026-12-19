@@ -1,1 +1,1151 @@
-[{"name":"get_overview","description":"The user's program (block, weekly pattern, gym sessions, runs, sports), this week's plan with what is done, and the last 14 days of logs. Call this first.","input_schema":{"type":"object","properties":{"today":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$","description":"The user's current local date"}},"required":["today"],"additionalProperties":false}},{"name":"log_session","description":"Mark a run, sport or gym session done on a date, with optional details. Does not delete anything.","input_schema":{"type":"object","properties":{"date":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"kind":{"type":"string","enum":["run","sport","gym"]},"sport_id":{"type":"string","maxLength":40,"description":"For kind=sport: the sport id from get_overview"},"km":{"type":"number","minimum":0,"maximum":100},"minutes":{"type":"integer","minimum":1,"maximum":600},"effort":{"type":"integer","minimum":1,"maximum":10,"description":"Run effort 1–10"},"rating":{"type":"integer","minimum":1,"maximum":5,"description":"Sport: how it went 1–5"},"notes":{"type":"string","maxLength":80,"description":"Sport: what they worked on"}},"required":["date","kind"],"additionalProperties":false}},{"name":"change_day","description":"One-off change on a date that is today or later: cancel, add, or move a run or sport; or set which gym session (or none) that day.","input_schema":{"type":"object","properties":{"date":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"today":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$","description":"The user's current local date"},"action":{"type":"string","enum":["cancel","add","move","reset"]},"kind":{"type":"string","enum":["run","sport","gym"]},"sport_id":{"type":"string","maxLength":40},"to_date":{"$ref":"#/properties/date","description":"For move"},"gym_session_key":{"type":"string","maxLength":20,"description":"For kind=gym with action=add"}},"required":["date","today","action","kind"],"additionalProperties":false}},{"name":"save_gym_session","description":"Create a new gym session or replace an existing one (by key). Exercise names that already exist keep their history and progression.","input_schema":{"type":"object","properties":{"key":{"type":"string","pattern":"^[A-Za-z0-9]{1,8}$","description":"Existing key to replace, e.g. \"A\". Omit to create."},"name":{"type":"string","minLength":1,"maxLength":40},"focus":{"type":"string","maxLength":80,"default":""},"exercises":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":40},"sets":{"type":"integer","minimum":1,"maximum":12},"target":{"type":"string","maxLength":24,"description":"Reps or time per set, e.g. \"8–10\", \"12 each side\", \"40 sec\""},"rest_sec":{"type":"integer","minimum":0,"maximum":600},"track":{"type":"string","enum":["kg,reps","reps","sec","kg,sec"],"default":"kg,reps"},"muscles":{"type":"array","items":{"type":"string","enum":["chest","shoulders","reardelts","triceps","biceps","forearms","lats","upperback","lowerback","core","obliques","glutes","quads","hamstrings","calves"]},"maxItems":6,"default":[]},"cue":{"type":"string","maxLength":160,"default":""},"video":{"type":"string","maxLength":200,"description":"Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video."}},"required":["name","sets","target","rest_sec"],"additionalProperties":false},"minItems":1,"maxItems":20}},"required":["name","exercises"],"additionalProperties":false}},{"name":"swap_exercise","description":"Replace one exercise in a gym session with another, keeping sets, target and rest unless given.","input_schema":{"type":"object","properties":{"session_key":{"type":"string","maxLength":8},"old_name":{"type":"string","maxLength":40},"new_exercise":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":40},"sets":{"type":"integer","minimum":1,"maximum":12},"target":{"type":"string","maxLength":24,"description":"Reps or time per set, e.g. \"8–10\", \"12 each side\", \"40 sec\""},"rest_sec":{"type":"integer","minimum":0,"maximum":600},"track":{"type":"string","enum":["kg,reps","reps","sec","kg,sec"],"default":"kg,reps"},"muscles":{"type":"array","items":{"type":"string","enum":["chest","shoulders","reardelts","triceps","biceps","forearms","lats","upperback","lowerback","core","obliques","glutes","quads","hamstrings","calves"]},"maxItems":6,"default":[]},"cue":{"type":"string","maxLength":160,"default":""},"video":{"type":"string","maxLength":200,"description":"Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video."}},"required":["name"],"additionalProperties":false}},"required":["session_key","old_name","new_exercise"],"additionalProperties":false}},{"name":"set_weekly_pattern","description":"Which gym session, runs and sports happen on each weekday. Days are 0=Sunday … 6=Saturday. Only the parts you pass are changed.","input_schema":{"type":"object","properties":{"gym_days":{"type":"object","additionalProperties":{"anyOf":[{"type":"string","maxLength":8},{"type":"null"}]},"propertyNames":{"enum":["0","1","2","3","4","5","6"]},"description":"e.g. {\"0\":\"A\",\"2\":\"B\",\"4\":null}"},"run_days":{"type":"array","items":{"type":"integer","minimum":0,"maximum":6},"maxItems":7},"sport_days":{"type":"object","additionalProperties":{"type":"array","items":{"type":"integer","minimum":0,"maximum":6},"maxItems":7},"propertyNames":{"maxLength":40},"description":"sport_id → days"}},"additionalProperties":false}},{"name":"set_runs","description":"The run for each week of the block (week 1 first). Weekly running time may rise by about 10% at most from one week to the next.","input_schema":{"type":"object","properties":{"weeks":{"type":"array","items":{"anyOf":[{"type":"object","properties":{"type":{"type":"string","const":"intervals"},"repeats":{"type":"integer","minimum":1,"maximum":50},"run_min":{"type":"number","minimum":0.1,"maximum":120},"walk_min":{"type":"number","minimum":0,"maximum":30},"warm_up_min":{"type":"number","minimum":0,"maximum":30,"default":5}},"required":["type","repeats","run_min","walk_min"],"additionalProperties":false},{"type":"object","properties":{"type":{"type":"string","const":"steady"},"minutes":{"type":"integer","minimum":5,"maximum":240},"warm_up_min":{"type":"number","minimum":0,"maximum":30,"default":5}},"required":["type","minutes"],"additionalProperties":false}]},"minItems":1,"maxItems":24}},"required":["weeks"],"additionalProperties":false}},{"name":"manage_sport","description":"Each person adds their own sports (tennis, padel, football…). Removing a sport keeps its past logs.","input_schema":{"type":"object","properties":{"action":{"type":"string","enum":["add","update","remove"]},"sport_id":{"type":"string","maxLength":40},"name":{"type":"string","minLength":1,"maxLength":24},"emoji":{"type":"string","maxLength":8},"days":{"type":"array","items":{"type":"integer","minimum":0,"maximum":6},"maxItems":7},"time":{"type":"string","pattern":"^\\d{2}:\\d{2}$"},"minutes":{"type":"integer","minimum":5,"maximum":600},"place":{"type":"string","maxLength":40}},"required":["action"],"additionalProperties":false}},{"name":"write_block","description":"Start a new block of several weeks: weeks with reps-in-reserve and notes, the weekly pattern, runs, and optionally replace the gym sessions. Keeps sports, habits and history.","input_schema":{"type":"object","properties":{"start":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$","description":"First day of the block"},"coach_note":{"type":"string","maxLength":400,"default":""},"weeks":{"type":"array","items":{"type":"object","properties":{"reps_in_reserve":{"type":"integer","minimum":0,"maximum":5},"lighter":{"type":"boolean","default":false},"note":{"type":"string","maxLength":140,"default":""}},"required":["reps_in_reserve"],"additionalProperties":false},"minItems":1,"maxItems":24},"runs":{"type":"array","items":{"anyOf":[{"type":"object","properties":{"type":{"type":"string","const":"intervals"},"repeats":{"type":"integer","minimum":1,"maximum":50},"run_min":{"type":"number","minimum":0.1,"maximum":120},"walk_min":{"type":"number","minimum":0,"maximum":30},"warm_up_min":{"type":"number","minimum":0,"maximum":30,"default":5}},"required":["type","repeats","run_min","walk_min"],"additionalProperties":false},{"type":"object","properties":{"type":{"type":"string","const":"steady"},"minutes":{"type":"integer","minimum":5,"maximum":240},"warm_up_min":{"type":"number","minimum":0,"maximum":30,"default":5}},"required":["type","minutes"],"additionalProperties":false}]},"minItems":1,"maxItems":24},"run_days":{"type":"array","items":{"type":"integer","minimum":0,"maximum":6},"maxItems":7},"gym_sessions":{"type":"object","additionalProperties":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":40},"focus":{"type":"string","maxLength":80,"default":""},"exercises":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":40},"sets":{"type":"integer","minimum":1,"maximum":12},"target":{"type":"string","maxLength":24,"description":"Reps or time per set, e.g. \"8–10\", \"12 each side\", \"40 sec\""},"rest_sec":{"type":"integer","minimum":0,"maximum":600},"track":{"type":"string","enum":["kg,reps","reps","sec","kg,sec"],"default":"kg,reps"},"muscles":{"type":"array","items":{"type":"string","enum":["chest","shoulders","reardelts","triceps","biceps","forearms","lats","upperback","lowerback","core","obliques","glutes","quads","hamstrings","calves"]},"maxItems":6,"default":[]},"cue":{"type":"string","maxLength":160,"default":""},"video":{"type":"string","maxLength":200,"description":"Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video."}},"required":["name","sets","target","rest_sec"],"additionalProperties":false},"minItems":1,"maxItems":20}},"required":["name","exercises"],"additionalProperties":false},"propertyNames":{"pattern":"^[A-Za-z0-9]{1,8}$"}},"gym_days":{"type":"object","additionalProperties":{"type":"string","maxLength":8},"propertyNames":{"enum":["0","1","2","3","4","5","6"]},"default":{}}},"required":["start","weeks","runs","run_days"],"additionalProperties":false}},{"name":"get_recovery","description":"Daily Whoop data synced into Runset: recovery % (green 67+, yellow 34-66, red under 34), HRV (ms), resting HR, sleep hours and performance, day strain, and Whoop workouts. Use it to adjust today's session intensity or spot trends. Empty if the user has not connected Whoop in Runset Settings.","input_schema":{"type":"object","properties":{"start":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"end":{"$ref":"#/properties/start"}},"required":["start","end"],"additionalProperties":false}},{"name":"get_training_detail","description":"Day by day: every gym set (kg × reps), how each exercise felt (easy/good/hard), runs (km, minutes, effort), sports, the morning check-in, habits, and what was planned vs done. Use for coaching decisions; get_overview only has summaries.","input_schema":{"type":"object","properties":{"start":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"end":{"$ref":"#/properties/start"}},"required":["start","end"],"additionalProperties":false}},{"name":"coach_journal","description":"Your memory as this user's coach: active lessons you learned about them, your recent decisions with reasoning, expected effect, outcome reviews, the user's feedback (👍/👎, notes, undone), decisions now due for review, and recent automatic recovery adjustments. Read this before deciding anything.","input_schema":{"type":"object","properties":{"today":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}},"required":["today"],"additionalProperties":false}},{"name":"coach_start","description":"Call right before you change the plan. It saves the current plan so record_decision can show the user exactly what changed and let them undo it.","input_schema":{"type":"object","properties":{}}},{"name":"record_decision","description":"Log what you decided and why, after changing the plan (or after deciding to keep it). If the plan changed since coach_start, the user gets a notification and can undo it in the app. Write title and summary for the user in plain words; reasoning and evidence are for you to check later. Always set expected and review_on so you can grade the decision.","input_schema":{"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":120,"description":"Short, for the notification, e.g. \"Thursday gym moved to Friday\""},"summary":{"type":"string","maxLength":600,"description":"What changed and why, in 1–3 plain sentences for the user"},"reasoning":{"type":"string","maxLength":2500,"description":"Your full reasoning, including lessons applied"},"evidence":{"type":"object","additionalProperties":{},"default":{},"description":"The numbers you used, e.g. {\"recovery\": 31, \"hrv_vs_avg\": \"-22%\", \"feel\": \"hard\"}"},"expected":{"type":"string","maxLength":600,"description":"What should happen if this was right, measurable, e.g. \"Recovery back above 50% by Saturday; hits 10 reps on goblet squat\""},"review_on":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$","description":"When to judge it, usually 2–10 days later"}},"required":["title","summary","reasoning","expected","review_on"],"additionalProperties":false}},{"name":"review_decision","description":"Judge a decision once its review date has passed: compare what happened with what you expected, using the data and the user's feedback. Add a lesson when it teaches you something about this user.","input_schema":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"outcome":{"type":"string","minLength":3,"maxLength":1200,"description":"What actually happened vs expected"},"score":{"type":"number","enum":[1,0,-1],"description":"1 worked, 0 unclear, -1 did not work"},"lesson":{"type":"string","maxLength":400}},"required":["id","outcome","score"],"additionalProperties":false}},{"name":"manage_lessons","description":"Keep the lesson list short and true. Retire lessons that later evidence contradicts or that a newer lesson replaces. At most 25 active lessons.","input_schema":{"type":"object","properties":{"add":{"type":"array","items":{"type":"string","minLength":3,"maxLength":400},"maxItems":5,"default":[]},"retire":{"type":"array","items":{"type":"string","format":"uuid"},"maxItems":10,"default":[]}},"additionalProperties":false}},{"name":"set_day_intensity","description":"light: every gym exercise that day has one set fewer and one more rep in reserve (use for low recovery, poor sleep, soreness). normal: removes that. Today or later.","input_schema":{"type":"object","properties":{"date":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"today":{"$ref":"#/properties/date"},"level":{"type":"string","enum":["light","normal"]}},"required":["date","today","level"],"additionalProperties":false}}]
+[
+ {
+  "name": "get_overview",
+  "description": "The user's program (block, weekly pattern, gym sessions, runs, sports), this week's plan with what is done, and the last 14 days of logs. Call this first.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "today": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "The user's current local date"
+    }
+   },
+   "required": [
+    "today"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "log_session",
+  "description": "Mark a run, sport or gym session done on a date, with optional details. Does not delete anything.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "date": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "run",
+      "sport",
+      "gym"
+     ]
+    },
+    "sport_id": {
+     "type": "string",
+     "maxLength": 40,
+     "description": "For kind=sport: the sport id from get_overview"
+    },
+    "km": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "minutes": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 600
+    },
+    "effort": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10,
+     "description": "Run effort 1–10"
+    },
+    "rating": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5,
+     "description": "Sport: how it went 1–5"
+    },
+    "notes": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "Sport: what they worked on"
+    }
+   },
+   "required": [
+    "date",
+    "kind"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "change_day",
+  "description": "One-off change on a date that is today or later: cancel, add, or move a run or sport; or set which gym session (or none) that day.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "date": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "today": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "The user's current local date"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "cancel",
+      "add",
+      "move",
+      "reset"
+     ]
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "run",
+      "sport",
+      "gym"
+     ]
+    },
+    "sport_id": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "to_date": {
+     "$ref": "#/properties/date",
+     "description": "For move"
+    },
+    "gym_session_key": {
+     "type": "string",
+     "maxLength": 20,
+     "description": "For kind=gym with action=add"
+    }
+   },
+   "required": [
+    "date",
+    "today",
+    "action",
+    "kind"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "save_gym_session",
+  "description": "Create a new gym session or replace an existing one (by key). Exercise names that already exist keep their history and progression.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "key": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9]{1,8}$",
+     "description": "Existing key to replace, e.g. \"A\". Omit to create."
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "focus": {
+     "type": "string",
+     "maxLength": 80,
+     "default": ""
+    },
+    "exercises": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       },
+       "sets": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12
+       },
+       "target": {
+        "type": "string",
+        "maxLength": 24,
+        "description": "Reps or time per set, e.g. \"8–10\", \"12 each side\", \"40 sec\""
+       },
+       "rest_sec": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 600
+       },
+       "track": {
+        "type": "string",
+        "enum": [
+         "kg,reps",
+         "reps",
+         "sec",
+         "kg,sec"
+        ],
+        "default": "kg,reps"
+       },
+       "muscles": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "chest",
+          "shoulders",
+          "reardelts",
+          "triceps",
+          "biceps",
+          "forearms",
+          "lats",
+          "upperback",
+          "lowerback",
+          "core",
+          "obliques",
+          "glutes",
+          "quads",
+          "hamstrings",
+          "calves"
+         ]
+        },
+        "maxItems": 6,
+        "default": []
+       },
+       "cue": {
+        "type": "string",
+        "maxLength": 160,
+        "default": ""
+       },
+       "video": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video."
+       }
+      },
+      "required": [
+       "name",
+       "sets",
+       "target",
+       "rest_sec"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1,
+     "maxItems": 20
+    }
+   },
+   "required": [
+    "name",
+    "exercises"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "swap_exercise",
+  "description": "Replace one exercise in a gym session with another, keeping sets, target and rest unless given.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "session_key": {
+     "type": "string",
+     "maxLength": 8
+    },
+    "old_name": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "new_exercise": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "sets": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12
+      },
+      "target": {
+       "type": "string",
+       "maxLength": 24,
+       "description": "Reps or time per set, e.g. \"8–10\", \"12 each side\", \"40 sec\""
+      },
+      "rest_sec": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 600
+      },
+      "track": {
+       "type": "string",
+       "enum": [
+        "kg,reps",
+        "reps",
+        "sec",
+        "kg,sec"
+       ],
+       "default": "kg,reps"
+      },
+      "muscles": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "chest",
+         "shoulders",
+         "reardelts",
+         "triceps",
+         "biceps",
+         "forearms",
+         "lats",
+         "upperback",
+         "lowerback",
+         "core",
+         "obliques",
+         "glutes",
+         "quads",
+         "hamstrings",
+         "calves"
+        ]
+       },
+       "maxItems": 6,
+       "default": []
+      },
+      "cue": {
+       "type": "string",
+       "maxLength": 160,
+       "default": ""
+      },
+      "video": {
+       "type": "string",
+       "maxLength": 200,
+       "description": "Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video."
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "session_key",
+    "old_name",
+    "new_exercise"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_weekly_pattern",
+  "description": "Which gym session, runs and sports happen on each weekday. Days are 0=Sunday … 6=Saturday. Only the parts you pass are changed.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "gym_days": {
+     "type": "object",
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 8
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "propertyNames": {
+      "enum": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "description": "e.g. {\"0\":\"A\",\"2\":\"B\",\"4\":null}"
+    },
+    "run_days": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "maxItems": 7
+    },
+    "sport_days": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 6
+      },
+      "maxItems": 7
+     },
+     "propertyNames": {
+      "maxLength": 40
+     },
+     "description": "sport_id → days"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_runs",
+  "description": "The run for each week of the block (week 1 first). Weekly running time may rise by about 10% at most from one week to the next.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "weeks": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "intervals"
+         },
+         "repeats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         "run_min": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 120
+         },
+         "walk_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+         },
+         "warm_up_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 5
+         }
+        },
+        "required": [
+         "type",
+         "repeats",
+         "run_min",
+         "walk_min"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "steady"
+         },
+         "minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 240
+         },
+         "warm_up_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 5
+         }
+        },
+        "required": [
+         "type",
+         "minutes"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     },
+     "minItems": 1,
+     "maxItems": 24
+    }
+   },
+   "required": [
+    "weeks"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "manage_sport",
+  "description": "Each person adds their own sports (tennis, padel, football…). Removing a sport keeps its past logs.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "add",
+      "update",
+      "remove"
+     ]
+    },
+    "sport_id": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 24
+    },
+    "emoji": {
+     "type": "string",
+     "maxLength": 8
+    },
+    "days": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "maxItems": 7
+    },
+    "time": {
+     "type": "string",
+     "pattern": "^\\d{2}:\\d{2}$"
+    },
+    "minutes": {
+     "type": "integer",
+     "minimum": 5,
+     "maximum": 600
+    },
+    "place": {
+     "type": "string",
+     "maxLength": 40
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "write_block",
+  "description": "Start a new block of several weeks: weeks with reps-in-reserve and notes, the weekly pattern, runs, and optionally replace the gym sessions. Keeps sports, habits and history.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "start": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "First day of the block"
+    },
+    "coach_note": {
+     "type": "string",
+     "maxLength": 400,
+     "default": ""
+    },
+    "weeks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "reps_in_reserve": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+       },
+       "lighter": {
+        "type": "boolean",
+        "default": false
+       },
+       "note": {
+        "type": "string",
+        "maxLength": 140,
+        "default": ""
+       }
+      },
+      "required": [
+       "reps_in_reserve"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1,
+     "maxItems": 24
+    },
+    "runs": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "intervals"
+         },
+         "repeats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         "run_min": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 120
+         },
+         "walk_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+         },
+         "warm_up_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 5
+         }
+        },
+        "required": [
+         "type",
+         "repeats",
+         "run_min",
+         "walk_min"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "steady"
+         },
+         "minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 240
+         },
+         "warm_up_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 5
+         }
+        },
+        "required": [
+         "type",
+         "minutes"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     },
+     "minItems": 1,
+     "maxItems": 24
+    },
+    "run_days": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "maxItems": 7
+    },
+    "gym_sessions": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       },
+       "focus": {
+        "type": "string",
+        "maxLength": 80,
+        "default": ""
+       },
+       "exercises": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40
+          },
+          "sets": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 12
+          },
+          "target": {
+           "type": "string",
+           "maxLength": 24,
+           "description": "Reps or time per set, e.g. \"8–10\", \"12 each side\", \"40 sec\""
+          },
+          "rest_sec": {
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 600
+          },
+          "track": {
+           "type": "string",
+           "enum": [
+            "kg,reps",
+            "reps",
+            "sec",
+            "kg,sec"
+           ],
+           "default": "kg,reps"
+          },
+          "muscles": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "chest",
+             "shoulders",
+             "reardelts",
+             "triceps",
+             "biceps",
+             "forearms",
+             "lats",
+             "upperback",
+             "lowerback",
+             "core",
+             "obliques",
+             "glutes",
+             "quads",
+             "hamstrings",
+             "calves"
+            ]
+           },
+           "maxItems": 6,
+           "default": []
+          },
+          "cue": {
+           "type": "string",
+           "maxLength": 160,
+           "default": ""
+          },
+          "video": {
+           "type": "string",
+           "maxLength": 200,
+           "description": "Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video."
+          }
+         },
+         "required": [
+          "name",
+          "sets",
+          "target",
+          "rest_sec"
+         ],
+         "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 20
+       }
+      },
+      "required": [
+       "name",
+       "exercises"
+      ],
+      "additionalProperties": false
+     },
+     "propertyNames": {
+      "pattern": "^[A-Za-z0-9]{1,8}$"
+     }
+    },
+    "gym_days": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "maxLength": 8
+     },
+     "propertyNames": {
+      "enum": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "default": {}
+    }
+   },
+   "required": [
+    "start",
+    "weeks",
+    "runs",
+    "run_days"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "find_exercises",
+  "description": "Search the Runset exercise library (about 160 exercises, each with a how-to video in the app). Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "patterns": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "squat",
+       "hinge",
+       "lunge",
+       "glute",
+       "hamcurl",
+       "quadiso",
+       "calf",
+       "hpush",
+       "vpush",
+       "hpull",
+       "vpull",
+       "fly",
+       "latraise",
+       "reardelt",
+       "cuff",
+       "biceps",
+       "triceps",
+       "antiext",
+       "antirot",
+       "antilat",
+       "flex",
+       "carry",
+       "power",
+       "adductor",
+       "abductor"
+      ]
+     },
+     "maxItems": 10,
+     "description": "Movement patterns to include; omit for all"
+    },
+    "equipment": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "bw",
+       "db",
+       "kb",
+       "bb",
+       "cable",
+       "machine",
+       "band",
+       "bench",
+       "bar",
+       "rings",
+       "box",
+       "landmine",
+       "ball",
+       "wheel",
+       "sled",
+       "mb"
+      ]
+     },
+     "maxItems": 16,
+     "description": "Equipment the user has. Bodyweight is always included. Omit for a full gym."
+    },
+    "max_level": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 3,
+     "default": 3,
+     "description": "1 beginner, 2 intermediate, 3 advanced"
+    },
+    "protect": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "shoulder",
+       "knee",
+       "back"
+      ]
+     },
+     "maxItems": 3,
+     "default": [],
+     "description": "Only return exercises that are friendly to these joints"
+    },
+    "muscles": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "chest",
+       "shoulders",
+       "reardelts",
+       "triceps",
+       "biceps",
+       "forearms",
+       "lats",
+       "upperback",
+       "lowerback",
+       "core",
+       "obliques",
+       "glutes",
+       "quads",
+       "hamstrings",
+       "calves"
+      ]
+     },
+     "maxItems": 6,
+     "description": "Must train at least one of these"
+    },
+    "unilateral": {
+     "type": "boolean",
+     "description": "true: one side at a time only; false: both sides only"
+    },
+    "exclude": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "maxItems": 60,
+     "default": [],
+     "description": "Names to leave out"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 40,
+     "default": 20
+    }
+   }
+  }
+ },
+ {
+  "name": "get_recovery",
+  "description": "Daily Whoop data synced into Runset: recovery % (green 67+, yellow 34-66, red under 34), HRV (ms), resting HR, sleep hours and performance, day strain, and Whoop workouts. Use it to adjust today's session intensity or spot trends. Empty if the user has not connected Whoop in Runset Settings.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "start": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "end": {
+     "$ref": "#/properties/start"
+    }
+   },
+   "required": [
+    "start",
+    "end"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_training_detail",
+  "description": "Day by day: every gym set (kg × reps), how each exercise felt (easy/good/hard), runs (km, minutes, effort), sports, the morning check-in, habits, and what was planned vs done. Use for coaching decisions; get_overview only has summaries.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "start": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "end": {
+     "$ref": "#/properties/start"
+    }
+   },
+   "required": [
+    "start",
+    "end"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "coach_journal",
+  "description": "Your memory as this user's coach: active lessons you learned about them, your recent decisions with reasoning, expected effect, outcome reviews, the user's feedback (👍/👎, notes, undone), decisions now due for review, and recent automatic recovery adjustments. Read this before deciding anything.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "today": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   },
+   "required": [
+    "today"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "coach_start",
+  "description": "Call right before you change the plan. It saves the current plan so record_decision can show the user exactly what changed and let them undo it.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "record_decision",
+  "description": "Log what you decided and why, after changing the plan (or after deciding to keep it). If the plan changed since coach_start, the user gets a notification and can undo it in the app. Write title and summary for the user in plain words; reasoning and evidence are for you to check later. Always set expected and review_on so you can grade the decision.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 120,
+     "description": "Short, for the notification, e.g. \"Thursday gym moved to Friday\""
+    },
+    "summary": {
+     "type": "string",
+     "maxLength": 600,
+     "description": "What changed and why, in 1–3 plain sentences for the user"
+    },
+    "reasoning": {
+     "type": "string",
+     "maxLength": 2500,
+     "description": "Your full reasoning, including lessons applied"
+    },
+    "evidence": {
+     "type": "object",
+     "additionalProperties": {},
+     "default": {},
+     "description": "The numbers you used, e.g. {\"recovery\": 31, \"hrv_vs_avg\": \"-22%\", \"feel\": \"hard\"}"
+    },
+    "expected": {
+     "type": "string",
+     "maxLength": 600,
+     "description": "What should happen if this was right, measurable, e.g. \"Recovery back above 50% by Saturday; hits 10 reps on goblet squat\""
+    },
+    "review_on": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "When to judge it, usually 2–10 days later"
+    }
+   },
+   "required": [
+    "title",
+    "summary",
+    "reasoning",
+    "expected",
+    "review_on"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "review_decision",
+  "description": "Judge a decision once its review date has passed: compare what happened with what you expected, using the data and the user's feedback. Add a lesson when it teaches you something about this user.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "outcome": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 1200,
+     "description": "What actually happened vs expected"
+    },
+    "score": {
+     "type": "number",
+     "enum": [
+      1,
+      0,
+      -1
+     ],
+     "description": "1 worked, 0 unclear, -1 did not work"
+    },
+    "lesson": {
+     "type": "string",
+     "maxLength": 400
+    }
+   },
+   "required": [
+    "id",
+    "outcome",
+    "score"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "manage_lessons",
+  "description": "Keep the lesson list short and true. Retire lessons that later evidence contradicts or that a newer lesson replaces. At most 25 active lessons.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "add": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 400
+     },
+     "maxItems": 5,
+     "default": []
+    },
+    "retire": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "maxItems": 10,
+     "default": []
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_day_intensity",
+  "description": "light: every gym exercise that day has one set fewer and one more rep in reserve (use for low recovery, poor sleep, soreness). normal: removes that. Today or later.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "date": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "today": {
+     "$ref": "#/properties/date"
+    },
+    "level": {
+     "type": "string",
+     "enum": [
+      "light",
+      "normal"
+     ]
+    }
+   },
+   "required": [
+    "date",
+    "today",
+    "level"
+   ],
+   "additionalProperties": false
+  }
+ }
+]

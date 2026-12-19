@@ -8,7 +8,7 @@ const API_KEY = Deno.env.get('ANTHROPIC_API_KEY') || ''
 const MODEL = Deno.env.get('RUNSET_COACH_MODEL') || 'claude-haiku-5-5'
 const GRADER = 'claude-sonnet-5-5'
 const SRC = 'https://runset.fit/coach/eval/'
-const READS = ['get_overview', 'get_training_detail', 'get_recovery', 'coach_journal']
+const READS = ['get_overview', 'get_training_detail', 'get_recovery', 'coach_journal', 'find_exercises']
 const PLAN = ['write_block', 'set_runs', 'change_day', 'swap_exercise', 'set_weekly_pattern', 'manage_sport', 'set_day_intensity']
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const dow = (d: string) => DOW[new Date(d + 'T12:00:00Z').getUTCDay()]
@@ -23,7 +23,17 @@ async function claude(model: string, system: string, messages: Json[], tools?: J
   return await r.json()
 }
 
+let LIB: Json[] = []
+function findEx(a: Json) {
+  const have = new Set(['bw', ...(a.equipment || ['db', 'kb', 'bb', 'cable', 'machine', 'band', 'bench', 'bar', 'rings', 'box', 'landmine', 'ball', 'wheel', 'sled', 'mb'])]), ex = new Set((a.exclude || []).map((n: string) => n.toLowerCase()))
+  const flag: Json = { shoulder: 'shoulder_friendly', knee: 'knee_friendly', back: 'back_friendly' }, lim = a.limit || 20
+  const rows = LIB.filter((x: Json) => (!a.patterns || a.patterns.includes(x.pattern)) && x.level <= (a.max_level || 3) && !ex.has(String(x.name).toLowerCase())
+    && x.equip.some((o: string[]) => o.every(e => have.has(e))) && (a.protect || []).every((p: string) => x[flag[p]])
+    && (!a.muscles || x.muscles.some((m: string) => a.muscles.includes(m))) && (a.unilateral === undefined || !!x.unilateral === a.unilateral))
+  return { found: rows.length, showing: Math.min(rows.length, lim), exercises: rows.slice(0, lim).map((x: Json) => ({ name: x.name, pattern: x.pattern, level: x.level, equipment: x.equip.map((o: string[]) => o.join('+')).join(' or '), muscles: x.muscles, friendly_to: ['shoulder', 'knee', 'back'].filter(p => x[flag[p]]), one_side: !!x.unilateral, cue: x.cue })) }
+}
 function mock(name: string, input: Json, data: Json) {
+  if (name === 'find_exercises') return findEx(input || {})
   if (name === 'get_overview') return data.overview
   if (name === 'get_training_detail') return data.detail
   if (name === 'get_recovery') return data.recovery
@@ -66,6 +76,7 @@ Deno.serve(async (req) => {
     fetch(SRC + 'scenarios.json?t=' + Date.now()).then(r => r.json()), fetch(SRC + 'tools.json?t=' + Date.now()).then(r => r.json()),
     admin.from('coach_config').select('key,value'),
   ])
+  if (!LIB.length) LIB = (await fetch('https://runset.fit/coach/library/exercises.json').then(r => r.json()).catch(() => ({ exercises: [] }))).exercises || []
   const k: Json = Object.fromEntries((cfg.data || []).map((r: Json) => [r.key, r.value]))
   const sc = S.scenarios.find((x: Json) => x.id === b.id); if (!sc) return json({ error: 'no such scenario' }, 404)
   const today = S.today, data = { ...S.base, ...sc.patch }, p = data.overview.profile || {}

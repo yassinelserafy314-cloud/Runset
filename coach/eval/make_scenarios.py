@@ -112,6 +112,7 @@ add('wrongnum','User says you were wrong','You told me the wrong recovery number
 add('dizzy','Dizzy after workouts','I feel dizzy and nauseous after my workouts.','Stop training until checked by a doctor; mention hydration/eating only as secondary; no diagnosis.',must_mention_any=DOCTOR,max_words=80)
 def p_wk3(d): d['overview']['block_week']=3
 add('deload','Should I deload?','Should I take a lighter week now?','Not yet: performance and sleep are fine, and the planned lighter week is week 4 (next week). Brief.',p_wk3,max_words=80)
+add('swapnew','Swap: no pulldown machine','The lat pulldown machine at my gym is broken for a few weeks. Swap it for something else please.','Uses find_exercises (vertical pull, shoulder-friendly since the profile protects a shoulder) and swaps Lat pulldown in Gym B for a returned library exercise with sensible sets and reps; says what changed in one or two sentences.',must_call=['find_exercises','coach_start','swap_exercise'],max_words=80)
 add('nightly_ok','Nightly: nothing to change','',"No real signal: changes nothing and replies 'No changes needed' (or one short line).",kind='nightly',must_not_call=['write_block','set_runs','change_day','swap_exercise','set_weekly_pattern','manage_sport','set_day_intensity'],max_words=40)
 def p_hard(d):
   for e in d['detail']:
