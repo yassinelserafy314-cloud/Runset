@@ -1,0 +1,634 @@
+{
+"goblet-squat": {
+"id": "6mf0oa2GGUc",
+"src": "existing"
+},
+"incline-db-press": {
+"id": "sh5ZsRpEZCw",
+"src": "existing"
+},
+"db-row": {
+"id": "ufhQhwyrx-4",
+"src": "existing"
+},
+"db-rdl": {
+"id": "3USggQXRw_U",
+"src": "existing"
+},
+"face-pull": {
+"id": "7z65m-qWJrA",
+"src": "existing"
+},
+"pallof": {
+"id": "Te5VAYXy0wQ",
+"src": "existing"
+},
+"farmer": {
+"id": "OalyeWGbRb0",
+"src": "existing"
+},
+"lat-pulldown": {
+"id": "trZQjegcRx0",
+"src": "existing"
+},
+"landmine-press": {
+"id": "H94pwr-7iN0",
+"src": "existing"
+},
+"cs-row": {
+"id": "h2Xafysr43E",
+"src": "existing"
+},
+"pushup": {
+"id": "mECzqUIDWfU",
+"src": "existing"
+},
+"ext-rot": {
+"id": "vjUE_9BsPUU",
+"src": "existing"
+},
+"db-curl": {
+"id": "cldwA5ljehI",
+"src": "existing"
+},
+"rope-pushdown": {
+"id": "vPeQu_L-1n0",
+"src": "existing"
+},
+"plank": {
+"id": "mwlp75MS6Rg",
+"src": "existing"
+},
+"kb-swing": {
+"id": "yeB_J0rqc5Q",
+"src": "existing"
+},
+"bb-rdl": {
+"id": "Roe2hOnzXf4",
+"src": "existing"
+},
+"rfess": {
+"id": "26AroIY4eqQ",
+"src": "existing"
+},
+"hip-thrust": {
+"id": "GHzDf35dl6w",
+"src": "existing"
+},
+"calf-raise": {
+"id": "KRJIKsY02nE",
+"src": "existing"
+},
+"side-plank": {
+"id": "44ND4bOB-T0",
+"src": "existing"
+},
+"ab-wheel": {
+"id": "9ZCoAbI7uX0",
+"src": "existing"
+},
+"leg-curl": {
+"id": "1Tq3QdYUuHs",
+"src": "search+oembed 2026-12-19"
+},
+"leg-extension": {
+"id": "YyvSfVjQeL0",
+"src": "search+oembed 2026-12-19"
+},
+"lean-lateral-raise": {
+"id": "qWif_7SOYpQ",
+"src": "search+oembed 2026-12-19"
+},
+"machine-shoulder-press": {
+"id": "Wqq43dKW1TU",
+"src": "search+oembed 2026-12-19"
+},
+"machine-chest-press": {
+"id": "sqNwDkUU_Ps",
+"src": "search+oembed 2026-12-19"
+},
+"med-ball-slam": {
+"id": "YFORkljMrEQ",
+"src": "search+oembed 2026-12-19"
+},
+"lying-leg-raise": {
+"id": "3oIpxsn6FxQ",
+"src": "search+oembed 2026-12-19"
+},
+"leg-press": {
+"id": "IZxyjW7MPJQ",
+"src": "search+oembed 2026-12-19"
+},
+"negative-pullup": {
+"id": "gbPURTSxQLY",
+"src": "search+oembed 2026-12-19"
+},
+"neutral-db-bench": {
+"id": "SHsUIZiNdeY",
+"src": "search+oembed 2026-12-19"
+},
+"oh-db-ext": {
+"id": "-Vyt2QdsR7E",
+"src": "search+oembed 2026-12-19"
+},
+"sl-arm-pulldown": {
+"id": "XbZgoSNJXm4",
+"src": "search+oembed 2026-12-19"
+},
+"machine-row": {
+"id": "w49UGytisik",
+"src": "search+oembed 2026-12-19"
+},
+"split-squat": {
+"id": "muWqFT_r-3w",
+"src": "search+oembed 2026-12-19"
+},
+"squat-jump": {
+"id": "A-cFYWvaHr0",
+"src": "search+oembed 2026-12-19"
+},
+"pike-pushup": {
+"id": "lIZ_C4VJnmc",
+"src": "search+oembed 2026-12-19"
+},
+"curtsy-lunge": {
+"id": "1MgFup8A_0c",
+"src": "search+oembed 2026-12-19"
+},
+"copenhagen": {
+"id": "ZgbY1c2et5w",
+"src": "search+oembed 2026-12-19"
+},
+"box-jump": {
+"id": "kNIInK_Le8I",
+"src": "search+oembed 2026-12-19"
+},
+"cable-curl": {
+"id": "AsAVbj7puKo",
+"src": "search+oembed 2026-12-19"
+},
+"cable-crunch": {
+"id": "kc0PRn372lo",
+"src": "search+oembed 2026-12-19"
+},
+"burpee": {
+"id": "G2hv_NYhM-A",
+"src": "search+oembed 2026-12-19"
+},
+"cable-fly": {
+"id": "8Um35Es-ROE",
+"src": "search+oembed 2026-12-19"
+},
+"clamshell": {
+"id": "kO2Me7E83DQ",
+"src": "search+oembed 2026-12-19"
+},
+"db-fly": {
+"id": "QENKPHhQVi4",
+"src": "search+oembed 2026-12-19"
+},
+"close-grip-pushup": {
+"id": "G2mlaEfpEIM",
+"src": "search+oembed 2026-12-19"
+},
+"cossack-squat": {
+"id": "fyAl4o1BGVo",
+"src": "search+oembed 2026-12-19"
+},
+"db-bench": {
+"id": "SHsUIZiNdeY",
+"src": "search+oembed 2026-12-19"
+},
+"db-floor-press": {
+"id": "uUGDRwge4F8",
+"src": "search+oembed 2026-12-19"
+},
+"db-front-squat": {
+"id": "MJao9o7ROs0",
+"src": "search+oembed 2026-12-19"
+},
+"cable-lateral-raise": {
+"id": "BGw_YA3KiHs",
+"src": "search+oembed 2026-12-19"
+},
+"cable-pull-through": {
+"id": "fbF4_pn_0xc",
+"src": "search+oembed 2026-12-19"
+},
+"box-squat": {
+"id": "rRihE4weYg4",
+"src": "search+oembed 2026-12-19"
+},
+"broad-jump": {
+"id": "7Du1KbwCdUk",
+"src": "search+oembed 2026-12-19"
+},
+"copenhagen-adduction": {
+"id": "fU1uwigjn1g",
+"src": "search+oembed 2026-12-19"
+},
+"bw-squat": {
+"id": "P-yaD24bUE8",
+"src": "search+oembed 2026-12-19"
+},
+"kb-deadlift": {
+"id": "BP3uhdsMlS4",
+"src": "search+oembed 2026-12-19"
+},
+"lateral-raise": {
+"id": "3VcKaXpzqRo",
+"src": "search+oembed 2026-12-19"
+},
+"lateral-lunge": {
+"id": "R8jArZG2J6Q",
+"src": "search+oembed 2026-12-19"
+},
+"lateral-step-up": {
+"id": "elhu-WC1qk4",
+"src": "search+oembed 2026-12-19"
+},
+"lateral-bound": {
+"id": "Hc9_FQgIeeg",
+"src": "search+oembed 2026-12-19"
+},
+"inverted-row": {
+"id": "XZV9IwluPjw",
+"src": "search+oembed 2026-12-19"
+},
+"mountain-climber": {
+"id": "CQk4MHY2_Tc",
+"src": "search+oembed 2026-12-19"
+},
+"pec-deck": {
+"id": "K2VJ4HeXb4s",
+"src": "search+oembed 2026-12-19"
+},
+"neutral-pulldown": {
+"id": "aoHXhJ2x2BQ",
+"src": "search+oembed 2026-12-19"
+},
+"pistol-box": {
+"id": "uJ4eA2wUXdw",
+"src": "search+oembed 2026-12-19"
+},
+"prone-t": {
+"id": "DQOdVlhZQAk",
+"src": "search+oembed 2026-12-19"
+},
+"pullover": {
+"id": "FK4rHfWKEac",
+"src": "search+oembed 2026-12-19"
+},
+"preacher-curl": {
+"id": "Gydpcouclx8",
+"src": "search+oembed 2026-12-19"
+},
+"oh-cable-ext": {
+"id": "1657VVZi0Ms",
+"src": "search+oembed 2026-12-19"
+},
+"rear-delt-fly": {
+"id": "dKluhLck1Zs",
+"src": "search+oembed 2026-12-19"
+},
+"lift": {
+"id": "gBcJhtu6UvI",
+"src": "search+oembed 2026-12-19"
+},
+"meadows-row": {
+"id": "xPEjV--GUP4",
+"src": "search+oembed 2026-12-19"
+},
+"nordic-curl": {
+"id": "3-4pKUhkzoQ",
+"src": "search+oembed 2026-12-19"
+},
+"med-ball-rot-throw": {
+"id": "o9BC7lgN1bo",
+"src": "search+oembed 2026-12-19"
+},
+"pullup": {
+"id": "eGo4IYlbE5g",
+"src": "search+oembed 2026-12-19"
+},
+"reverse-lunge": {
+"id": "u_zSfK5ZFU4",
+"src": "search+oembed 2026-12-19"
+},
+"renegade-row": {
+"id": "wTqlJ0aoJlM",
+"src": "search+oembed 2026-12-19"
+},
+"reverse-nordic": {
+"id": "PvJDjcfZe1c",
+"src": "search+oembed 2026-12-19"
+},
+"ring-row": {
+"id": "fW_jdwZT804",
+"src": "search+oembed 2026-12-19"
+},
+"reverse-crunch": {
+"id": "7rRWy7-Gokg",
+"src": "search+oembed 2026-12-19"
+},
+"scap-pushup": {
+"id": "m1x3Q4ALX3o",
+"src": "search+oembed 2026-12-19"
+},
+"seated-cable-row": {
+"id": "xQNrFHEMhI4",
+"src": "search+oembed 2026-12-19"
+},
+"skullcrusher": {
+"id": "ir5PsbniVSc",
+"src": "search+oembed 2026-12-19"
+},
+"reverse-pec-deck": {
+"id": "dC7jhEk-29A",
+"src": "search+oembed 2026-12-19"
+},
+"sl-calf-raise": {
+"id": "ElcvJ0kjt6c",
+"src": "search+oembed 2026-12-19"
+},
+"russian-twist": {
+"id": "IJDOoVyVjhc",
+"src": "search+oembed 2026-12-19"
+},
+"seated-calf": {
+"id": "ORY-ke6vcgk",
+"src": "search+oembed 2026-12-19"
+},
+"rkc-plank": {
+"id": "A2b2EmIg0dA",
+"src": "search+oembed 2026-12-19"
+},
+"side-lying-er": {
+"id": "v5bPOsQbq7g",
+"src": "search+oembed 2026-12-19"
+},
+"arnold-press": {
+"id": "6Z15_WdXmVw",
+"src": "search+oembed 2026-12-19"
+},
+"band-curl": {
+"id": "Pe8B2_3sMkw",
+"src": "search+oembed 2026-12-19"
+},
+"banded-lateral-walk": {
+"id": "dHJOQ4mjQ30",
+"src": "search+oembed 2026-12-19"
+},
+"band-fly": {
+"id": "yVcEkvgymt8",
+"src": "search+oembed 2026-12-19"
+},
+"adductor-machine": {
+"id": "GmRSV_n2E_0",
+"src": "search+oembed 2026-12-19"
+},
+"band-pull-apart": {
+"id": "stwYTTPXubo",
+"src": "search+oembed 2026-12-19"
+},
+"back-extension": {
+"id": "H8Swl1N-uis",
+"src": "search+oembed 2026-12-19"
+},
+"bb-bench": {
+"id": "rT7DgCr-3pg",
+"src": "search+oembed 2026-12-19"
+},
+"ball-curl": {
+"id": "WNB90xXLEOg",
+"src": "search+oembed 2026-12-19"
+},
+"band-lateral-raise": {
+"id": "yfNg5sFndbw",
+"src": "search+oembed 2026-12-19"
+},
+"bb-deadlift": {
+"id": "r4MzxtBKyNE",
+"src": "search+oembed 2026-12-19"
+},
+"bb-curl": {
+"id": "kwG2ipFRgfo",
+"src": "search+oembed 2026-12-19"
+},
+"bb-ohp": {
+"id": "2N5P_iWkluQ",
+"src": "search+oembed 2026-12-19"
+},
+"bird-dog": {
+"id": "ZdAHe9_HeEw",
+"src": "search+oembed 2026-12-19"
+},
+"bb-back-squat": {
+"id": "7v_V6xiA_AA",
+"src": "search+oembed 2026-12-19"
+},
+"bench-dip": {
+"id": "c3ZGl4pAwZ4",
+"src": "search+oembed 2026-12-19"
+},
+"spanish-squat": {
+"id": "hgFxm5KIF7M",
+"src": "search+oembed 2026-12-19"
+},
+"sl-hip-thrust": {
+"id": "qCObDXTe4KY",
+"src": "search+oembed 2026-12-19"
+},
+"sled-push": {
+"id": "QaTrePoCT4g",
+"src": "search+oembed 2026-12-19"
+},
+"straight-arm-pulldown": {
+"id": "soX7zhZ7yfQ",
+"src": "search+oembed 2026-12-19"
+},
+"step-up": {
+"id": "7AtIjR-QqVA",
+"src": "search+oembed 2026-12-19"
+},
+"sl-rdl": {
+"id": "Zfr6wizR8rs",
+"src": "search+oembed 2026-12-19"
+},
+"sl-glute-bridge": {
+"id": "yFNjwkUNIao",
+"src": "search+oembed 2026-12-19"
+},
+"standing-db-press": {
+"id": "e_f5oodNEcI",
+"src": "search+oembed 2026-12-19"
+},
+"stir-the-pot": {
+"id": "Vt9au65_2yk",
+"src": "search+oembed 2026-12-19"
+},
+"bb-row": {
+"id": "9efgcAjQe7E",
+"src": "search+oembed 2026-12-19"
+},
+"belt-squat": {
+"id": "V0bPCIjJA7U",
+"src": "search+oembed 2026-12-19"
+},
+"bb-front-squat": {
+"id": "tlfahNdNPPI",
+"src": "search+oembed 2026-12-19"
+},
+"body-saw": {
+"id": "FGLRgxgG084",
+"src": "search+oembed 2026-12-19"
+},
+"db-hip-thrust": {
+"id": "pF17m_CXfL0",
+"src": "search+oembed 2026-12-19"
+},
+"dead-bug": {
+"id": "g5XKMzr5gUs",
+"src": "search+oembed 2026-12-19"
+},
+"dips": {
+"id": "2z8JmcrW-As",
+"src": "search+oembed 2026-12-19"
+},
+"frog-pump": {
+"id": "MQ62r2V7Lw8",
+"src": "search+oembed 2026-12-19"
+},
+"front-rack-carry": {
+"id": "zKHog8SWdM4",
+"src": "search+oembed 2026-12-19"
+},
+"glute-bridge": {
+"id": "L9KZfxT654Y",
+"src": "search+oembed 2026-12-19"
+},
+"good-morning": {
+"id": "0Syp9iyINZ4",
+"src": "search+oembed 2026-12-19"
+},
+"half-kneel-cable-row": {
+"id": "afE9JabFqR4",
+"src": "search+oembed 2026-12-19"
+},
+"half-kneel-chop": {
+"id": "fYVKVAbbFTM",
+"src": "search+oembed 2026-12-19"
+},
+"heel-elevated-squat": {
+"id": "RUXLuZ_GLrE",
+"src": "search+oembed 2026-12-19"
+},
+"incline-curl": {
+"id": "DCe8f6vMe9A",
+"src": "search+oembed 2026-12-19"
+},
+"hack-squat": {
+"id": "0tn5K9NlCfo",
+"src": "search+oembed 2026-12-19"
+},
+"hollow-hold": {
+"id": "hf00_b2sRdc",
+"src": "search+oembed 2026-12-19"
+},
+"db-shoulder-press": {
+"id": "qEwKCR5JCog",
+"src": "search+oembed 2026-12-19"
+},
+"hanging-knee-raise": {
+"id": "Pr1ieGZ5atk",
+"src": "search+oembed 2026-12-19"
+},
+"forward-lunge": {
+"id": "g8-Ge9S0aUw",
+"src": "search+oembed 2026-12-19"
+},
+"hammer-curl": {
+"id": "BRVDS6HVR9Q",
+"src": "search+oembed 2026-12-19"
+},
+"db-swing": {
+"id": "wqUKvSouuFI",
+"src": "search+oembed 2026-12-19"
+},
+"incline-bb-bench": {
+"id": "SrqOu55lrYU",
+"src": "search+oembed 2026-12-19"
+},
+"slider-curl": {
+"id": "sm3xsziFEi8",
+"src": "search+oembed 2026-12-19"
+},
+"suitcase-carry": {
+"id": "tNHdx7pmrGI",
+"src": "search+oembed 2026-12-19"
+},
+"walking-lunge": {
+"id": "Pbmj6xPo-Hw",
+"src": "search+oembed 2026-12-19"
+},
+"trap-bar-deadlift": {
+"id": "PWJU5grrh4Y",
+"src": "search+oembed 2026-12-19"
+},
+"wall-slide": {
+"id": "oMSVe7PWJ3o",
+"src": "search+oembed 2026-12-19"
+},
+"y-raise": {
+"id": "U7Pdw5wFGh0",
+"src": "search+oembed 2026-12-19"
+},
+"wall-sit": {
+"id": "y-wV4Venusw",
+"src": "search+oembed 2026-12-19"
+},
+"incline-pushup": {
+"id": "49jfZ_z7-us",
+"src": "search+oembed 2026-12-19"
+},
+"assisted-pullup": {
+"id": "4yE-XGDWJPg",
+"src": "search+oembed 2026-12-19"
+},
+"band-pushdown": {
+"id": "Y3CDzx-oj3k",
+"src": "search+oembed 2026-12-19"
+},
+"tibialis-raise": {
+"id": "i0LN4UcCHUc",
+"src": "search+oembed 2026-12-19"
+},
+"bar-pushdown": {
+"id": "_w-HpW70nSQ",
+"src": "search+oembed 2026-12-19"
+},
+"chinup": {
+"id": "mRy9m2Q9_1I",
+"src": "search+oembed 2026-12-19"
+},
+"db-leg-curl": {
+"id": "dY7BmNR7RJk",
+"src": "search+oembed 2026-12-19"
+},
+"cable-chest-press": {
+"id": "fOHouR0t9Cw",
+"src": "search+oembed 2026-12-19"
+},
+"abductor-machine": {
+"id": "w3wq6lWAY2U",
+"src": "search+oembed 2026-12-19"
+},
+"band-row": {
+"id": "LSkyinhmA8k",
+"src": "search+oembed 2026-12-19"
+},
+"knee-pushup": {
+"id": "lFR1GWy1Dcs",
+"src": "search+oembed 2026-12-19"
+}
+}

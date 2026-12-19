@@ -120,7 +120,18 @@ function checkRunRamp(runs: Json[], days: number) {
   for (let i = 0; i < runs.length; i++) if (runTotal(runs[i]) > LIM.runMin) return `Week ${i + 1} run is over ${LIM.runMin} minutes.`
   return null
 }
-function buildSession(c: Json, name: string, focus: string, exs: Json[]) {
+// ---------- exercise library (about 160 exercises with how-to videos; served with the app, cached) ----------
+const PATTERNS = ['squat', 'hinge', 'lunge', 'glute', 'hamcurl', 'quadiso', 'calf', 'hpush', 'vpush', 'hpull', 'vpull', 'fly', 'latraise', 'reardelt', 'cuff', 'biceps', 'triceps', 'antiext', 'antirot', 'antilat', 'flex', 'carry', 'power', 'adductor', 'abductor'] as const
+const EQUIP = ['bw', 'db', 'kb', 'bb', 'cable', 'machine', 'band', 'bench', 'bar', 'rings', 'box', 'landmine', 'ball', 'wheel', 'sled', 'mb'] as const
+let LIB: Json[] | null = null, LIB_AT = 0
+async function lib(): Promise<Json[]> {
+  if (LIB && Date.now() - LIB_AT < 6 * 3600e3) return LIB
+  try { const r = await fetch(APP_URL + 'coach/library/exercises.json'); if (r.ok) { LIB = (await r.json()).exercises; LIB_AT = Date.now() } } catch (_) { /* keep the last copy */ }
+  return LIB || []
+}
+const libMap = async () => new Map((await lib()).map((x: Json) => [String(x.name).toLowerCase(), x]))
+
+function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<string, Json> = new Map()) {
   const known = new Map<string, Json>()
   Object.values(c.sessions || {}).forEach((s: Json) => (s.exercises || []).forEach((e: Json) => known.set(e.name.toLowerCase(), e)))
   ;(c.custom || []).forEach((e: Json) => known.set(e.name.toLowerCase(), e))
@@ -128,7 +139,8 @@ function buildSession(c: Json, name: string, focus: string, exs: Json[]) {
     const prev = known.get(e.name.toLowerCase())
     const t = String(e.target).replace(/\d+/g, (n: string) => String(Math.min(+n, LIM.reps)))
     return { id: prev ? prev.id : 'c-' + slug(e.name), name: e.name, sets: e.sets, target: t, rest: e.rest_sec, fields: e.track.split(','),
-      muscles: e.muscles.length ? e.muscles : (prev?.muscles || []), cue: e.cue || prev?.cue || '', ...((e.video || prev?.video) ? { video: e.video || prev.video } : {}), targets: (e.muscles.length ? e.muscles : (prev?.muscles || [])).slice(0, 3).join(', ') }
+      ...(() => { const lx = L.get(e.name.toLowerCase()), m = e.muscles.length ? e.muscles : (prev?.muscles?.length ? prev.muscles : (lx?.muscles || [])), v = e.video || prev?.video || (lx?.video ? 'https://youtu.be/' + lx.video : '')
+        return { muscles: m, cue: e.cue || prev?.cue || lx?.cue || '', ...(v ? { video: v } : {}), targets: m.slice(0, 3).join(', ') } })() }
   })
   return { name, short: name.slice(0, 14), focus, length: '', exercises }
 }
@@ -240,7 +252,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
     materialize(c); c.sessions = c.sessions || {}
     let key = a.key; if (!key) { let n = Object.keys(c.sessions).length + 1; do { key = 'S' + n++ } while (c.sessions[key]) }
-    const s = buildSession(c, a.name, a.focus, a.exercises)
+    const s = buildSession(c, a.name, a.focus, a.exercises, await libMap())
     if (estMin(s) > LIM.sessionMin) return fail(`That session would take about ${estMin(s)} minutes. Keep it under 3 hours.`)
     c.sessions[key!] = s; await saveProgram(sb, uid, c)
     return ok(`Saved gym session ${key} "${a.name}" (about ${estMin(s)} min). ${a.key ? '' : 'Use set_weekly_pattern to put it on a day.'}`)
@@ -255,7 +267,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const i = (s.exercises || []).findIndex((e: Json) => e.name.toLowerCase() === a.old_name.toLowerCase()); if (i < 0) return fail('That exercise is not in the session.')
     const old = s.exercises[i]
     const merged = { name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '', ...(a.new_exercise.video ? { video: a.new_exercise.video } : {}) }
-    materialize(c); s.exercises[i] = buildSession(c, s.name, s.focus, [exerciseIn.parse(merged)]).exercises[0]
+    materialize(c); s.exercises[i] = buildSession(c, s.name, s.focus, [exerciseIn.parse(merged)], await libMap()).exercises[0]
     await saveProgram(sb, uid, c); return ok(`Swapped ${old.name} for ${a.new_exercise.name} in ${s.name}.`)
   })
 
@@ -317,7 +329,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const cur = (await load(sb, uid)).c
     const c = cur.start ? materialize(cur) : blankProgram(a.start)
     const runs = a.runs.map(toRun); const err = checkRunRamp(runs, a.run_days.length); if (err) return fail(err)
-    if (a.gym_sessions) { const ns: Json = {}; for (const [k, s] of Object.entries(a.gym_sessions)) { const b = buildSession(c, s.name, s.focus, s.exercises); if (estMin(b) > LIM.sessionMin) return fail(`${s.name} would take about ${estMin(b)} min; keep it under 3 hours.`); ns[k] = b } c.sessions = ns }
+    if (a.gym_sessions) { const ns: Json = {}, LX = await libMap(); for (const [k, s] of Object.entries(a.gym_sessions)) { const b = buildSession(c, s.name, s.focus, s.exercises, LX); if (estMin(b) > LIM.sessionMin) return fail(`${s.name} would take about ${estMin(b)} min; keep it under 3 hours.`); ns[k] = b } c.sessions = ns }
     for (const k of Object.values(a.gym_days)) if (!c.sessions?.[k]) return fail(`gym_days uses unknown session ${k}.`)
     Object.assign(c, { block: cur.start ? (cur.block || 1) + (a.start > cur.start ? 1 : 0) : 1, start: a.start, coach: a.coach_note, runs, runDays: [...new Set(a.run_days)].sort(), gymDays: a.gym_days,
       weeks: a.weeks.map(w => ({ rir: w.reps_in_reserve, ...(w.lighter ? { deload: true } : {}), note: w.note })), overrides: {} })
@@ -332,6 +344,30 @@ export function makeServer(sb: SupabaseClient, uid: string) {
   }, async () => {
     const r = await sb.rpc('friend_board'); if (r.error) throw new Error(r.error.message)
     return ok((r.data || []).map((x: Json) => ({ name: x.is_me ? 'You' : x.name, level: x.level, streak_weeks: x.streak, this_week: `${x.week_done}/${x.week_planned}`, week_start: x.week_start, last_session: x.last_session?.text || null })))
+  })
+
+  server.registerTool('find_exercises', {
+    title: 'Find exercises',
+    description: 'Search the Runset exercise library (about 160 exercises, each with a how-to video in the app). Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).',
+    inputSchema: {
+      patterns: z.array(z.enum(PATTERNS)).max(10).optional().describe('Movement patterns to include; omit for all'),
+      equipment: z.array(z.enum(EQUIP)).max(16).optional().describe('Equipment the user has. Only exercises they can do with it are returned. Bodyweight is always included. Omit for a full gym.'),
+      max_level: z.number().int().min(1).max(3).default(3).describe('1 beginner, 2 intermediate, 3 advanced'),
+      protect: z.array(z.enum(['shoulder', 'knee', 'back'])).max(3).default([]).describe('Only return exercises that are friendly to these joints'),
+      muscles: z.array(z.enum(MUSCLES)).max(6).optional().describe('Must train at least one of these'),
+      unilateral: z.boolean().optional().describe('true: one side at a time only; false: both sides only'),
+      exclude: z.array(z.string().max(40)).max(60).default([]).describe('Names to leave out, e.g. what is already in the plan, to find alternatives'),
+      limit: z.number().int().min(1).max(40).default(20),
+    },
+    annotations: { readOnlyHint: true },
+  }, async (a) => {
+    const L = await lib(); if (!L.length) return fail('The exercise library is not reachable right now. Use common exercise names.')
+    const have = new Set(['bw', ...(a.equipment || EQUIP)]), ex = new Set(a.exclude.map((n: string) => n.toLowerCase()))
+    const flag: Json = { shoulder: 'shoulder_friendly', knee: 'knee_friendly', back: 'back_friendly' }
+    const rows = L.filter((x: Json) => (!a.patterns || a.patterns.includes(x.pattern)) && x.level <= a.max_level && !ex.has(String(x.name).toLowerCase())
+      && x.equip.some((opt: string[]) => opt.every(e => have.has(e))) && a.protect.every((p: string) => x[flag[p]])
+      && (!a.muscles || x.muscles.some((m: string) => (a.muscles as string[]).includes(m))) && (a.unilateral === undefined || !!x.unilateral === a.unilateral))
+    return ok({ found: rows.length, showing: Math.min(rows.length, a.limit), exercises: rows.slice(0, a.limit).map((x: Json) => ({ name: x.name, pattern: x.pattern, level: x.level, equipment: x.equip.map((o: string[]) => o.join('+')).join(' or '), muscles: x.muscles, friendly_to: ['shoulder', 'knee', 'back'].filter(p => x[flag[p]]), one_side: !!x.unilateral, cue: x.cue })) })
   })
 
   server.registerTool('get_recovery', {
