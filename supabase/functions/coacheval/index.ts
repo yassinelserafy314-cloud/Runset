@@ -58,6 +58,10 @@ Deno.serve(async (req) => {
   const { data: pc } = await admin.rpc('push_config'); const secret = pc?.[0]?.hook_secret
   if (!hook || !secret || hook !== secret) return json({ error: 'forbidden' }, 403)
   const b = await req.json().catch(() => ({}))
+  // Budget guard: the bench shares the live coach's API credits, so it stops itself after ~600k coach-model input tokens in 24 hours.
+  const since = new Date(Date.now() - 864e5).toISOString()
+  const used = ((await admin.from('coach_evals').select('usage').gte('created_at', since)).data || []).reduce((s: number, r: Json) => s + (+r.usage?.input || 0), 0)
+  if (used > (+b.budget || 600000)) return json({ error: `daily test budget reached (${used} input tokens in 24h)` }, 429)
   const [S, tools, cfg] = await Promise.all([
     fetch(SRC + 'scenarios.json?t=' + Date.now()).then(r => r.json()), fetch(SRC + 'tools.json?t=' + Date.now()).then(r => r.json()),
     admin.from('coach_config').select('key,value'),
