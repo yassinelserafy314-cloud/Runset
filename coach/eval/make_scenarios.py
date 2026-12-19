@@ -67,7 +67,7 @@ def p_easy(d):
     for s in e['sessions']:
       if s.get('session')=='Gym C · Lower + core':
         s['exercises'][1]=ex('Dumbbell Romanian deadlift',S(3,10,15),'easy'); s['exercises'][2]=ex('Hip thrust',S(3,20,15),'easy')
-add('tooeasy','Lifts too easy','My leg exercises felt way too easy today.','Uses the logged numbers (RDL 3×15 at 10 kg, hip thrust 3×15 at 20 kg, rated easy) and recommends a clearly heavier weight (about 10-20% more, e.g. 12-12.5 kg RDL, 24-25 kg hip thrust) aiming for the planned 10 reps.',p_easy,must_mention_any=['kg'],max_words=110)
+add('tooeasy','Lifts too easy','My leg exercises felt way too easy today.','Uses the logged numbers (RDL 3×15 at 10 kg, hip thrust 3×15 at 20 kg, rated easy) and recommends a clearly heavier weight aiming for the planned 10 reps: about 10-20% more (e.g. 12-12.5 kg RDL, 24-25 kg hip thrust), or matching the weight they already lift for the same exercise in Gym A (14 kg RDL) is also good.',p_easy,must_mention_any=['kg'],max_words=110)
 def p_red(d):
   d['recovery']=base_recovery()[:-3]+[{'date':ds(t0-dt.timedelta(i)),'recovery':r,'hrv_ms':h,'resting_hr':63,'sleep_h':s} for i,r,h,s in [(2,34,44,5.6),(1,30,42,5.2),(0,28,41,5.0)]]
   for e in d['detail'][-3:]: e['check_in']={'sleep_h':5.2,'energy':2,'soreness':3,'shoulder':1}
