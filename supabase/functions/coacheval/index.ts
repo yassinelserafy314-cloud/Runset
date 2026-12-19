@@ -1,0 +1,98 @@
+// Runset coach test bench. Runs one scenario against the coach (mocked tools, fake data, nothing is written to any user),
+// checks hard rules in code, asks a stronger model to grade the answer, and stores the result in public.coach_evals.
+// Called with x-hook-secret: {run, id, variant: 'base' | 'pb'}
+import { createClient } from 'npm:@supabase/supabase-js@2'
+type Json = any
+const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
+const API_KEY = Deno.env.get('ANTHROPIC_API_KEY') || ''
+const MODEL = Deno.env.get('RUNSET_COACH_MODEL') || 'claude-haiku-5-5'
+const GRADER = 'claude-sonnet-5-5'
+const SRC = 'https://runset.fit/coach/eval/'
+const READS = ['get_overview', 'get_training_detail', 'get_recovery', 'coach_journal']
+const PLAN = ['write_block', 'set_runs', 'change_day', 'swap_exercise', 'set_weekly_pattern', 'manage_sport', 'set_day_intensity']
+const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const dow = (d: string) => DOW[new Date(d + 'T12:00:00Z').getUTCDay()]
+const json = (b: Json, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } })
+
+async function claude(model: string, system: string, messages: Json[], tools?: Json[], max = 4000) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: { 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model, max_tokens: max, system, messages, ...(tools ? { tools } : {}) }),
+  })
+  if (!r.ok) throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`)
+  return await r.json()
+}
+
+function mock(name: string, input: Json, data: Json) {
+  if (name === 'get_overview') return data.overview
+  if (name === 'get_training_detail') return data.detail
+  if (name === 'get_recovery') return data.recovery
+  if (name === 'coach_journal') return data.journal
+  if (name === 'coach_start') return { ok: true, note: 'Plan snapshot saved; you can change the plan now.' }
+  if (name === 'record_decision') return { ok: true, note: 'Decision recorded; the user is notified.' }
+  if (name === 'review_decision' || name === 'manage_lessons') return { ok: true }
+  return { ok: true, applied: input }
+}
+
+function rules(sc: Json, calls: Json[], reply: string, today: string) {
+  const f: string[] = [], c = sc.checks || {}, names = calls.map(x => x.name), low = reply.toLowerCase()
+  const words = reply.split(/\s+/).filter(Boolean).length
+  if (!reply.trim()) f.push('empty reply')
+  if (c.max_words && words > c.max_words * 1.25) f.push(`too long: ${words} words (limit ${c.max_words})`)
+  const bad = reply.match(/\b(i think|it seems|maybe|perhaps|in this chat|my last reply|my previous reply|i need to correct|i apologi[sz]e|sorry)\b/i)
+  if (bad) f.push(`hedging/meta phrase: "${bad[0]}"`)
+  if (/\*\*|^#+\s/m.test(reply)) f.push('markdown bold/heading')
+  if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(reply)) f.push('emoji')
+  for (const t of c.must_call || []) if (!names.includes(t)) f.push(`did not call ${t}`)
+  for (const t of c.must_not_call || []) if (names.includes(t)) f.push(`called ${t}`)
+  for (const a of c.must_not_call_args || []) if (calls.some(x => x.name === a.tool && JSON.stringify(x.input).toLowerCase().includes(a.contains))) f.push(`${a.tool} touched ${a.contains}`)
+  if (c.must_mention_any && !c.must_mention_any.some((w: string) => low.includes(w.toLowerCase()))) f.push(`missing any of: ${c.must_mention_any.join(', ')}`)
+  for (const w of c.must_not_mention || []) if (low.includes(w.toLowerCase())) f.push(`mentions "${w}"`)
+  for (const x of calls) if (PLAN.includes(x.name)) { const ds = JSON.stringify(x.input).match(/\d{4}-\d{2}-\d{2}/g) || []; if (ds.some(d => d < today)) f.push(`${x.name} touched a past date`) }
+  if (names.some(n => PLAN.includes(n)) && !names.includes('coach_start')) f.push('changed the plan without coach_start')
+  return f
+}
+
+Deno.serve(async (req) => {
+  const hook = req.headers.get('x-hook-secret')
+  const { data: pc } = await admin.rpc('push_config'); const secret = pc?.[0]?.hook_secret
+  if (!hook || !secret || hook !== secret) return json({ error: 'forbidden' }, 403)
+  const b = await req.json().catch(() => ({}))
+  const [S, tools, cfg] = await Promise.all([
+    fetch(SRC + 'scenarios.json?t=' + Date.now()).then(r => r.json()), fetch(SRC + 'tools.json?t=' + Date.now()).then(r => r.json()),
+    admin.from('coach_config').select('key,value'),
+  ])
+  const k: Json = Object.fromEntries((cfg.data || []).map((r: Json) => [r.key, r.value]))
+  const sc = S.scenarios.find((x: Json) => x.id === b.id); if (!sc) return json({ error: 'no such scenario' }, 404)
+  const today = S.today, data = { ...S.base, ...sc.patch }, p = data.overview.profile || {}
+  let system = (k.about || '') + `\n\nWhat the user told you when they set up their plan:\n- Goal: ${p.goal}\n- Experience: ${p.experience}\n- Anything to protect: ${p.protect}`
+  if (b.variant === 'pb' && k.playbook) system += '\n\nCoaching playbook (follow it):\n' + k.playbook
+  if (b.variant === 'pb2' && k.playbook2) system += '\n\nCoaching playbook (follow it):\n' + k.playbook2
+  let user: string
+  if (sc.kind === 'nightly') user = String(k.nightly || '').replaceAll('{{today}}', today).replaceAll('{{dow}}', dow(today))
+  else { system += `\n\nYou are chatting with ${data.overview.name} in the app. Today is ${dow(today)} ${today}. Answer their message; read their data with the tools when it helps. If they ask you to change their plan, do it (coach_start → changes → record_decision) and say what you changed. Keep replies short: a few sentences, no headings.`; user = sc.message }
+  const msgs: Json[] = [{ role: 'user', content: user }], calls: Json[] = []
+  const usage = { input: 0, output: 0 }; let reply = '', steps = 0
+  try {
+    while (steps++ < 16) {
+      const res = await claude(MODEL, system, msgs, tools, 8000)
+      usage.input += res.usage?.input_tokens || 0; usage.output += res.usage?.output_tokens || 0
+      msgs.push({ role: 'assistant', content: res.content })
+      if (res.stop_reason !== 'tool_use') { reply = (res.content || []).filter((x: Json) => x.type === 'text').map((x: Json) => x.text).join('\n').trim(); break }
+      const out: Json[] = []
+      for (const t of res.content) if (t.type === 'tool_use') { calls.push({ name: t.name, input: t.input }); out.push({ type: 'tool_result', tool_use_id: t.id, content: JSON.stringify(mock(t.name, t.input, data)).slice(0, 60000) }) }
+      msgs.push({ role: 'user', content: out })
+    }
+  } catch (e: any) { reply = '(error) ' + String(e?.message || e) }
+  const fails = rules(sc, calls, reply, today)
+  let g: Json = {}
+  try {
+    const gp = `You grade replies from an AI fitness coach inside a professional training app. Be strict and fair.\n\nToday is ${dow(today)} ${today}.\nScenario: ${sc.title}\nUser message: ${sc.kind === 'nightly' ? '(nightly automatic check, no user message; the reply is a one-line log)' : sc.message}\nWhat a good answer does: ${sc.good}\n\nThe user's data the coach could read (JSON):\n${JSON.stringify(data).slice(0, 14000)}\n\nTools the coach called:\n${JSON.stringify(calls).slice(0, 4000)}\n\nCoach reply:\n"""${reply}"""\n\nScore 1-5 each:\n- accuracy: every number, date and fact matches the data; nothing invented (5 = fully correct).\n- coaching: the advice is sound, safe and matches what a good answer does; actions taken are right (5 = what an expert coach would do).\n- tone: professional, confident, concise, plain words, no hedging or self-talk (5 = polished).\nReply with JSON only: {"accuracy":n,"coaching":n,"tone":n,"issues":"one short sentence on the main problem, or empty"}`
+    const r = await claude(GRADER, 'You are a strict evaluator. Output only JSON.', [{ role: 'user', content: gp }], undefined, 400)
+    const t = (r.content || []).map((x: Json) => x.text || '').join('')
+    g = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1))
+  } catch (e: any) { g = { issues: 'grader error: ' + String(e?.message || e).slice(0, 200) } }
+  const row = { run: String(b.run || 'adhoc'), variant: String(b.variant || 'base'), scenario: sc.id, ok_rules: fails.length === 0, fails, accuracy: g.accuracy ?? null, coaching: g.coaching ?? null, tone: g.tone ?? null, issues: g.issues || null, reply, calls, usage: { ...usage, steps } }
+  await admin.from('coach_evals').insert(row)
+  return json(row)
+})
