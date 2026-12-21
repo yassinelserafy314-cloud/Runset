@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261221175910"></script>
-<script src="src/rs.js?v=20261221175910"></script>
-<script src="src/health.js?v=20261221175910"></script>
+<script src="vendor/supabase.js?v=20261221193057"></script>
+<script src="src/rs.js?v=20261221193057"></script>
+<script src="src/health.js?v=20261221193057"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -342,6 +342,13 @@ th{font-weight:600;color:var(--mute);font-size:13px;border-top:0}
 .friends .ph span{width:40px;height:40px;border-radius:50%;background:var(--soft);border:2px dashed rgba(17,17,17,.2);margin-left:-8px}
 .friends .ph span:first-child{margin-left:0}
 /* sheet */
+.cksheet{position:fixed;inset:0;z-index:20;background:rgba(10,12,6,.32);display:flex;align-items:flex-end;justify-content:center}
+.cksheet .ckp{width:100%;max-width:620px;max-height:58vh;overflow:auto;background:#fbfcf7;border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px rgba(0,0,0,.4)}
+.cksheet.anim{animation:fade .25s ease}.cksheet.anim .ckp{animation:sheetIn .45s var(--spring)}
+.cksheet .grab{width:40px;height:5px;border-radius:9px;background:#cfd3c6;margin:0 auto 10px}
+.cksheet .card{box-shadow:none;background:transparent;padding:0;margin:0}
+.ckrow{position:fixed;left:max(16px,calc(50% - 294px));right:max(96px,calc(50% - 226px));transform:none;bottom:calc(92px + env(safe-area-inset-bottom));width:auto;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:18px;background:rgba(251,252,247,.97)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:1;border:1px solid rgba(0,0,0,.06);box-shadow:0 12px 30px -12px rgba(0,0,0,.3);font-weight:700;color:inherit;text-align:left;cursor:pointer}
+.ckrow span{min-width:0}.ckrow small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--mute);font-size:12px}.ckrow i{margin-left:auto;font-style:normal;color:var(--mute)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,12,6,.42);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:fade .25s ease}
 .sh{width:100%;max-width:520px;background:#fbfcf7;border-radius:32px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:sheetIn .5s var(--spring);text-align:center;max-height:92vh;overflow:auto}
 .sh h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
@@ -578,7 +585,7 @@ const runBack=date=>pauses().reduce((b,p)=>p.to&&p.to<date&&S.cfg&&p.from>=S.cfg
 const PZ={t:null};
 const weekCfg=(w,date)=>{if(date&&S.cfg)w=bwk(date);const W=S.cfg.weeks,b=W[Math.min(Math.max(w,0),W.length-1)];if(date&&((S.cfg.overrides||{})[date]||{}).light&&!b.deload)return{...b,deload:true,light:true,rir:Math.min(5,(+b.rir||2)+1)};return b};
 const CORE=['run','gym','task'];
-const NONSP=['gym','run','desk','tasks','check','habits','water','date','times','trip'];
+const NONSP=['gym','run','desk','tasks','check','habits','water','date','times','trip','ckNo'];
 function sports(){const c=S.cfg;if(!c)return[];if(Array.isArray(c.sports))return c.sports;
   const d=(S.set&&S.set.tennisDays)||c.tennisDays;return d&&d.length?[{id:'tennis',name:'Tennis',emoji:'🎾',days:d,time:toHM((c.times||{}).tennis)||'07:00',min:90}]:[]}
 const sportOf=id=>sports().find(x=>x.id===id)||{id,name:id==='tennis'?'Tennis':'Sport',emoji:id==='tennis'?'🎾':'🏅',days:[],min:60};
@@ -1079,6 +1086,29 @@ function emptyState(){
 const kr=(k,t,next)=>`<div class="kr"><span class="kic k-${kcls(k)}">${ICON[k]||'<span class="emo">'+esc(sportOf(k).emoji||'🏅')+'</span>'}</span>${t}${next?'<span class="upnext">Up next</span>':''}</div>`;
 
 /* ---------- today ---------- */
+/* ---------- morning check-in sheet ----------
+   Today only: opens half-height on the first visit of the day (before 2 pm) until the check-in is complete.
+   Closing it leaves a small row above the tabs until it is done. Closed state is remembered per day. */
+const ckFull=date=>{const c=L(date).check||{};return['energy','sore','shoulder'].every(k=>c[k]!=null)};
+function ckState(date){if(!ST('showCheck',true)||pauseOn(date))return'';
+  if(S.ck&&S.ck.date===date&&S.ck.st==='open')return'open'; // stays open until Done, even once complete
+  if(ckFull(date))return'';
+  if(S.ck&&S.ck.date===date)return S.ck.st;
+  let closed=null;try{closed=localStorage.getItem('rs_ck')}catch(e){}
+  const st=closed===date||new Date().getHours()>=14?'row':'open';S.ck={date,st,anim:true};return st}
+function ckHTML(date){const st=ckState(date);if(!st)return'';
+  if(st==='row')return`<button class="ckrow" data-a="ckopen"><span>☀️</span><span>Morning check-in<small>10 seconds. Helps your coach adjust today.</small></span><i aria-hidden="true">›</i></button>`;
+  const an=S.ck.anim;S.ck.anim=false;
+  return`<div class="cksheet${an?' anim':''}" role="dialog" aria-modal="true" aria-label="Morning check-in" data-a="ckclose"><div class="ckp" data-stop="1"><div class="grab"></div><div class="dhead"><h3>Morning check-in<small>10 seconds. Helps your coach adjust today.</small></h3><button class="icon-btn" data-a="ckclose" aria-label="Close">×</button></div>${cCheck(date,true)}<button class="btn acc full" style="margin-top:12px" data-a="ckclose">${ckFull(date)?'Done':'Later'}</button></div></div>`}
+/* Low check-in without a watch score: the coach offers a lighter day (knowledge 2B). No AI call. */
+function ckNote(date,items){const l=L(date),c=l.check||{};if(pauseOn(date)||l.ckNo)return'';
+  const t=(window.HD||[]).find(x=>x.day===date);if(t&&t.recovery!=null)return'';
+  const low=c.energy===1||(c.sleep!=null&&c.sleep!==''&&+c.sleep<5&&c.sleepSrc!=='whoop');if(!low)return'';
+  const why=c.energy===1?'Energy 1 today':'Under 5 h sleep',gym=items.find(x=>x.k==='gym'),lit=((S.cfg.overrides||{})[date]||{}).light;
+  if(gym&&lit)return'';
+  if(gym)return`<div class="card cknote"><b>🐾 Coach</b><p style="margin:6px 0 10px">${why}. Want a lighter session? One set fewer per exercise and one more rep in reserve. Your weights stay the same.</p><div class="row"><button class="btn acc sm" data-a="cklight" data-d="${date}">Make today lighter</button><button class="btn ghost sm" data-a="ckno" data-d="${date}">Keep the plan</button></div></div>`;
+  const msg=items.some(x=>x.k==='run')?'Keep today’s run easy: a pace where you can talk, and it’s fine to cut it about 20% short.':items.some(x=>!['run','gym','task'].includes(x.k))?'Play, but skip extra drills and drink plenty of water.':'';
+  return msg?`<div class="card cknote"><b>🐾 Coach</b><p style="margin:6px 0 10px">${why}. ${msg}</p><button class="btn ghost sm" data-a="ckno" data-d="${date}">OK</button></div>`:''}
 const TRIP_WO=[['Squats','3 × 15'],['Push-ups (knees are fine)','3 × 10'],['Reverse lunges','3 × 10 each leg'],['Glute bridges','3 × 15'],['Plank','3 × 30 sec']];
 function pauseCard(date,p,isToday){const trip=p.type==='trip',l=L(date),dn=!!(l.trip&&l.trip.done);
   let h=`<div class="card item pzc"><h3>${trip?'✈️ Paused: enjoy the trip':'🤒 Paused: get well'}</h3><p class="mute" style="margin-top:6px">${trip?'Nothing is planned':'Rest and recover. Nothing is planned'}, your streak is safe, and your plan picks up where you left off${p.to?' on '+esc(shortDay(addD(p.to,1))):' when you’re back'}.</p>`;
@@ -1114,12 +1144,13 @@ function vToday(){
   items.forEach(p=>{h+=p.k==='gym'?cGym(date,p.s,w):p.k==='run'?cRun(date):p.k==='task'?cTask(date,p.t):cSport(date,p.k)});
   const uo=dayOv(date);if(!before)sports().forEach(x=>{if(uo[x.id]!==false)return;const mv=mvOf(uo,x.id);
     h+=`<div class="card item off">${kr(x.id,'<span class="time">'+(mv?'Moved to '+esc(shortDay(mv)):'Cancelled')+'</span>')}<div class="head"><div><h3>No ${esc(x.name.toLowerCase())} today</h3><div class="mute">${mv?'Your session is on '+esc(shortDay(mv))+' instead.':'Doesn’t count against your week or streak.'}</div></div><button class="btn ghost sm" data-a="sundo" data-s="${esc(x.id)}" data-d="${date}">Undo</button></div></div>`});
-  if(isToday){h+=coachLine();loadHealth(false);const hc=recoveryHTML(date,items);if(hc)h+=hc;
+  if(isToday){h+=coachLine();h+=ckNote(date,items);loadHealth(false);const hc=recoveryHTML(date,items);if(hc)h+=hc;
     loadFriends(false);const uc=FR.cheers.filter(x=>!x.seen),nd=uc.filter(x=>x.kind==='nudge'),cc=uc.filter(x=>x.kind!=='nudge'),um=unreadCount(),t=um&&FR.threads.find(x=>x.unread);
     const so=[nd.length&&`👋 <b>${esc(nameOf(nd[0].from_user))}</b>${nd.length>1?' +'+(nd.length-1):''} nudged you`,cc.length&&`👏 <b>${esc(nameOf(cc[0].from_user))}</b>${cc.length>1?' +'+(cc.length-1):''} cheered you on`,um&&`💬 ${um} new message${um>1?'s':''}${t?' from <b>'+esc(nameOf(t.friend))+'</b>':''}`].filter(Boolean);
     if(so.length)h+=`<a class="soline" href="${um&&!nd.length&&!cc.length&&t?'#chat-'+t.friend:'#friends'}">${so.join('<span class="dot">·</span>')}<i aria-hidden="true">›</i></a>`}
-  const dl=[ST('showCheck',true)&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean);
+  const dl=[ST('showCheck',true)&&!(isToday&&ckState(date))&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean);
   if(dl.length)h+=`<div class="sec"><h2>Daily</h2><em>Bonus XP</em></div><div class="card daily">${dl.join('')}</div>`;
+  if(isToday)h+=ckHTML(date);
   app.innerHTML=h;
 }
 
@@ -1265,12 +1296,13 @@ function cWater(date){
   <div class="btl">${Array.from({length:show},(_,i)=>b(i<n)).join('')}</div></div>`;
 }
 function whoopSleep(date){const r=(window.HD||[]).find(x=>x.day===date);return r&&r.sleep_hours!=null?r:null}
-function cCheck(date){
+function cCheck(date,raw){
   const c=L(date).check||{},done=['energy','sore','shoulder'].some(k=>c[k]!=null),ws=whoopSleep(date),hasW=!!(window.HD&&window.HD.length);
   const sleepRow=ws?`<div class="q"><span>Sleep</span><div style="text-align:right"><b class="num" style="font-size:22px">${(+ws.sleep_hours).toFixed(1)} h</b><div class="mute" style="font-size:12px">from Whoop${ws.sleep_perf!=null?' · '+Math.round(ws.sleep_perf)+'% of what you needed':''}</div></div></div>`
     :`<div class="q"><span>Sleep${hasW&&date===today()?'<small class="mute" style="display:block;font-size:12px;font-weight:500">Whoop hasn’t scored last night yet</small>':''}</span><div class="row" style="flex-wrap:nowrap"><button class="icon-btn" data-a="sleep" data-v="-0.5" aria-label="Less sleep">−</button><b class="num" style="font-size:22px;min-width:64px;text-align:center">${c.sleep!=null?esc(c.sleep)+' h':'–'}</b><button class="icon-btn" data-a="sleep" data-v="0.5" aria-label="More sleep">+</button></div></div>`;
   const seg=(f,lab,vals)=>`<div class="q"><span>${lab}</span><div class="seg">${vals.map(v=>`<button class="${c[f]==v?'on':''}" data-a="seg" data-f="check.${f}" data-v="${v}">${v}</button>`).join('')}</div></div>`;
   const body=`${sleepRow}${seg('energy','Energy',[1,2,3,4,5])}${seg('sore','Soreness',[1,2,3,4,5])}${seg('shoulder','Shoulder',[0,1,2,3,4,5])}<p class="mute" style="font-size:13px">Energy 5 = great. Soreness and shoulder pain: 0–1 = none, 5 = a lot.</p>`;
+  if(raw)return body;
   const sl=ws?(+ws.sleep_hours).toFixed(1):c.sleep;
   const full=['energy','sore','shoulder'].every(k=>c[k]!=null);
   if(full)return`<details class="card chkin" ${S.chkEdit===date?'open':''}><summary><div class="dhead"><h3>Checked in ✓<small>${[sl!=null&&sl!==''?sl+' h sleep':'',c.energy!=null?'energy '+c.energy:'',c.sore!=null?'soreness '+c.sore:'',c.shoulder!=null?'shoulder '+c.shoulder:''].filter(Boolean).join(' · ')}</small></h3><span class="lnk">Edit</span></div></summary>${body}</details>`;
@@ -2150,6 +2182,11 @@ app.addEventListener('click',e=>{
   if(a==='sel'){S.sel=b.dataset.d;render();return}
   if(a==='mon'){const [y,m]=S.month.split('-').map(Number);const d=new Date(y,m-1+ +b.dataset.v,1);S.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render();enter();return}
   if(a==='desk'){const l=M(date);l.desk=l.desk||{};l.desk.done=!l.desk.done;if(l.desk.done)l.desk.ts=Date.now();touch(date);if(l.desk.done)toast('+20 XP');render();return}
+  if(a==='ckopen'){S.ck={date:today(),st:'open',anim:true};render();return}
+  if(a==='ckclose'){if(b.classList.contains('cksheet')&&e.target.closest('[data-stop]'))return;const d=today();S.ck={date:d,st:ckFull(d)?'':'row'};try{localStorage.setItem('rs_ck',d)}catch(x){}render();return}
+  if(a==='cklight'){const d=b.dataset.d,c=clone(S.cfg);c.overrides=c.overrides||{};c.overrides[d]={...(c.overrides[d]||{}),light:true};
+    S.db.doc('config/program').set(c).then(()=>{S.cfg=c;toast('Today is lighter: one set fewer');render()},()=>toast('Couldn’t save, try again'));return}
+  if(a==='ckno'){const l=M(b.dataset.d);l.ckNo=true;touch(b.dataset.d);render();return}
   if(a==='pzopen'){PZ.t=b.dataset.t==='trip'?'trip':'sick';render();return}
   if(a==='pzx'){PZ.t=null;render();return}
   if(a==='pzsave'){const f=(document.getElementById('pzfrom')||{}).value,to=(document.getElementById('pzto')||{}).value||null,y=addD(today(),-1);
@@ -2330,7 +2367,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261221175910';
+const RS_BUILD='20261221193057';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
