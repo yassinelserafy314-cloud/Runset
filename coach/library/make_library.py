@@ -296,6 +296,128 @@ adductor-squeeze|Adductor ball squeeze|adductor|ball|mb|1|glutes|kb|Lie on your 
 band-hip-abduction|Seated banded abduction|abductor|band|1|glutes|kb|Band above the knees, push them apart, hold briefly.
 cable-abduction|Cable hip abduction|abductor|cable|band|1|glutes|kbu|Ankle strap on, lift the leg out to the side, lower slowly.
 side-lying-leg-raise|Side-lying leg raise|abductor|bw|1|glutes|kbu|Lie on your side, lift the top leg slightly back and up, no rolling.
+# ---- added Dec 2026: full-gym machines, cables, barbell and Smith machine ----
+smith-squat|Smith machine squat|squat|machine|1|quads,glutes|bk|Feet slightly forward, sit straight down under the bar, drive up.
+smith-front-squat|Smith machine front squat|squat|machine|2|quads,glutes,core|bk|Bar on the front of the shoulders, elbows high, sit down tall.
+pendulum-squat|Pendulum squat|squat|machine|2|quads,glutes|b|Back on the pad, sink deep with the knees forward, drive through the whole foot.
+vsquat|V-squat machine|squat|machine|1|quads,glutes|b|Shoulders under the pads, lower under control, push without locking the knees.
+leg-press-narrow|Narrow-stance leg press|squat|machine|1|quads|bk|Feet low and close on the plate, lower deep, press through the heels.
+leg-press-wide|Wide-stance leg press|squat|machine|1|glutes,quads|bk|Feet high and wide, toes out, lower until the hips stay down.
+sl-leg-press|Single-leg leg press|lunge|machine|2|quads,glutes|bku|One foot in the middle of the plate, lower slowly, press up.
+pause-squat|Pause back squat|squat|bb|3|quads,glutes,lowerback|k|Hold two seconds at the bottom without relaxing, then drive up.
+safety-bar-squat|Safety bar squat|squat|bb|2|quads,glutes,upperback|bk|Hands on the handles, stay tall, sit down between the heels.
+goblet-box-squat|Goblet box squat|squat|db+box|kb+box|1|quads,glutes|kb|Hold the weight at the chest, sit to touch the box, stand up.
+smith-split-squat|Smith machine split squat|lunge|machine|1|quads,glutes|bu|Bar on the back, step into a split stance, lower straight down.
+smith-rfess|Smith machine Bulgarian split squat|lunge|machine+bench|2|quads,glutes|bu|Back foot on a bench, bar on the back, drop straight down.
+smith-reverse-lunge|Smith machine reverse lunge|lunge|machine|1|glutes,quads|bu|Step back under the bar, back knee to the floor softly, drive up.
+db-walking-lunge|Dumbbell walking lunge|lunge|db|2|quads,glutes|bu|Dumbbells at the sides, long steps, back knee close to the floor.
+bb-walking-lunge|Barbell walking lunge|lunge|bb|3|quads,glutes,core|bu|Bar on the back, long controlled steps, stay tall.
+bb-step-up|Barbell step-up|lunge|bb+box|3|quads,glutes|bu|Bar on the back, whole foot on the box, drive up through the heel.
+db-bulgarian|Dumbbell Bulgarian split squat|lunge|db+bench|2|quads,glutes|bu|Dumbbells at the sides, back foot on the bench, drop straight down.
+rack-pull|Rack pull|hinge|bb|2|glutes,hamstrings,upperback,lowerback|k|Bar on pins just below the knee, push the hips forward to stand tall.
+deficit-deadlift|Deficit deadlift|hinge|bb+box|3|glutes,hamstrings,quads,lowerback|k|Stand on a low plate, brace, push the floor away.
+paused-deadlift|Paused deadlift|hinge|bb|3|glutes,hamstrings,lowerback|k|Pause just below the knee for two seconds, then finish the lift.
+smith-rdl|Smith machine Romanian deadlift|hinge|machine|1|hamstrings,glutes|k|Soft knees, hips back, bar slides close to the legs.
+cable-rdl|Cable Romanian deadlift|hinge|cable|1|hamstrings,glutes|kb|Low cable with a bar, hips back, flat back, stand by squeezing the glutes.
+glute-ham-raise|Glute-ham raise|hamcurl|machine|3|hamstrings,glutes|kb|Knees on the pad, lower forward with a straight body, curl back up.
+hip-thrust-machine|Hip thrust machine|glute|machine|1|glutes|kb|Back on the pad, belt over the hips, drive up and pause.
+smith-hip-thrust|Smith machine hip thrust|glute|machine+bench|1|glutes,hamstrings|kb|Upper back on the bench, bar on the hips, drive up and squeeze.
+glute-kickback-machine|Glute kickback machine|glute|machine|1|glutes|kbu|Chest on the pad, push the foot back and up, no arching.
+cable-pull-through-rope|Rope pull-through|glute|cable|1|glutes,hamstrings|kb|Rope between the legs, hinge back, snap the hips forward.
+bb-glute-bridge|Barbell glute bridge|glute|bb|1|glutes,hamstrings|kb|Lie under the bar, feet flat, drive the hips up and squeeze.
+seated-leg-curl|Seated leg curl|hamcurl|machine|1|hamstrings|kb|Thigh pad down tight, curl fully, lower slowly.
+lying-leg-curl|Lying leg curl|hamcurl|machine|1|hamstrings|kb|Hips pressed into the pad, curl to the glutes, lower slowly.
+sl-leg-curl|Single-leg leg curl|hamcurl|machine|cable|1|hamstrings|kbu|One leg at a time, full curl, slow on the way down.
+standing-leg-curl|Standing cable leg curl|hamcurl|cable|1|hamstrings|kbu|Ankle strap on, curl the heel up behind you, hips still.
+smith-calf-raise|Smith machine calf raise|calf|machine|1|calves|k|Balls of the feet on a plate, full stretch, pause at the top.
+donkey-calf|Donkey calf raise|calf|machine|2|calves|k|Hinged over with the pad on the hips, full range.
+standing-calf-machine|Standing calf raise machine|calf|machine|1|calves|k|Shoulders under the pads, all the way down and up.
+smith-bench|Smith machine bench press|hpush|machine+bench|1|chest,triceps,shoulders|bk|Bar to the lower chest, shoulder blades back, press up.
+smith-incline|Smith machine incline press|hpush|machine+bench|1|chest,shoulders,triceps|bk|Bench at about 30 degrees, bar to the upper chest, press up.
+close-grip-bench|Close-grip bench press|hpush|bb+bench|2|triceps,chest|bk|Hands shoulder-width, elbows tucked, bar to the lower chest.
+pause-bench|Pause bench press|hpush|bb+bench|3|chest,triceps|bk|Pause one second on the chest without sinking, then press.
+decline-bb-bench|Decline barbell bench press|hpush|bb+bench|2|chest,triceps|bk|Slight decline, bar to the lower chest, press up.
+incline-machine-press|Incline machine chest press|hpush|machine|1|chest,shoulders|sbk|Handles at the upper chest, press up and forward.
+hammer-chest-press|Plate-loaded chest press|hpush|machine|1|chest,triceps|sbk|Handles at mid-chest, press without the shoulders rolling forward.
+cable-incline-press|Incline cable press|hpush|cable+bench|1|chest,shoulders|bk|Low cables, bench inclined, press up and together.
+sa-cable-press|One-arm cable chest press|hpush|cable|1|chest,core|bku|Staggered stance, press one handle forward without twisting.
+weighted-dip|Weighted dip|hpush|bar|machine|3|chest,triceps|b|Weight on a belt, lean forward slightly, lower to elbows at 90 degrees.
+assisted-dip|Assisted dip machine|hpush|machine|1|chest,triceps|b|Knees on the pad, lower to elbows at 90 degrees, press up.
+smith-ohp|Smith machine shoulder press|vpush|machine|1|shoulders,triceps|bk|Seated, bar in front of the face, press up, ribs down.
+push-press|Barbell push press|vpush|bb|2|shoulders,triceps,quads|b|Small knee dip, drive with the legs, press the bar overhead.
+seated-bb-press|Seated barbell overhead press|vpush|bb+bench|2|shoulders,triceps|k|Back on an upright bench, bar from the chin to overhead.
+viking-press|Viking press machine|vpush|machine|landmine|2|shoulders,triceps|bk|Handles at the shoulders, press up and slightly forward.
+neutral-db-press|Seated dumbbell press (neutral grip)|vpush|db+bench|1|shoulders,triceps|sbk|Palms facing each other, press up, elbows slightly forward.
+machine-lateral-raise|Lateral raise machine|latraise|machine|1|shoulders|bk|Pads on the outer arms, raise to shoulder height, lower slowly.
+cable-lateral-behind|Behind-the-back cable lateral raise|latraise|cable|2|shoulders|bku|Cable behind the body, raise out to the side to shoulder height.
+seated-db-lateral|Seated dumbbell lateral raise|latraise|db|1|shoulders|bk|Sit tall, raise to the side with soft elbows, no swing.
+incline-lateral|Incline side-lying lateral raise|latraise|db+bench|2|shoulders|bku|Lie on the side on an incline bench, raise the arm out.
+cable-front-raise|Cable front raise|vpush|cable|1|shoulders|bk|Low cable, raise straight arms to shoulder height.
+db-front-raise|Dumbbell front raise|vpush|db|1|shoulders|bk|Thumbs up, raise to shoulder height, lower slowly.
+cable-upright-row|Cable upright row|latraise|cable|2|shoulders,upperback|bk|Rope or bar, pull up to chest height with the elbows leading.
+reverse-cable-fly|Reverse cable crossover|reardelt|cable|1|reardelts,upperback|sbk|Cross the cables at chest height, pull them back and wide.
+db-rear-delt-row|Dumbbell rear delt row|reardelt|db+bench|1|reardelts,upperback|bku|Chest on an incline bench, row with the elbow wide.
+cable-rear-delt-row|Cable rear delt row|reardelt|cable|1|reardelts,upperback|bk|Rope at face height, pull with elbows high and wide.
+bb-shrug|Barbell shrug|reardelt|bb|1|upperback|k|Shoulders straight up to the ears, hold, lower slowly.
+db-shrug|Dumbbell shrug|reardelt|db|1|upperback|k|Arms long, shrug straight up, pause, lower.
+pendlay-row|Pendlay row|hpull|bb|3|upperback,lats|k|Bar on the floor each rep, flat back, row hard to the lower chest.
+yates-row|Underhand Smith row|hpull|machine|2|lats,upperback,biceps|k|Hinge to 45 degrees, palms up, pull to the belly.
+chest-supported-tbar|Chest-supported T-bar row|hpull|machine|1|upperback,lats|bk|Chest on the pad, pull the handles to the ribs, squeeze.
+seated-row-machine|Seated row machine|hpull|machine|1|upperback,lats|bk|Chest on the pad, pull the handles back, shoulder blades together.
+iso-row-machine|One-arm row machine|hpull|machine|1|lats,upperback|bku|Chest on the pad, row one handle to the hip.
+low-row-vbar|Close-grip cable row|hpull|cable|1|lats,upperback|bk|V-handle, sit tall, pull to the belly, no rocking.
+meadows-cable-row|Single-arm cable row (standing)|hpull|cable|1|lats,upperback|bku|Staggered stance, row the handle to the hip, no twisting.
+db-row-heavy|Kroc row|hpull|db+bench|3|lats,upperback,forearms|ku|Heavy dumbbell, hand on the bench, controlled high-rep rows.
+assisted-pullup-machine|Assisted pull-up machine|vpull|machine|1|lats,biceps|bk|Knees on the pad, pull the chest up to the bar, lower slowly.
+weighted-pullup|Weighted pull-up|vpull|bar|3|lats,biceps,upperback|bk|Weight on a belt, pull the chest to the bar, full hang.
+neutral-pullup|Neutral-grip pull-up|vpull|bar|2|lats,biceps|sbk|Palms facing, pull the chest up to the handles.
+wide-pulldown|Wide-grip lat pulldown|vpull|cable|machine|1|lats,upperback|bk|Wide bar, pull to the upper chest, elbows down and back.
+underhand-pulldown|Underhand lat pulldown|vpull|cable|machine|1|lats,biceps|bk|Palms toward you, pull to the upper chest.
+machine-pulldown|Plate-loaded pulldown|vpull|machine|1|lats|bk|Pull the handles down to the shoulders, chest tall.
+lat-prayer|Cable lat prayer|vpull|cable|1|lats|bk|Kneel, arms nearly straight, pull the rope down to the thighs.
+db-pullover-bench|Cross-bench dumbbell pullover|vpull|db+bench|2|lats,chest|bk|Upper back across the bench, lower the weight behind the head, pull back over.
+machine-fly|Machine chest fly|fly|machine|1|chest|sbk|Soft elbows, bring the handles together, open slowly.
+high-cable-fly|High-to-low cable fly|fly|cable|1|chest|bk|Handles high, sweep down and together to the lower chest.
+sa-cable-fly|One-arm cable fly|fly|cable|1|chest|bku|One handle, sweep across the body, stretch slowly back.
+db-fly-flat|Flat dumbbell fly|fly|db+bench|1|chest|bk|Soft elbows, open wide to a stretch, squeeze back together.
+svend-press|Plate squeeze press|fly|bw|1|chest|sbk|Squeeze a plate between the palms, press it straight out and back.
+ez-preacher|EZ-bar preacher curl|biceps|bb+bench|machine|1|biceps|bk|Arms on the pad, curl up, lower all the way slowly.
+machine-preacher|Preacher curl machine|biceps|machine|1|biceps|bk|Arms on the pad, curl up, full stretch at the bottom.
+machine-curl|Biceps curl machine|biceps|machine|1|biceps|bk|Elbows lined up with the pivot, curl and squeeze.
+bayesian-curl|Behind-the-body cable curl|biceps|cable|2|biceps|bku|Face away from a low cable, arm behind you, curl forward.
+high-cable-curl|High cable curl|biceps|cable|1|biceps|bk|Arms out at shoulder height, curl the handles to the head.
+drag-curl|Barbell drag curl|biceps|bb|2|biceps|bk|Drag the bar up the body, elbows going back.
+cable-bar-curl|Straight-bar cable curl|biceps|cable|1|biceps,forearms|bk|Low cable with a bar, elbows by the sides, curl up.
+db-preacher|One-arm dumbbell preacher curl|biceps|db+bench|1|biceps|bku|Arm on an incline bench, curl up, lower slowly.
+wrist-curl|Wrist curl|biceps|db|bb|1|forearms|bk|Forearms on the thighs, curl the wrist up, lower slowly.
+reverse-wrist-curl|Reverse wrist curl|biceps|db|bb|1|forearms|bk|Palms down, lift the backs of the hands up.
+v-bar-pushdown|V-bar pushdown|triceps|cable|1|triceps|bk|Elbows pinned to the sides, push down to straight arms.
+reverse-pushdown|Reverse-grip pushdown|triceps|cable|1|triceps|bk|Palms up on the bar, elbows still, push down.
+sa-pushdown|One-arm cable pushdown|triceps|cable|1|triceps|bku|Handle in one hand, push down and slightly out.
+cable-kickback|Cable triceps kickback|triceps|cable|1|triceps|bku|Hinge, upper arm still, straighten the arm back.
+machine-dip|Triceps dip machine|triceps|machine|1|triceps|bk|Elbows back, press the handles down to straight arms.
+machine-tri-ext|Triceps extension machine|triceps|machine|1|triceps|bk|Elbows on the pad, straighten fully, return slowly.
+jm-press|JM press|triceps|bb+bench|machine+bench|3|triceps|bk|Close grip, lower the bar toward the chin with elbows forward, press.
+bb-skull|Barbell skull crusher|triceps|bb+bench|2|triceps|bk|Lower the bar behind the forehead, elbows still, press up.
+decline-situp|Weighted decline sit-up|flex|bench|2|core|k|Feet locked on a decline bench, hold a plate at the chest, curl up.
+ab-crunch-machine|Ab crunch machine|flex|machine|1|core|k|Crunch the ribs down to the hips, pause, return slowly.
+captains-chair|Captain's chair knee raise|flex|machine|bar|1|core|bk|Back on the pad, lift the knees to the chest, lower slowly.
+cable-woodchop-high|High-to-low cable woodchop|antirot|cable|1|obliques,core|k|Rotate from the hips, pull the handle diagonally down across the body.
+landmine-anti-rot|Landmine anti-rotation press|antirot|landmine|2|core,obliques|bk|Hold the bar end at the chest, press out and resist the twist.
+cable-side-plank-row|Side plank cable row|antilat|cable|3|obliques,lats|bku|In a side plank, row a low cable with the top arm.
+roman-chair-side|Roman chair side bend|antilat|machine|2|obliques|ku|Side-on in the chair, lower to the side, lift back level.
+weighted-plank|Weighted plank|antiext|bw|2|core|bk|Plate on the upper back, body straight, breathe and brace.
+sled-pull|Sled pull|carry|sled|1|quads,hamstrings,upperback|kb|Walk backwards pulling the sled, short quick steps.
+sled-drag-forward|Sled drag|carry|sled|1|quads,glutes,calves|kb|Harness on, walk forward, drive through the balls of the feet.
+trap-bar-carry|Trap bar carry|carry|machine|bb|2|forearms,upperback,core|k|Stand tall inside the bar, walk with short quick steps.
+assault-bike-sprint|Air bike sprint|power|machine|1|quads,glutes|bk|Short all-out sprint, then easy pedalling to recover.
+rower-sprint|Rowing machine sprint|power|machine|1|lats,quads,glutes|k|Legs, then hips, then arms; short hard intervals.
+hang-power-clean|Hang power clean|power|bb|3|glutes,hamstrings,upperback|k|From mid-thigh, jump the hips through, catch the bar on the shoulders.
+db-snatch|Dumbbell snatch|power|db|2|glutes,hamstrings,shoulders|ku|From between the feet, drive the hips and punch the dumbbell overhead.
+trap-bar-jump|Trap bar jump|power|machine|bb|3|quads,glutes|b|Light trap bar, quick dip, jump high, land soft.
+hip-adduction-cable|Cable hip adduction|adductor|cable|1|glutes|kbu|Ankle strap on the inside leg, pull it across the body.
+copenhagen-short|Short-lever Copenhagen plank|adductor|bench|1|glutes,core|bku|Knee on the bench, lift the hips, hold.
+abductor-standing|Standing cable abduction|abductor|cable|1|glutes|kbu|Ankle strap on the outside leg, lift it out to the side.
 """
 
 lib = []

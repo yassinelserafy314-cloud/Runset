@@ -187,7 +187,7 @@ function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<str
   if (short) return R(st || 'hold', lastKg, lo, 'Same weight, aim for the bottom of the range on every set')
   return R(st || 'reps', lastKg, Math.min(hi!, minV + 1), 'Same weight, one more rep')
 }
-// ---------- exercise library (about 280 exercises with how-to videos; served with the app, cached) ----------
+// ---------- exercise library (about 400 exercises; served with the app, cached) ----------
 const PATTERNS = ['squat', 'hinge', 'lunge', 'glute', 'hamcurl', 'quadiso', 'calf', 'hpush', 'vpush', 'hpull', 'vpull', 'fly', 'latraise', 'reardelt', 'cuff', 'biceps', 'triceps', 'antiext', 'antirot', 'antilat', 'flex', 'carry', 'power', 'adductor', 'abductor'] as const
 const EQUIP = ['bw', 'db', 'kb', 'bb', 'cable', 'machine', 'band', 'bench', 'bar', 'rings', 'box', 'landmine', 'ball', 'wheel', 'sled', 'mb'] as const
 let LIB: Json[] | null = null, LIB_AT = 0
@@ -415,7 +415,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('find_exercises', {
     title: 'Find exercises',
-    description: 'Search the Runset exercise library (about 280 exercises; most have a how-to video in the app, has_video says which, and they are listed first). Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).',
+    description: 'Search the Runset exercise library (about 400 exercises; those with a how-to video in the app have has_video true and are listed first). Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).',
     inputSchema: {
       patterns: z.array(z.enum(PATTERNS)).max(10).optional().describe('Movement patterns to include; omit for all'),
       equipment: z.array(z.enum(EQUIP)).max(16).optional().describe('Equipment the user has. Only exercises they can do with it are returned. Bodyweight is always included. Omit for a full gym.'),
