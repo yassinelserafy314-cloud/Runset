@@ -66,6 +66,7 @@ A. The app decides every exercise's next weight and reps (get_next_targets). Rul
 - light: lighter week or light day, so the same weight with one set fewer.
 - top-of-rack: already at the heaviest weight the user owns, so more reps or slower lowering.
 - back: 10-20 days since the last session, so the same weight and reps as last time; 3 weeks or more, one weight step lighter at the bottom of the range. Never add reps or weight after a break.
+- bigjump: the next weight the user owns is more than 30% heavier (a gap in My weights, e.g. 5 then 10 kg), so the same weight with extra reps, up to 3 past the range, before jumping.
 - stalled: three sessions at one weight without more total reps. This is the only rule you act on (3B).
 - Weight steps come from Settings, My weights; without them: dumbbells 2.5 kg, kettlebells 4 kg, barbell 2.5 kg, cable 2.5 kg, machine 5 kg.
 

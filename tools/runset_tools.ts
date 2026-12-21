@@ -192,7 +192,10 @@ function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<str
   const tot = (p: Json) => p.sets.reduce((a: number, x: Json) => a + val(x), 0)
   const stalled = H.length >= 3 && H.every(p => kgOf(p) === lastKg) && tot(H[0]) <= tot(H[2])
   if (allTop && easyOk) { if (hasKg && lastKg > 0) { const nx = stepUp(set, ex, lastKg); if (nx == null) return R('top-of-rack', lastKg, hi, 'Already at their heaviest weight: slower lowering or more reps')
-      const n2 = vals.every((v: number) => v >= hi! + 3) && feel === 'easy' ? stepUp(set, ex, nx) : null
+      // Gap in the user's own weights (e.g. 5 then 10 kg): build to 3 reps past the range before jumping.
+      const gap = !!ladderOf(set, eqKind(ex)) && nx > lastKg * 1.3 + .01
+      if (gap && !vals.every((v: number) => v >= hi! + 3)) return R('bigjump', lastKg, Math.min(hi! + 3, Math.max(minV + 1, hi! + 1)), `Next weight (${nx} kg) is a big jump: build to ${hi! + 3} reps here first`)
+      const n2 = !gap && vals.every((v: number) => v >= hi! + 3) && feel === 'easy' ? stepUp(set, ex, nx) : null
       return n2 != null ? R('up2', n2, lo, 'Far past the range and easy: two weight steps') : R('up', nx, lo, 'Hit every rep: next weight step') }
     return R('up', lastKg, unit === 'sec' ? hi! + 5 : hi, 'Hit every rep: harder variation, more time or slower reps') }
   if (short && missedTwice && hasKg && lastKg > 0) { const d = stepDown(set, ex, lastKg); if (d < lastKg) return R('reset', d, lo, 'Missed reps two sessions running: about 10% lighter, then build back up') }
@@ -489,7 +492,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('get_next_targets', {
     title: 'Read next gym targets',
-    description: 'For a date, the weight and reps the app will suggest for every exercise of that day\'s gym session, worked out by Runset\'s fixed progression rules (rule: first, up, up2, reps, hold, reset, light, back, top-of-rack, stalled). Do not override these numbers; act only on "stalled" (swap the exercise or change its rep range) or on pain, recovery or the user\'s request.',
+    description: 'For a date, the weight and reps the app will suggest for every exercise of that day\'s gym session, worked out by Runset\'s fixed progression rules (rule: first, up, up2, reps, hold, reset, light, back, bigjump, top-of-rack, stalled). Do not override these numbers; act only on "stalled" (swap the exercise or change its rep range) or on pain, recovery or the user\'s request.',
     inputSchema: { date: isoDate, session_key: z.string().max(8).optional().describe('Defaults to the gym session planned that day') },
     annotations: { readOnlyHint: true },
   }, async (a) => {
