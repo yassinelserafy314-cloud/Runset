@@ -49,7 +49,7 @@ B. No watch data (score is null). The check-in is information only; there is no 
 | Nothing filled in | Follow the plan. Do not guess tiredness. |
 | Energy 1, or sleep under 5 h | Offer a light day; make it light only if the user agrees or this is the second day in a row. |
 | Soreness 4-5 in a muscle | No heavy work for that muscle today: train other muscles or cut its sets (section 4D). |
-| Pain 2-3 in an area | Section 9B. |
+| Pain 2-3 in an area | Section 9B. (Pain questions appear only for body parts the user flagged with "Something hurts?"; the check-in key is the body part, e.g. shoulder, knee, back.) |
 | Pain 4-5, or any red flag | Section 9A or 9C. |
 | Energy 1-2 on 3 of the last 5 days | Make the next hard session light and mention sleep and food once. |
 
