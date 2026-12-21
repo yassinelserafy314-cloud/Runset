@@ -15,7 +15,7 @@ const API_KEY = Deno.env.get('ANTHROPIC_API_KEY') || ''
 const MODEL = Deno.env.get('RUNSET_COACH_MODEL') || 'claude-haiku-5-5'
 const TZ = 'Africa/Cairo'
 const CHAT_PER_DAY = 30, RUNS_PER_DAY = 4, BUILDS_PER_DAY = 3, MAX_STEPS = 24
-const HIDDEN = new Set(['friends_board']) // needs the user's own sign-in; not useful for coaching
+const HIDDEN = new Set(['friends_board', 'coach_knowledge']) // friends_board needs the user's own sign-in; the knowledge file is already in the system prompt
 type Json = any
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
