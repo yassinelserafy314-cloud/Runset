@@ -136,7 +136,58 @@ function checkRunRamp(runs: Json[], days: number) {
   for (let i = 0; i < runs.length; i++) if (runTotal(runs[i]) > LIM.runMin) return `Week ${i + 1} run is over ${LIM.runMin} minutes.`
   return null
 }
-// ---------- exercise library (about 160 exercises with how-to videos; served with the app, cached) ----------
+
+// ---------- progression rules (mirror of suggest() in index.html; keep in step) ----------
+// 1 first time: start light. 2 lighter week or light day: same weight, one set fewer.
+// 3 every set at the top of the rep range and not rated hard: next weight step, back to the bottom of the range
+//   (every set 3+ reps past the range and rated easy: two steps).
+// 4 every set in range: same weight, one more rep. 5 a set under the range: same weight; under the range two
+//   sessions running at the same weight: reset to the next step down (about 10%). 6 three sessions at one weight
+//   with no more total reps: stalled (the coach may swap the exercise or change the rep range).
+const EQ_INC: Json = { db: 2.5, kb: 4, bb: 2.5, cable: 2.5, machine: 5 }
+function eqKind(ex: Json) { const n = (ex.name + ' ' + ex.id).toLowerCase()
+  if (/kettlebell|kb-/.test(n)) return 'kb'; if (/dumbbell|db-|\bdb\b|goblet/.test(n)) return 'db'
+  if (/barbell|bb-|ez-bar|landmine|trap bar|deadlift|bench press|back squat|front squat|hip thrust|good morning/.test(n)) return 'bb'
+  if (/cable|pulldown|pushdown|face pull|pallof|chop/.test(n)) return 'cable'; if (/machine|leg press|leg curl|leg extension|pec deck|hack/.test(n)) return 'machine'; return 'db' }
+const rnd4 = (v: number) => Math.round(v * 4) / 4
+function ladderOf(set: Json, k: string) { const a = (set?.weights || {})[k]; return Array.isArray(a) && a.length ? a.map(Number).filter((x: number) => x > 0).sort((x: number, y: number) => x - y) : null }
+function stepUp(set: Json, ex: Json, kg: number) { const k = eqKind(ex), L = ladderOf(set, k); if (L) { const n = L.find((x: number) => x > kg + .01); return n == null ? null : n } return rnd4(kg + EQ_INC[k]) }
+function stepDown(set: Json, ex: Json, kg: number) { const k = eqKind(ex), t = kg * .9, L = ladderOf(set, k); if (L) { const c = L.filter((x: number) => x < kg - .01); if (!c.length) return kg; return c.filter((x: number) => x <= t + .01).pop() ?? c[c.length - 1] } return Math.max(0, Math.min(rnd4(t), rnd4(kg - EQ_INC[k]))) }
+function parseTarget(ex: Json) { const t = String(ex.target || ''), f = ex.fields || [], unit = f.includes('sec') ? 'sec' : f.includes('reps') ? 'reps' : null
+  if (!unit || /max/i.test(t)) return { unit, lo: null as number | null, hi: null as number | null }
+  const r = t.match(/(\d+)\s*[–-]\s*(\d+)/); if (r) return { unit, lo: +r[1], hi: +r[2] }
+  const n = t.match(/(\d+)/); return n ? { unit, lo: +n[1], hi: +n[1] } : { unit, lo: null, hi: null } }
+function weekCfgOf(c: Json, date: string) { const W = c.weeks || [{}], w = Math.floor(diff(c.start, date) / 7), b = W[Math.min(Math.max(w, 0), W.length - 1)] || {}
+  if (((c.overrides || {})[date] || {}).light && !b.deload) return { ...b, deload: true, light: true, rir: Math.min(5, (+b.rir || 2) + 1) }; return b }
+function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<string, Json>) {
+  const { unit, lo, hi } = parseTarget(ex), hasKg = (ex.fields || []).includes('kg'), wc = weekCfgOf(c, date)
+  const H: Json[] = []; Object.keys(logs).filter(k => k < date).sort().reverse().some(k => { const g = logs[k].gym, a = g?.sets?.[ex.id]
+    if (a && a.some((x: Json) => x && x.done) && !((c.overrides || {})[k] || {}).light) H.push({ date: k, sets: a.filter((x: Json) => x && x.done), feel: g.feel?.[ex.id] || null }); return H.length >= 3 })
+  const sets = wc.deload ? Math.max(1, (ex.sets || 3) - 1) : ex.sets
+  if (!H.length) return { exercise: ex.name, sets, target: ex.target, rule: 'first', next: 'First time: start light and leave the reps in reserve shown for the week' }
+  const val = (x: Json) => unit === 'sec' ? +x.sec || 0 : +x.reps || 0, kgOf = (p: Json) => hasKg ? Math.max(0, ...p.sets.map((x: Json) => +x.kg || 0)) : 0
+  const last = H[0], lastKg = kgOf(last), vals = last.sets.map(val), minV = Math.min(...vals), feel = last.feel
+  const lastTxt = last.sets.map((x: Json) => (x.kg ? x.kg + '×' : '') + (x.reps || (x.sec ? x.sec + 's' : ''))).join(', ')
+  const base = { exercise: ex.name, sets, target: ex.target, last: `${last.date}: ${lastTxt}${feel ? ' (' + feel + ')' : ''}` }
+  const R = (rule: string, kg: number | null, v: number | null, why: string) => ({ ...base, rule, next_kg: kg || null, next_reps_or_sec: v, why })
+  if (lo == null) return R('open', lastKg, null, 'No fixed range: beat last time if it feels good')
+  if (wc.deload) return R('light', lastKg, Math.min(Math.max(minV, lo), hi!), 'Lighter week or light day: same weight, one set fewer')
+  const allTop = vals.every((v: number) => v >= hi!), short = vals.some((v: number) => v < lo)
+  const easyOk = feel === 'easy' || ((+wc.rir || 2) <= 2 && feel !== 'hard')
+  const missedTwice = H.length >= 2 && kgOf(H[0]) === kgOf(H[1]) && H.slice(0, 2).every(p => p.sets.some((x: Json) => val(x) < lo))
+  const tot = (p: Json) => p.sets.reduce((a: number, x: Json) => a + val(x), 0)
+  const stalled = H.length >= 3 && H.every(p => kgOf(p) === lastKg) && tot(H[0]) <= tot(H[2])
+  if (allTop && easyOk) { if (hasKg && lastKg > 0) { const nx = stepUp(set, ex, lastKg); if (nx == null) return R('top-of-rack', lastKg, hi, 'Already at their heaviest weight: slower lowering or more reps')
+      const n2 = vals.every((v: number) => v >= hi! + 3) && feel === 'easy' ? stepUp(set, ex, nx) : null
+      return n2 != null ? R('up2', n2, lo, 'Far past the range and easy: two weight steps') : R('up', nx, lo, 'Hit every rep: next weight step') }
+    return R('up', lastKg, unit === 'sec' ? hi! + 5 : hi, 'Hit every rep: harder variation, more time or slower reps') }
+  if (short && missedTwice && hasKg && lastKg > 0) { const d = stepDown(set, ex, lastKg); if (d < lastKg) return R('reset', d, lo, 'Missed reps two sessions running: about 10% lighter, then build back up') }
+  const st = stalled ? 'stalled' : ''
+  if (allTop) return R(st || 'hold', lastKg, hi, feel === 'hard' ? 'Felt hard: same weight, own the reps' : 'Same weight until it is rated easy')
+  if (short) return R(st || 'hold', lastKg, lo, 'Same weight, aim for the bottom of the range on every set')
+  return R(st || 'reps', lastKg, Math.min(hi!, minV + 1), 'Same weight, one more rep')
+}
+// ---------- exercise library (about 280 exercises with how-to videos; served with the app, cached) ----------
 const PATTERNS = ['squat', 'hinge', 'lunge', 'glute', 'hamcurl', 'quadiso', 'calf', 'hpush', 'vpush', 'hpull', 'vpull', 'fly', 'latraise', 'reardelt', 'cuff', 'biceps', 'triceps', 'antiext', 'antirot', 'antilat', 'flex', 'carry', 'power', 'adductor', 'abductor'] as const
 const EQUIP = ['bw', 'db', 'kb', 'bb', 'cable', 'machine', 'band', 'bench', 'bar', 'rings', 'box', 'landmine', 'ball', 'wheel', 'sled', 'mb'] as const
 let LIB: Json[] | null = null, LIB_AT = 0
@@ -164,7 +215,7 @@ function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<
 // ---------- the server ----------
 export function makeServer(sb: SupabaseClient, uid: string) {
   const server = new McpServer({ name: 'runset', version: '1.0.0' }, {
-    instructions: `Runset is the user's training app (${APP_URL}). You act as their coach. Read with get_overview before changing anything. Dates are YYYY-MM-DD in the user's local time. Program edits apply immediately in their app. Limits: sets 1–12, reps up to 100, rest up to 10 min, gym sessions up to 3 hours, runs up to 4 hours, weekly running time should rise by no more than about 10% week to week. A run on a day that also has gym or a sport is automatically shortened to about 60% in the app (marked "short run" in the plan); that is intended, not a missed or reduced run, so judge run progression on the full runs. You cannot delete history, change sharing settings, or add friends. When coaching on your own: read coach_journal first and follow its lessons, call coach_start before changing the plan, and record_decision after, with an expected result and review date. Grade due decisions with review_decision.`,
+    instructions: `Runset is the user's training app (${APP_URL}). You act as their coach. Read with get_overview before changing anything. Dates are YYYY-MM-DD in the user's local time. Program edits apply immediately in their app. Limits: sets 1–12, reps up to 100, rest up to 10 min, gym sessions up to 3 hours, runs up to 4 hours, weekly running time should rise by no more than about 10% week to week. Gym weights and reps progress by fixed rules in the app (see get_next_targets); do not override them except for a stalled exercise, pain, recovery or a user request. A run on a day that also has gym or a sport is automatically shortened to about 60% in the app (marked "short run" in the plan); that is intended, not a missed or reduced run, so judge run progression on the full runs. You cannot delete history, change sharing settings, or add friends. When coaching on your own: read coach_journal first and follow its lessons, call coach_start before changing the plan, and record_decision after, with an expected result and review date. Grade due decisions with review_decision.`,
   })
 
   server.registerTool('get_overview', {
@@ -364,7 +415,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('find_exercises', {
     title: 'Find exercises',
-    description: 'Search the Runset exercise library (about 160 exercises, each with a how-to video in the app). Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).',
+    description: 'Search the Runset exercise library (about 280 exercises; most have a how-to video in the app, has_video says which, and they are listed first). Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).',
     inputSchema: {
       patterns: z.array(z.enum(PATTERNS)).max(10).optional().describe('Movement patterns to include; omit for all'),
       equipment: z.array(z.enum(EQUIP)).max(16).optional().describe('Equipment the user has. Only exercises they can do with it are returned. Bodyweight is always included. Omit for a full gym.'),
@@ -383,7 +434,23 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const rows = L.filter((x: Json) => (!a.patterns || a.patterns.includes(x.pattern)) && x.level <= a.max_level && !ex.has(String(x.name).toLowerCase())
       && x.equip.some((opt: string[]) => opt.every(e => have.has(e))) && a.protect.every((p: string) => x[flag[p]])
       && (!a.muscles || x.muscles.some((m: string) => (a.muscles as string[]).includes(m))) && (a.unilateral === undefined || !!x.unilateral === a.unilateral))
-    return ok({ found: rows.length, showing: Math.min(rows.length, a.limit), exercises: rows.slice(0, a.limit).map((x: Json) => ({ name: x.name, pattern: x.pattern, level: x.level, equipment: x.equip.map((o: string[]) => o.join('+')).join(' or '), muscles: x.muscles, friendly_to: ['shoulder', 'knee', 'back'].filter(p => x[flag[p]]), one_side: !!x.unilateral, cue: x.cue })) })
+    rows.sort((p: Json, q: Json) => (q.video ? 1 : 0) - (p.video ? 1 : 0))
+    return ok({ found: rows.length, showing: Math.min(rows.length, a.limit), exercises: rows.slice(0, a.limit).map((x: Json) => ({ name: x.name, pattern: x.pattern, level: x.level, has_video: !!x.video, equipment: x.equip.map((o: string[]) => o.join('+')).join(' or '), muscles: x.muscles, friendly_to: ['shoulder', 'knee', 'back'].filter(p => x[flag[p]]), one_side: !!x.unilateral, cue: x.cue })) })
+  })
+
+
+  server.registerTool('get_next_targets', {
+    title: 'Read next gym targets',
+    description: 'For a date, the weight and reps the app will suggest for every exercise of that day\'s gym session, worked out by Runset\'s fixed progression rules (rule: first, up, up2, reps, hold, reset, light, top-of-rack, stalled). Do not override these numbers; act only on "stalled" (swap the exercise or change its rep range) or on pain, recovery or the user\'s request.',
+    inputSchema: { date: isoDate, session_key: z.string().max(8).optional().describe('Defaults to the gym session planned that day') },
+    annotations: { readOnlyHint: true },
+  }, async (a) => {
+    const { c, set } = await load(sb, uid); if (!c.start) return fail('No program yet.')
+    const key = a.session_key || planRaw(c, set, a.date).find(p => p.kind === 'gym')?.session_key
+    const sess = key && c.sessions?.[key]; if (!sess) return ok('No gym session on that date.')
+    const r = await sb.from('logs').select('day,data').eq('user_id', uid).gte('day', addD(a.date, -120)).lt('day', a.date); if (r.error) throw new Error(r.error.message)
+    const logs: Record<string, Json> = {}; (r.data || []).forEach((x: Json) => { logs[x.day] = x.data })
+    return ok({ date: a.date, session: sess.name, my_weights: set.weights || null, exercises: (sess.exercises || []).map((e: Json) => nextTarget(c, set, e, a.date, logs)) })
   })
 
   server.registerTool('get_recovery', {

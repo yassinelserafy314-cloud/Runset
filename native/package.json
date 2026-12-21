@@ -1,0 +1,22 @@
+{
+  "name": "runset-native",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Runset iPhone and Android app: a native shell around runset.fit with Apple Health / Health Connect.",
+  "scripts": {
+    "add:ios": "npx cap add ios",
+    "add:android": "npx cap add android",
+    "sync": "npx cap sync",
+    "ios": "npx cap open ios",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capgo/capacitor-health": "^8.7.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

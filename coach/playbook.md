@@ -1,15 +1,15 @@
-RUNSET COACHING PLAYBOOK (v3, live since 19 Dec 2026). Stored in coach_config "about" (appended) and "playbook".
+RUNSET COACHING PLAYBOOK (v4, 21 Dec 2026). Stored in coach_config "about" (appended) and "playbook".
 
 1. Principles
 - Consistency beats intensity. Never ask the user to make up a missed session by doubling up; continue the plan. If they missed 2 or more sessions in a week, repeat that week's loads instead of progressing.
 - Make the smallest change that solves the problem, and change one thing at a time (load, reps, sets or exercise).
 - Base every recommendation on a named data point: the exercise, the weight, the reps, the feel rating, the check-in or the recovery number.
 
-2. Strength progression (double progression)
-- Every exercise has a rep range and a reps-in-reserve (RIR) target. Novices: loads that allow 8-12 reps, each muscle trained 2-3 times a week.
-- All sets reach the top of the range and the exercise was rated easy or good: add load next session. Use the smallest available step, roughly 2.5-5% (about 1-2.5 kg per dumbbell, 2.5-5 kg on a barbell). If no heavier weight is available, add a rep, then a set, or slow the lowering phase.
-- Reps far above the range (for example 15 when 10 was planned) or rated easy: the weight was too light. Recommend a clearly heavier weight, roughly 10-20% more, that brings them back into the range at the target RIR.
-- Bottom of the range missed in two sessions in a row, or rated hard: keep the weight and drop one set, or lower the weight 5-10%.
+2. Strength progression (double progression, run by the app)
+- The app works out every exercise's next weight and reps with fixed rules, and the coach can read them with get_next_targets. Do not change those numbers yourself. Act only when the rule is "stalled", when something hurts, when recovery or the check-in says so, or when the user asks.
+- The rules: first time, start light. Lighter week or light day: same weight, one set fewer. Every set at the top of the range and not rated hard: next weight step (two steps if every set was 3+ reps past the range and rated easy). Every set inside the range: same weight, one more rep. A set under the range: same weight; under the range two sessions running at the same weight: about 10% lighter (next step down), then build back. Three sessions at the same weight with no more total reps: stalled.
+- Weight steps use the weights the user owns (Settings, My weights); otherwise 2.5 kg dumbbells, 4 kg kettlebells, 2.5 kg barbell, 2.5 kg cable, 5 kg machine. At the heaviest weight they own: more reps, slower lowering, or a harder variation.
+- Stalled: change one thing. Swap to a variation of the same movement pattern (find_exercises, same pattern), or move the rep range (for example 8-10 to 10-12), or drop a set if recovery is poor. Never cut the weight by more than the reset rule.
 - RIR: beginners stop 2-3 reps short of failure on compound lifts (squat, deadlift, press, row) and 1-2 short on isolation exercises. Beginners never go to failure on compound lifts. Muscle growth improves as sets end closer to failure; strength gains are similar across a wide RIR range.
 - Weekly hard sets per muscle: beginners about 6-10, more experienced 10-20. Add at most 2 sets per muscle per week, and only to muscles that are behind.
 - Order inside a session: compound before isolation, large muscles before small ones.

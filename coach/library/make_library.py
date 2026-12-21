@@ -174,10 +174,133 @@ adductor-machine|Hip adduction machine|adductor|machine|1|glutes|sbk|Squeeze the
 banded-lateral-walk|Banded lateral walk|abductor|band|1|glutes|sbk|Band around the knees, half squat, small steps sideways.
 clamshell|Clamshell|abductor|band|bw|1|glutes|sbk|Lie on your side, knees bent, open the top knee.
 abductor-machine|Hip abduction machine|abductor|machine|1|glutes|sbk|Push the pads apart, pause, return slowly.
+# ---- added Dec 2026: gaps filled using the public-domain free-exercise-db catalogue as a checklist (names, muscles, equipment); cues written for Runset ----
+kb-front-squat|Double kettlebell front squat|squat|kb|2|quads,glutes,core|k|Bells in the rack position, elbows in, sit straight down.
+sumo-squat|Dumbbell sumo squat|squat|db|kb|1|quads,glutes|kb|Wide stance, toes out, weight hangs between the legs, knees push out.
+zercher-squat|Zercher squat|squat|bb|3|quads,glutes,upperback,core|k|Bar in the crooks of the elbows, stay tall, sit down between the heels.
+landmine-squat|Landmine squat|squat|landmine|1|quads,glutes|kb|Hold the bar end at your chest, lean into it slightly, sit down and stand.
+band-squat|Banded squat|squat|band|1|quads,glutes|kb|Stand on the band, ends at the shoulders, squat to a comfortable depth.
+bb-box-squat|Barbell box squat|squat|bb+box|2|quads,glutes,hamstrings|k|Sit back to the box, pause without relaxing, drive up.
+sumo-deadlift|Sumo deadlift|hinge|bb|kb|2|glutes,quads,hamstrings|k|Wide stance, hands inside the knees, chest up, push the floor apart.
+kb-sl-deadlift|Single-leg kettlebell deadlift|hinge|kb|1|hamstrings,glutes,core|kbu|Bell in the opposite hand, hinge on one leg, hips square.
+landmine-rdl|Landmine Romanian deadlift|hinge|landmine|1|hamstrings,glutes|ku|Hold the bar end, hips back, flat back, stand tall.
+band-good-morning|Band good morning|hinge|band|1|hamstrings,lowerback,glutes|k|Band under the feet and behind the neck, hinge with a flat back.
+reverse-hyper|Reverse hyperextension|hinge|bench|machine|ball|1|glutes,hamstrings,lowerback|k|Chest on the bench, legs hang, lift them to body height, lower slowly.
+kb-clean|Kettlebell clean|power|kb|2|glutes,hamstrings,upperback|k|Hike back, drive the hips, let the bell roll onto the forearm softly.
+kb-snatch|Kettlebell snatch|power|kb|3|glutes,hamstrings,shoulders|k|Hike back, hips snap, punch the hand up as the bell floats overhead.
+mb-chest-pass|Medicine ball chest pass|power|mb|1|chest,triceps,shoulders|bk|Throw the ball hard from the chest into a wall, catch, repeat.
+mb-overhead-throw|Medicine ball overhead throw|power|mb|1|lats,core,shoulders|k|Ball overhead, step and throw it down into the wall with the whole body.
+mb-scoop-toss|Medicine ball scoop toss|power|mb|2|glutes,core,obliques|k|Side-on to the wall, load the back hip, rotate and scoop the ball into the wall.
+mb-shot-put|Medicine ball shot put|power|mb|2|chest,shoulders,obliques|ku|Ball at the shoulder, rotate from the back hip and push it into the wall.
+skater-jump|Skater jump|power|bw|1|glutes,quads|bu|Jump sideways from one leg to the other, land softly and hold for a second.
+lateral-box-jump|Lateral box jump|power|box|2|quads,glutes,calves|b|Stand beside the box, jump up sideways, step down.
+tuck-jump|Tuck jump|power|bw|2|quads,calves,core|b|Jump high, bring the knees to the chest, land soft and quiet.
+pogo-hop|Pogo hops|power|bw|1|calves|b|Stiff ankles, quick small bounces off the balls of the feet.
+split-jump|Split squat jump|power|bw|2|quads,glutes|bu|From a split stance, jump and switch legs in the air, land soft.
+plyo-pushup|Plyometric push-up|power|bw|3|chest,triceps,shoulders|bk|Push hard enough for the hands to leave the floor, land with soft elbows.
+med-ball-lateral-throw|Medicine ball lateral wall throw|power|mb|1|obliques,core|ku|Side-on, rotate from the hips and throw the ball into the wall, catch and repeat.
+kb-goblet-lunge|Goblet reverse lunge|lunge|kb|db|1|quads,glutes,core|bu|Hold the weight at the chest, step back, back knee down softly.
+deficit-reverse-lunge|Deficit reverse lunge|lunge|box|box+db|2|glutes,quads|bu|Front foot on a low step, step back into a deeper lunge.
+landmine-reverse-lunge|Landmine reverse lunge|lunge|landmine|1|quads,glutes|bu|Hold the bar end at the chest, step back, drive up through the front foot.
+bb-reverse-lunge|Barbell reverse lunge|lunge|bb|2|quads,glutes|bu|Bar on the upper back, step back, stay tall.
+step-down|Heel tap step-down|lunge|box|1|quads|bu|Stand on the step, lower the other heel to the floor slowly, knee over toes.
+rings-split-squat|Assisted split squat (rings or band)|lunge|rings|band|1|quads,glutes|bu|Hold the straps lightly for balance, lower straight down.
+skater-squat|Skater squat|lunge|bw|db|3|quads,glutes|bu|On one leg, lower the back knee toward the floor behind you.
+band-glute-bridge|Banded glute bridge|glute|band|1|glutes|kb|Band above the knees, push the knees out as you bridge up.
+ball-glute-bridge|Stability ball glute bridge|glute|ball|1|glutes,hamstrings|kb|Shoulders on the ball, lift the hips level, squeeze at the top.
+kb-hip-thrust|Kettlebell hip thrust|glute|kb+bench|1|glutes|kb|Bell on the hips, upper back on the bench, drive up and pause.
+glute-kickback|Cable glute kickback|glute|cable|band|1|glutes|kbu|Ankle strap on, small lean, kick back without arching.
+sl-ball-curl|Single-leg ball hamstring curl|hamcurl|ball|3|hamstrings,glutes|kbu|One heel on the ball, hips up, roll it in and out.
+band-leg-curl|Band leg curl|hamcurl|band|1|hamstrings|kb|Lie face down, band around the ankle, curl the heel to the glutes.
+sl-leg-extension|Single-leg leg extension|quadiso|machine|1|quads|bu|One leg at a time, lift to straight, lower slowly.
+band-leg-extension|Band leg extension|quadiso|band|1|quads|b|Seated, band around the ankle, straighten the knee, lower slowly.
+bb-calf-raise|Barbell calf raise|calf|bb|2|calves|k|Bar on the back, balls of the feet on a plate, full range.
+leg-press-calf|Calf press on the leg press|calf|machine|1|calves|kb|Balls of the feet at the bottom of the plate, press through the toes.
+db-shoulder-press-1arm|One-arm dumbbell shoulder press|vpush|db|1|shoulders,triceps,core|bu|Standing, press one dumbbell overhead, ribs down, no lean.
+kb-press|Kettlebell overhead press|vpush|kb|2|shoulders,triceps|b|Bell in the rack, elbow under the wrist, press straight up.
+kb-push-press|Kettlebell push press|vpush|kb|2|shoulders,triceps,quads|b|Small knee dip, drive with the legs, press the bell up.
+landmine-press-standing|Standing landmine press|vpush|landmine|1|shoulders,chest,triceps|sb|Staggered stance, press the bar end up and forward.
+cable-shoulder-press|Cable shoulder press|vpush|cable|1|shoulders,triceps|sbk|Handles at the shoulders, press up, keep the ribs down.
+band-shoulder-press|Band shoulder press|vpush|band|1|shoulders,triceps|sbk|Stand on the band, press up overhead.
+z-press|Seated dumbbell Z press|vpush|db|3|shoulders,triceps,core|k|Sit on the floor legs straight, press overhead without leaning back.
+decline-pushup|Decline push-up|hpush|bench|box|2|chest,shoulders,triceps|bk|Feet on a bench, straight body, lower the chest to the floor.
+ring-pushup|Ring push-up|hpush|rings|2|chest,triceps,core|bk|Rings near the floor, body straight, press up and turn the rings out.
+deficit-pushup|Deficit push-up|hpush|bw|2|chest,triceps|bk|Hands on two plates or dumbbells, lower below hand height.
+db-close-press|Close-grip dumbbell press|hpush|db+bench|1|triceps,chest|sbk|Dumbbells touching, elbows tucked, press up together.
+landmine-chest-press|Landmine chest press|hpush|landmine|1|chest,triceps,shoulders|sbk|Hold the bar end with both hands at the chest, press forward and up.
+band-pushup|Banded push-up|hpush|band|2|chest,triceps|bk|Band across the back under the hands, push up against it.
+decline-db-press|Decline dumbbell press|hpush|db+bench|2|chest,triceps|bk|Slight decline, lower to the lower chest, press up.
+bb-row-underhand|Underhand barbell row|hpull|bb|2|lats,upperback,biceps|k|Palms up, hinge, pull the bar to the belly.
+kb-row|Kettlebell row|hpull|kb|kb+bench|1|lats,upperback|bku|Hand on a bench, pull the bell to the hip.
+seal-row|Seal row|hpull|db+bench|bb+bench|2|upperback,lats|bk|Lie face down on a raised bench, row without the chest leaving it.
+t-bar-row|T-bar row|hpull|landmine|machine|2|upperback,lats|k|Straddle the bar, hinge, pull the handle to the chest.
+cable-row-wide|Wide-grip cable row|hpull|cable|1|upperback,reardelts|bk|Wide bar, pull to the lower chest, squeeze the shoulder blades.
+high-cable-row|Kneeling high cable row|hpull|cable|1|lats,upperback|bk|Kneel, pull the handles from high down to the chest.
+feet-elevated-ring-row|Feet-elevated ring row|hpull|rings+box|2|upperback,lats,biceps|bk|Feet on a box, body straight, pull the chest to the rings.
+ez-bar-row|EZ-bar row|hpull|bb|2|upperback,lats|k|Hinge, flat back, pull the bar to the lower ribs.
+ring-pullup|Ring pull-up|vpull|rings|3|lats,biceps,upperback|bk|Hang from the rings, pull up as the rings turn naturally.
+chinup-band|Band-assisted chin-up|vpull|bar+band|1|lats,biceps|bk|Palms toward you, band under the knees, chest to the bar.
+kneeling-pulldown|Half-kneeling one-arm pulldown|vpull|cable|1|lats|bku|Kneel, pull the handle down to the side of the chest.
+band-pulldown|Band lat pulldown|vpull|band+bar|band|1|lats|bk|Band anchored high, pull it down to the chest, elbows to the ribs.
+ez-pulldown|Close-grip lat pulldown|vpull|cable|machine|1|lats,biceps|bk|Close or V-bar grip, pull to the upper chest, lean back slightly.
+cable-pullover|Rope cable pullover|vpull|cable|1|lats|bk|Arms nearly straight, pull the rope from overhead to the thighs.
+incline-db-fly|Incline dumbbell fly|fly|db+bench|1|chest,shoulders|bk|Bench at 30 degrees, soft elbows, open wide and squeeze up.
+low-cable-fly|Low-to-high cable fly|fly|cable|1|chest,shoulders|bk|Handles low, sweep up and together to chest height.
+ring-fly|Ring fly|fly|rings|3|chest,core|bk|Rings low, body straight, open the arms slowly and squeeze back.
+cable-y-raise|Cable Y raise|latraise|cable|1|shoulders,upperback|sbk|Cross the cables, lift up and out into a Y.
+lu-raise|Lu raise|latraise|db|2|shoulders|bk|Light dumbbells, raise to the side and keep going overhead.
+db-upright-row|Dumbbell high pull|latraise|db|kb|2|shoulders,upperback|bk|Pull the weights up to chest height, elbows lead.
+cable-rear-delt-fly|Cable rear delt fly|reardelt|cable|1|reardelts,upperback|sbk|Cross the cables, pull them back and apart at shoulder height.
+band-face-pull|Band face pull|reardelt|band|1|reardelts,upperback|sbk|Band at face height, pull to the eyes, thumbs back.
+prone-w-raise|Prone W raise|reardelt|bench|db+bench|1|upperback,reardelts|sbk|Chest on an incline bench, squeeze the elbows down and back into a W.
+band-external-rotation|Band external rotation|cuff|band|1|shoulders|sbku|Elbow at the side on a towel, rotate the hand out against the band.
+cable-internal-rotation|Cable internal rotation|cuff|cable|band|1|shoulders|sbku|Elbow at the side, rotate the hand in across the belly.
+er-90|External rotation at 90 degrees|cuff|band|cable|db|2|shoulders|sbku|Elbow at shoulder height, rotate the hand up slowly.
+scap-pullup|Scapular pull-up|cuff|bar|1|lats,upperback|sbk|Hang with straight arms, pull the shoulder blades down, hold, relax.
+db-scaption|Dumbbell scaption|cuff|db|1|shoulders,upperback|bk|Thumbs up, raise the arms in a slight V to shoulder height.
+kb-bottoms-up-press|Bottoms-up kettlebell press|cuff|kb|3|shoulders,forearms,core|bu|Hold the bell upside down, keep it steady and press up.
+ez-curl|EZ-bar curl|biceps|bb|1|biceps,forearms|bk|Elbows by the sides, curl up, lower slowly.
+concentration-curl|Concentration curl|biceps|db|1|biceps|bku|Seated, elbow on the inner thigh, curl and squeeze.
+zottman-curl|Zottman curl|biceps|db|2|biceps,forearms|bk|Curl up palms up, turn palms down at the top, lower slowly.
+rope-hammer-curl|Rope hammer curl|biceps|cable|1|biceps,forearms|bk|Rope on a low cable, palms facing, curl up.
+spider-curl|Spider curl|biceps|db+bench|2|biceps|bk|Chest on an incline bench, arms hang, curl without swinging.
+reverse-curl|Reverse curl|biceps|bb|db|1|forearms,biceps|bk|Palms down, curl up slowly.
+ring-curl|Ring biceps curl|biceps|rings|2|biceps|bk|Lean back holding the rings, curl your body up to the hands.
+db-kickback|Dumbbell triceps kickback|triceps|db|1|triceps|bku|Hinge, upper arm by the side, straighten the elbow fully.
+ez-skull|EZ-bar skull crusher|triceps|bb+bench|2|triceps|bk|Lower the bar to the forehead, elbows still, press back up.
+rope-overhead-ext|Rope overhead triceps extension|triceps|cable|1|triceps|bk|Face away, rope behind the head, straighten the arms forward.
+ring-dip|Ring dip (assisted)|triceps|rings|rings+band|3|triceps,chest|bk|Hold the rings steady at the sides, lower slowly, press up.
+kb-overhead-ext|Kettlebell overhead triceps extension|triceps|kb|db|1|triceps|bk|Hold the bell by the horns overhead, lower behind the head, press up.
+band-overhead-ext|Band overhead triceps extension|triceps|band|1|triceps|bk|Band anchored low behind, straighten the arms overhead.
+ring-plank|Ring plank|antiext|rings|2|core|bk|Forearms in the rings, body straight, keep the rings still.
+ball-rollout|Stability ball rollout|antiext|ball|1|core|bk|Forearms on the ball, roll forward with a straight body, pull back.
+ring-fallout|Ring fallout|antiext|rings|3|core,lats|bk|Lean into the rings with straight arms, let them go forward, pull back.
+long-lever-plank|Long-lever plank|antiext|bw|2|core|bk|Elbows forward of the shoulders, squeeze everything tight.
+band-pallof-iso|Pallof hold|antirot|band|cable|1|core,obliques|bk|Press the handle out and hold, do not let it pull you round.
+landmine-rotation|Landmine rotation|antirot|landmine|2|obliques,core,shoulders|k|Arms long, move the bar end side to side by turning the hips.
+mb-russian-twist|Medicine ball Russian twist|antirot|mb|1|obliques,core|k|Lean back slightly, turn the ball side to side with the chest.
+single-arm-farmer-march|Suitcase march|antilat|db|kb|1|obliques,core|bku|Weight in one hand, march on the spot slowly without leaning.
+side-plank-reach|Side plank with reach-through|antilat|bw|2|obliques,core,shoulders|bku|From a side plank, thread the top arm under the body and back.
+cable-side-bend|Cable side bend|antilat|cable|db|1|obliques|ku|Stand side-on, bend away from the cable and come back tall.
+ball-pike|Stability ball pike|flex|ball|3|core,shoulders|bk|Feet on the ball in a push-up, lift the hips up into a pike.
+ball-knee-tuck|Stability ball knee tuck|flex|ball|2|core|bk|Feet on the ball in a push-up, pull the knees to the chest.
+hanging-leg-raise|Hanging leg raise|flex|bar|3|core|k|Hang still, lift straight legs to hip height or higher, lower slowly.
+ankle-weight-leg-raise|Weighted lying leg raise|flex|bw|2|core|k|Ankle weights on, lower the legs slowly, back stays down.
+v-up|V-up|flex|bw|2|core|k|Lift the legs and chest together, reach for the toes.
+cable-crunch-standing|Standing cable crunch|flex|cable|1|core|k|Rope from high, crunch the ribs down toward the hips.
+kb-rack-carry|Single kettlebell rack carry|carry|kb|1|core,obliques,shoulders|bku|Bell in the rack on one side, walk tall without leaning.
+overhead-carry|Overhead carry|carry|db|kb|2|shoulders,core|bku|Arm locked overhead, walk slowly with the ribs down.
+mb-bear-hug-carry|Medicine ball bear-hug carry|carry|mb|1|core,upperback|k|Hug the ball to the chest, walk tall.
+band-adduction|Band adduction|adductor|band|cable|1|glutes|kb|Band around the ankle, pull the leg across the body.
+adductor-squeeze|Adductor ball squeeze|adductor|ball|mb|1|glutes|kb|Lie on your back, knees bent, squeeze the ball hard and hold.
+band-hip-abduction|Seated banded abduction|abductor|band|1|glutes|kb|Band above the knees, push them apart, hold briefly.
+cable-abduction|Cable hip abduction|abductor|cable|band|1|glutes|kbu|Ankle strap on, lift the leg out to the side, lower slowly.
+side-lying-leg-raise|Side-lying leg raise|abductor|bw|1|glutes|kbu|Lie on your side, lift the top leg slightly back and up, no rolling.
 """
 
 lib = []
 for line in L.strip().split('\n'):
+    if line.startswith('#'): continue
     p = line.split('|')
     id_, name, pat = p[0], p[1], p[2]
     lv_i = next(i for i, x in enumerate(p) if i > 2 and x.isdigit())

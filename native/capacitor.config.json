@@ -1,0 +1,11 @@
+{
+  "appId": "fit.runset.app",
+  "appName": "Runset",
+  "webDir": "www",
+  "server": {
+    "url": "https://runset.fit",
+    "allowNavigation": ["runset.fit", "*.supabase.co", "www.youtube-nocookie.com", "www.youtube.com"]
+  },
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false }
+}
