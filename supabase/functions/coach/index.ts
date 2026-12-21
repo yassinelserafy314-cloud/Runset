@@ -125,7 +125,9 @@ const fill = (t: string, today: string) => t.replaceAll('{{today}}', today).repl
 async function consentOf(uid: string) {
   const s = await admin.from('settings').select('data').eq('user_id', uid).maybeSingle()
   const ai = s.data?.data?.ai
-  return { on: !!(ai && ai.on), name: s.data?.data?.name || null, profile: s.data?.data?.profile || null }
+  const pz = (s.data?.data?.pauses || []) as Json[]
+  return { on: !!(ai && ai.on), name: s.data?.data?.name || null, profile: s.data?.data?.profile || null,
+    paused: (d: string) => pz.some((p: Json) => p && p.from && p.from <= d && d <= (p.to || '9999-12-31')) }
 }
 async function logUsage(uid: string, kind: string, u: Json, steps: number) {
   await admin.from('coach_usage').insert({ user_id: uid, kind, model: MODEL, input_tokens: u.input, output_tokens: u.output, cache_read_tokens: u.cache_read, steps })
@@ -139,6 +141,7 @@ async function usedToday(uid: string, kind: string) {
 async function nightly(uid: string) {
   const c = await consentOf(uid); if (!c.on) return { skipped: 'ai coach off' }
   const today = localToday(), k = await prompts()
+  if (c.paused(today)) return { skipped: 'paused' } // sick or on a trip: no nightly changes
   const out = await runAgent(uid, (k.about || ABOUT) + profileText(c.profile), [{ role: 'user', content: k.nightly ? fill(k.nightly, today) : NIGHTLY(today) }])
   await logUsage(uid, 'nightly', out.usage, out.steps)
   return { summary: out.text, steps: out.steps }

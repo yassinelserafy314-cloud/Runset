@@ -10,7 +10,7 @@ type Json = any
 const localToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const pd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
 const addD = (s: string, n: number) => { const d = pd(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
-const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times']
+const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times', 'trip']
 
 function sportsOf(c: Json): Json[] {
   if (Array.isArray(c.sports)) return c.sports
@@ -20,6 +20,8 @@ function sportsOf(c: Json): Json[] {
 // Same rules as the app's plan(): one-off changes in settings.dayOv win, then program overrides, then the weekly pattern.
 function planned(c: Json, set: Json, date: string): string[] {
   if (!c?.start || date < c.start) return []
+  // Paused (sick or trip, settings.pauses): nothing planned, so it never counts as missed.
+  if (((set && set.pauses) || []).some((p: Json) => p && p.from && p.from <= date && date <= (p.to || '9999-12-31'))) return []
   const d = pd(date).getUTCDay(), ov = (c.overrides || {})[date] || {}, uo = ((set && set.dayOv) || {})[date] || {}
   const out: string[] = []
   const run = 'run' in uo ? uo.run : 'run' in ov ? ov.run : (c.runDays || []).includes(d)

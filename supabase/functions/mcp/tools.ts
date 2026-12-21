@@ -11,7 +11,7 @@ const APP_URL = 'https://runset.fit/'
 const LIM = { sets: [1, 12], reps: 100, rest: [0, 600], sessionMin: 180, runMin: 240, weeks: [1, 24] } as const
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const CORE = ['run', 'gym', 'task']
-const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times']
+const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times', 'trip']
 const RESERVED = ['run', 'gym', 'task', 'tasks', 'times', 'check', 'habits', 'water', 'date', 'desk', 'sports', 'mv', 'fr', 'moved', 'from']
 const MUSCLES = ['chest', 'shoulders', 'reardelts', 'triceps', 'biceps', 'forearms', 'lats', 'upperback', 'lowerback', 'core', 'obliques', 'glutes', 'quads', 'hamstrings', 'calves'] as const
 
@@ -26,16 +26,26 @@ const ok = (o: unknown) => ({ content: [{ type: 'text' as const, text: typeof o 
 const fail = (msg: string) => ({ isError: true, content: [{ type: 'text' as const, text: msg }] })
 
 // ---------- program helpers (mirror the app) ----------
+// Pause (sick or trip), set by the user in the app: settings.pauses = [{id, type, from, to|null}] (to null = until they tap I'm back).
+// Paused days have no plan and never count as missed; the block week skips paused days; runs step back one week
+// per full week paused (at most 3 per pause). Same rules as the app's pauseOn/bwk/runBack.
+const pausesOf = (set: Json): Json[] => ((set && set.pauses) || []).filter((p: Json) => p && p.from)
+const pauseEnd = (p: Json) => p.to || '9999-12-31'
+export const pauseOn = (set: Json, date: string) => pausesOf(set).find(p => p.from <= date && date <= pauseEnd(p)) || null
+function pausedBefore(set: Json, date: string, from: string) { let n = 0; const e0 = addD(date, -1)
+  pausesOf(set).forEach(p => { const a = p.from > from ? p.from : from, e = pauseEnd(p) < e0 ? pauseEnd(p) : e0; if (a <= e) n += diff(a, e) + 1 }); return n }
+export const bwk = (c: Json, set: Json, date: string) => Math.floor((diff(c.start, date) - pausedBefore(set, date, c.start)) / 7)
+export const runBack = (c: Json, set: Json, date: string) => pausesOf(set).reduce((b: number, p: Json) => p.to && p.to < date && p.from >= c.start ? b + Math.min(3, Math.floor((diff(p.from, p.to) + 1) / 7)) : b, 0)
 function sportsOf(c: Json): Json[] {
   if (Array.isArray(c.sports)) return c.sports
   const d = c.tennisDays
   return d && d.length ? [{ id: 'tennis', name: 'Tennis', emoji: '🎾', days: d, time: '07:00', min: 90 }] : []
 }
-function runFor(c: Json, date: string) {
-  const w = Math.floor(diff(c.start, date) / 7), d = pd(date).getUTCDay()
+function runFor(c: Json, date: string, set: Json = {}) {
+  const w = bwk(c, set, date), d = pd(date).getUTCDay()
   if (c.boss && w === c.boss.week - 1 && d === c.boss.day) return { boss: true, ...c.boss }
   const runs = c.runs || []; if (!runs.length) return null
-  return runs[Math.min(Math.max(w, 0), runs.length - 1)]
+  return runs[Math.min(Math.max(w - runBack(c, set, date), 0), runs.length - 1)]
 }
 function runText(r: Json) {
   if (!r) return 'Run'
@@ -50,7 +60,7 @@ function estMin(sess: Json) { let s = 480; (sess.exercises || []).forEach((e: Js
 const weekStartOf = (d: string) => addD(d, -((pd(d).getUTCDay() + 6) % 7))
 const hasOther = (it: Json[]) => it.some(p => p.kind !== 'run' && p.kind !== 'task')
 function runIsShort(c: Json, set: Json, date: string) {
-  if (c.boss && Math.floor(diff(c.start, date) / 7) === c.boss.week - 1 && pd(date).getUTCDay() === c.boss.day) return false
+  if (c.boss && bwk(c, set, date) === c.boss.week - 1 && pd(date).getUTCDay() === c.boss.day) return false
   if (!hasOther(planRaw(c, set, date))) return false
   const ws = weekStartOf(date); let solo = false
   for (let i = 0; i < 7; i++) { const it = planRaw(c, set, addD(ws, i)); if (it.some(p => p.kind === 'run') && !hasOther(it)) { solo = true; break } }
@@ -62,12 +72,12 @@ function planFor(c: Json, set: Json, date: string) {
   return it
 }
 function planRaw(c: Json, set: Json, date: string) {
-  if (!c || !c.start || diff(c.start, date) < 0) return []
+  if (!c || !c.start || diff(c.start, date) < 0 || pauseOn(set, date)) return []
   const d = pd(date).getUTCDay(), ov = (c.overrides || {})[date] || {}, uo = ((set && set.dayOv) || {})[date] || {}
   const it: Json[] = []
   const run = 'run' in uo ? uo.run : 'run' in ov ? ov.run : (c.runDays || []).includes(d)
   const gym = 'gym' in ov ? ov.gym : (c.gymDays && c.gymDays[d])
-  if (run) it.push({ kind: 'run', name: runText(runFor(c, date)) })
+  if (run) it.push({ kind: 'run', name: runText(runFor(c, date, set)) })
   sportsOf(c).forEach(x => { const on = x.id in uo ? uo[x.id] : x.id in ov ? ov[x.id] : (x.days || []).includes(d); if (on) it.push({ kind: 'sport', sport_id: x.id, name: x.name }) })
   if (gym && c.sessions && c.sessions[gym]) it.push({ kind: 'gym', session_key: gym, name: c.sessions[gym].name })
   ;(ov.tasks || []).forEach((t: Json) => it.push({ kind: 'task', name: t.title }))
@@ -157,10 +167,10 @@ function parseTarget(ex: Json) { const t = String(ex.target || ''), f = ex.field
   if (!unit || /max/i.test(t)) return { unit, lo: null as number | null, hi: null as number | null }
   const r = t.match(/(\d+)\s*[–-]\s*(\d+)/); if (r) return { unit, lo: +r[1], hi: +r[2] }
   const n = t.match(/(\d+)/); return n ? { unit, lo: +n[1], hi: +n[1] } : { unit, lo: null, hi: null } }
-function weekCfgOf(c: Json, date: string) { const W = c.weeks || [{}], w = Math.floor(diff(c.start, date) / 7), b = W[Math.min(Math.max(w, 0), W.length - 1)] || {}
+function weekCfgOf(c: Json, date: string, set: Json = {}) { const W = c.weeks || [{}], w = bwk(c, set, date), b = W[Math.min(Math.max(w, 0), W.length - 1)] || {}
   if (((c.overrides || {})[date] || {}).light && !b.deload) return { ...b, deload: true, light: true, rir: Math.min(5, (+b.rir || 2) + 1) }; return b }
 function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<string, Json>) {
-  const { unit, lo, hi } = parseTarget(ex), hasKg = (ex.fields || []).includes('kg'), wc = weekCfgOf(c, date)
+  const { unit, lo, hi } = parseTarget(ex), hasKg = (ex.fields || []).includes('kg'), wc = weekCfgOf(c, date, set)
   const H: Json[] = []; Object.keys(logs).filter(k => k < date).sort().reverse().some(k => { const g = logs[k].gym, a = g?.sets?.[ex.id]
     if (a && a.some((x: Json) => x && x.done) && !((c.overrides || {})[k] || {}).light) H.push({ date: k, sets: a.filter((x: Json) => x && x.done), feel: g.feel?.[ex.id] || null }); return H.length >= 3 })
   const sets = wc.deload ? Math.max(1, (ex.sets || 3) - 1) : ex.sets
@@ -269,8 +279,8 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const logsR = await sb.from('logs').select('day,data').eq('user_id', uid).gte('day', addD(today, -14)).lte('day', addD(ws, 6)).order('day')
     if (logsR.error) throw new Error(logsR.error.message)
     const logs: Record<string, Json> = {}; (logsR.data || []).forEach((r: Json) => { logs[r.day] = r.data })
-    const week = Array.from({ length: 7 }, (_, i) => { const d = addD(ws, i); return { date: d, day: DOW[pd(d).getUTCDay()], items: planFor(c, set, d).map(p => ({ ...p, done: isDone(logs[d], p) })) } })
-    const w = Math.floor(diff(c.start, today) / 7)
+    const week = Array.from({ length: 7 }, (_, i) => { const d = addD(ws, i); return { date: d, day: DOW[pd(d).getUTCDay()], items: planFor(c, set, d).map(p => ({ ...p, done: isDone(logs[d], p) })), ...(pauseOn(set, d) ? { paused: pauseOn(set, d).type } : {}) } })
+    const w = bwk(c, set, today), pz = pausesOf(set).filter(p => pauseEnd(p) >= addD(today, -28))
     return ok({
       name: set.name || null, today, block: c.block, block_start: c.start, block_week: w + 1, weeks_in_block: (c.weeks || []).length,
       this_week_settings: (c.weeks || [])[Math.min(Math.max(w, 0), (c.weeks || []).length - 1)] || null,
@@ -281,6 +291,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       this_week: week,
       last_14_days: Object.entries(logs).filter(([d]) => d <= today).map(([d, l]) => ({ date: d, summary: summarizeLog(l, c) })).filter(x => x.summary),
       coach_note: c.coach || '',
+      pauses: pz.length ? pz.map(p => ({ type: p.type, from: p.from, to: p.to || 'until they tap I\'m back', active_today: !!(p.from <= today && today <= pauseEnd(p)) })) : undefined,
     })
   })
 
@@ -538,6 +549,8 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     for (let d = a.start; d <= a.end; d = addD(d, 1)) {
       const l = logs[d] || {}, row: Json = { date: d, day: DOW[pd(d).getUTCDay()], planned: planFor(c, set, d).map((p: Json) => p.name + (p.kind === 'gym' ? ' (gym)' : '')) }
       if ((c.overrides || {})[d]?.light) row.light_day = true
+      if (pauseOn(set, d)) row.paused = pauseOn(set, d).type
+      if (l.trip?.done) row.hotel_workout_done = true
       if (l.gym) row.gym = { session: c.sessions?.[l.gym.session]?.name || l.gym.session, finished: !!l.gym.done, exercises: Object.entries(l.gym.sets || {}).map(([id, arr]: [string, Json]) => ({ name: exName(id), sets: (arr || []).filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')), feel: l.gym.feel?.[id] || null })).filter((e: Json) => e.sets.length) }
       if (l.run) row.run = { done: !!l.run.done, km: l.run.km ?? null, min: l.run.min ?? null, effort: l.run.rpe ?? null, source: l.run.src || null }
       const sp: Json[] = []; for (const k in l) if (!NONSP.includes(k) && l[k] && typeof l[k] === 'object') sp.push({ sport: sportsOf(c).find(x => x.id === k)?.name || k, done: !!l[k].done, min: l[k].min ?? null, rating: l[k].rating ?? null, notes: l[k].focus || l[k].notes || null })

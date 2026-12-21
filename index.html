@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261221164549"></script>
-<script src="src/rs.js?v=20261221164549"></script>
-<script src="src/health.js?v=20261221164549"></script>
+<script src="vendor/supabase.js?v=20261221170100"></script>
+<script src="src/rs.js?v=20261221170100"></script>
+<script src="src/health.js?v=20261221170100"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -565,9 +565,20 @@ const S={cfg:null,cfgState:'loading',set:null,setReady:false,logs:{},date:today(
 
 /* ---------- program helpers ---------- */
 const wk=date=>S.cfg?Math.floor(diff(S.cfg.start,date)/7):0;
-const weekCfg=(w,date)=>{const W=S.cfg.weeks,b=W[Math.min(Math.max(w,0),W.length-1)];if(date&&((S.cfg.overrides||{})[date]||{}).light&&!b.deload)return{...b,deload:true,light:true,rir:Math.min(5,(+b.rir||2)+1)};return b};
+/* ---------- pause (sick or trip) ----------
+   settings.pauses = [{id, type:'sick'|'trip', from, to|null}]; to null = until "I'm back".
+   Paused days have no plan (never missed), the block is pushed back by the paused days,
+   and runs step back one week per full week paused (at most 3 per pause). */
+const pauses=()=>((S.set&&S.set.pauses)||[]).filter(p=>p&&p.from);
+const pauseEnd=p=>p.to||'9999-12-31';
+const pauseOn=date=>pauses().find(p=>p.from<=date&&date<=pauseEnd(p))||null;
+function pausedBefore(date,from){let n=0;const e0=addD(date,-1);pauses().forEach(p=>{const a=p.from>from?p.from:from,e=pauseEnd(p)<e0?pauseEnd(p):e0;if(a<=e)n+=diff(a,e)+1});return n}
+const bwk=date=>S.cfg?Math.floor((diff(S.cfg.start,date)-pausedBefore(date,S.cfg.start))/7):0;
+const runBack=date=>pauses().reduce((b,p)=>p.to&&p.to<date&&S.cfg&&p.from>=S.cfg.start?b+Math.min(3,Math.floor((diff(p.from,p.to)+1)/7)):b,0);
+const PZ={t:null};
+const weekCfg=(w,date)=>{if(date&&S.cfg)w=bwk(date);const W=S.cfg.weeks,b=W[Math.min(Math.max(w,0),W.length-1)];if(date&&((S.cfg.overrides||{})[date]||{}).light&&!b.deload)return{...b,deload:true,light:true,rir:Math.min(5,(+b.rir||2)+1)};return b};
 const CORE=['run','gym','task'];
-const NONSP=['gym','run','desk','tasks','check','habits','water','date','times'];
+const NONSP=['gym','run','desk','tasks','check','habits','water','date','times','trip'];
 function sports(){const c=S.cfg;if(!c)return[];if(Array.isArray(c.sports))return c.sports;
   const d=(S.set&&S.set.tennisDays)||c.tennisDays;return d&&d.length?[{id:'tennis',name:'Tennis',emoji:'🎾',days:d,time:toHM((c.times||{}).tennis)||'07:00',min:90}]:[]}
 const sportOf=id=>sports().find(x=>x.id===id)||{id,name:id==='tennis'?'Tennis':'Sport',emoji:id==='tennis'?'🎾':'🏅',days:[],min:60};
@@ -595,7 +606,7 @@ function undoSport(id,d){const uo=dayOv(d),mv=mvOf(uo,id),fr=frOf(uo,id);
   const p=ovPatch(d,id,null,'mv',null);const q=ovPatch(d,id,null,'fr',null);setDayOv(d,{...p,fr:q.fr,...(id==='tennis'?{from:null}:{})})}
 function shortDay(d){const x=pd(d);return DOW[x.getDay()].slice(0,3)+' '+x.getDate()+' '+MON[x.getMonth()]}
 function plan(date){
-  const c=S.cfg;if(!c||diff(c.start,date)<0)return[];
+  const c=S.cfg;if(!c||diff(c.start,date)<0||pauseOn(date))return[];
   const d=pd(date).getDay(),it=[],ov=(c.overrides||{})[date]||{};
   const uo=dayOv(date);
   const run='run' in uo?uo.run:'run' in ov?ov.run:(c.runDays||[]).includes(d);
@@ -608,9 +619,9 @@ function plan(date){
   return it;
 }
 function runFor(date){
-  const c=S.cfg,w=wk(date),d=pd(date).getDay();
+  const c=S.cfg,w=bwk(date),d=pd(date).getDay();
   if(c.boss&&w===c.boss.week-1&&d===c.boss.day)return{boss:true,...c.boss};
-  const r=c.runs[Math.min(Math.max(w,0),c.runs.length-1)],o=r.steady?{...r,reps:1,run:(+r.min||20)*60,walk:0}:r;
+  const r=c.runs[Math.min(Math.max(w-runBack(date),0),c.runs.length-1)],o=r.steady?{...r,reps:1,run:(+r.min||20)*60,walk:0}:r;
   if(!runIsShort(date))return o;
   // shared day: about 60% of the week's run (never under 10 min); the week's own plan and next week's build are untouched
   if(r.steady){const m=Math.min(+r.min||20,Math.max(10,Math.round((+r.min||20)*RUN_SHORT)));return{...o,min:m,run:m*60,short:true}}
@@ -623,7 +634,7 @@ const runDatesOfWeek=date=>{const ws=weekStartOf(date),a=[];for(let i=0;i<7;i++)
 const weekNoSolo=date=>{const a=runDatesOfWeek(date);return a.length>0&&a.every(runShared)};
 const runPick=date=>((S.set&&S.set.runFull)||{})[weekStartOf(date)];
 function runIsShort(date){
-  const c=S.cfg,w=wk(date),d=pd(date).getDay();
+  const c=S.cfg,w=bwk(date),d=pd(date).getDay();
   if(c.boss&&w===c.boss.week-1&&d===c.boss.day)return false;
   if(!runShared(date))return false;
   return !(weekNoSolo(date)&&runPick(date)===date)
@@ -661,7 +672,7 @@ function incFor(ex){return EQ_INC[eqKind(ex)]||2.5}
 function stepUp(ex,kg){const k=eqKind(ex),L=ladder(k);if(L){const n=L.find(x=>x>kg+.01);return n==null?null:n}return rnd(kg+EQ_INC[k])}
 function stepDown(ex,kg){const k=eqKind(ex),t=kg*.9,L=ladder(k);if(L){const c=L.filter(x=>x<kg-.01);if(!c.length)return kg;return c.filter(x=>x<=t+.01).pop()??c[c.length-1]}return Math.max(0,Math.min(rnd(t),rnd(kg-EQ_INC[k])))}
 const rnd=v=>Math.round(v*4)/4;
-function rsDebug(f){return f(S)} // used by the test scripts
+function rsDebug(f){return f(S,{today,addD,wk,bwk,runBack,plan,pauseOn,runFor,compute})} // used by the test scripts
 function perfHist(id,date,n){const out=[];Object.keys(S.logs).filter(k=>k<date).sort().reverse().some(k=>{const g=S.logs[k].gym,a=g&&g.sets&&g.sets[id];
   if(a&&a.some(x=>x&&x.done)&&!((S.cfg.overrides||{})[k]||{}).light)out.push({date:k,sets:a.filter(x=>x&&x.done),feel:g.feel&&g.feel[id]});return out.length>=n});return out}
 function progState(ex,date){const {unit,lo,hi}=parseTarget(ex),hasKg=(ex.fields||[]).includes('kg'),H=perfHist(ex.id,date,3);
@@ -887,6 +898,7 @@ function pupLine(){
   const o=S.o,t=today(),it=main(plan(t)),l=L(t),left=it.filter(p=>!isDone(l,p.k)),nm=S.set&&S.set.name;
   const lines=[];
   if(!S.cfg||diff(S.cfg.start,t)<0)lines.push('Training starts soon. I\'m stretching already.');
+  else if(pauseOn(t))lines.push(pauseOn(t).type==='trip'?'Enjoy the trip! I\'ll keep our streak warm.':'Get well soon. I\'ll be right here, resting with you.');
   else if(!it.length)lines.push('Rest day. Belly rubs count as recovery.','No training today. A walk together?');
   else if(!left.length)lines.push('We did everything today! Tail officially wagging.','Done for today'+(nm?', '+nm:'')+'. Proud of us.');
   else lines.push('Next up: '+itemName(left[0],t)+'. I\'ll be right here.','Let\'s get '+itemName(left[0],t).split(' ·')[0]+' done!');
@@ -931,6 +943,7 @@ function compute(){
       const km=+l.run.km||0;out.maxKm=Math.max(out.maxKm,km);out.runs.push({date,km,min:+l.run.min||0,rpe:l.run.rpe,boss:l.run.boss})}
     for(const k in l)if(!NONSP.includes(k)&&l[k]&&l[k].done){add('agi',80);out.n.sport++}
     if(l.desk&&l.desk.done){add('dis',20);out.n.desk++}
+    if(l.trip&&l.trip.done)add('str',40);
     for(const k in(l.tasks||{}))if(l.tasks[k])add('dis',20);
     if(l.check&&Object.keys(l.check).length)add('dis',10);
     const h=l.habits||{};for(const k in h)if(h[k])add('dis',10);
@@ -939,7 +952,7 @@ function compute(){
   const cur=wk(today());
   for(let w=0;w<=Math.max(cur,0);w++){
     const start=addD(c.start,7*w),W={w,start,planned:0,done:0,gym:0,run:0,sport:0,gymP:0,runP:0,sportP:0,desk:0,check:0,habit:0};
-    for(let i=0;i<7;i++){const d=addD(start,i),l=L(d);
+    for(let i=0;i<7;i++){const d=addD(start,i),l=L(d);if(pauseOn(d))W.paused=(W.paused||0)+1;
       main(plan(d)).forEach(p=>{const kk=isSp(p.k)?'sport':p.k;W.planned++;W[kk+'P']++;if(isDone(l,p.k)){W.done++;W[kk]++}});
       if(l.desk&&l.desk.done)W.desk++;
       if(l.check&&Object.keys(l.check).length)W.check++;
@@ -953,7 +966,7 @@ function compute(){
   }
   let streak=0,best=0,frz=0,run4=0;
   out.weeks.forEach((W,i)=>{
-    const past=i<cur;
+    const past=i<cur;if(W.paused&&!W.planned)return;
     if(W.hit){streak++;run4++;if(run4%4===0&&frz<2)frz++}
     else if(past){if(frz>0){frz--}else{streak=0;run4=0}}
     best=Math.max(best,streak);
@@ -1063,6 +1076,20 @@ function emptyState(){
 const kr=(k,t,next)=>`<div class="kr"><span class="kic k-${kcls(k)}">${ICON[k]||'<span class="emo">'+esc(sportOf(k).emoji||'🏅')+'</span>'}</span>${t}${next?'<span class="upnext">Up next</span>':''}</div>`;
 
 /* ---------- today ---------- */
+const TRIP_WO=[['Squats','3 × 15'],['Push-ups (knees are fine)','3 × 10'],['Reverse lunges','3 × 10 each leg'],['Glute bridges','3 × 15'],['Plank','3 × 30 sec']];
+function pauseCard(date,p,isToday){const trip=p.type==='trip',l=L(date),dn=!!(l.trip&&l.trip.done);
+  let h=`<div class="card item pzc"><h3>${trip?'✈️ Paused: enjoy the trip':'🤒 Paused: get well'}</h3><p class="mute" style="margin-top:6px">${trip?'Nothing is planned':'Rest and recover. Nothing is planned'}, your streak is safe, and your plan picks up where you left off${p.to?' on '+esc(shortDay(addD(p.to,1))):' when you’re back'}.</p>`;
+  if(isToday)h+=`<div class="row" style="margin-top:10px"><button class="btn acc sm" data-a="pzback">I’m back</button><a class="btn ghost sm" href="#settings">Edit pause</a></div>`;
+  h+='</div>';
+  if(trip)h+=`<div class="card item"><h3>Hotel workout <span class="mute" style="font-weight:600;font-size:14px">· optional, about 20 min</span></h3><ul class="agenda">${TRIP_WO.map(([n,r])=>`<li><div><b>${n}</b></div><span class="st">${r}</span></li>`).join('')}</ul><p class="mute" style="font-size:13px;margin:6px 0 0">No equipment. Skipping it costs nothing.</p><button class="btn ${dn?'ghost':'acc'} sm full" style="margin-top:10px" data-a="tripdone" data-d="${date}">${dn?'✓ Done (tap to undo)':'Mark as done'}</button></div>`;
+  return h}
+function pauseHTML(){const t=today(),cur=pauseOn(t),up=pauses().filter(p=>p.from>t).sort((a,b)=>a.from<b.from?-1:1),nm=p=>p.type==='trip'?'✈️ Trip':'🤒 Sick';
+  let h=`<div class="sec"><h2>Pause</h2></div><div class="card">`;
+  if(cur)h+=`<div class="srow"><div><b>${nm(cur)}: paused</b><small>Since ${esc(shortDay(cur.from))}${cur.to?' · until '+esc(shortDay(cur.to)):' · until you tap I’m back'}</small></div><button class="btn acc sm" data-a="pzback">I’m back</button></div>`;
+  up.forEach(p=>{h+=`<div class="srow"><div><b>${nm(p)}</b><small>${esc(shortDay(p.from))}${p.to?' to '+esc(shortDay(p.to)):' onwards'}</small></div><button class="btn ghost sm" data-a="pzdel" data-id="${esc(p.id)}">Cancel</button></div>`});
+  if(PZ.t)h+=`<div style="margin-top:6px"><b>${PZ.t==='trip'?'✈️ Going away':'🤒 Sick'}</b><div class="srow"><div><b>From</b></div><input type="date" id="pzfrom" min="${addD(t,-1)}" value="${t}" aria-label="Pause from"></div><div class="srow"><div><b>Until</b><small>Optional. Empty = until you tap I’m back</small></div><input type="date" id="pzto" min="${t}" aria-label="Pause until"></div><div class="row" style="margin-top:8px"><button class="btn acc sm" data-a="pzsave">Pause</button><button class="btn ghost sm" data-a="pzx">Cancel</button></div></div>`;
+  else if(!cur)h+=`<p class="mute" style="font-size:13px;margin:0 0 8px">Sick or away? Pausing keeps your streak and pup safe. Nothing counts as missed, and your plan picks up where you left off.</p><div class="row"><button class="btn ghost sm" data-a="pzopen" data-t="sick">🤒 I’m sick</button><button class="btn ghost sm" data-a="pzopen" data-t="trip">✈️ Going away</button></div>`;
+  return h+'</div>'}
 function vToday(){
   if(!S.cfg){app.innerHTML=header('Today','')+emptyState();return}
   const date=S.date,d=pd(date),c=S.cfg,w=wk(date),o=S.o,W=o.weeks[Math.max(w,0)]||o.week;
@@ -1070,16 +1097,17 @@ function vToday(){
   const greet=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(nm?', '+esc(nm):'');
   const title=isToday?'Today':date===addD(today(),1)?'Tomorrow':date===addD(today(),-1)?'Yesterday':DOW[d.getDay()];
   const sub=(isToday?greet+' · '+DOW[d.getDay()].slice(0,3)+' ':(title===DOW[d.getDay()]?'':DOW[d.getDay()].slice(0,3)+' '))+d.getDate()+' '+MON[d.getMonth()];
-  const lv=o.level,cx=o.total-lvlXP(lv),nx=lvlXP(lv+1)-lvlXP(lv),pet=petCfg({happy:anyDoneToday()}),nxt=ITEMS.find(i=>i.req.lvl===lv+1);
+  const lv=o.level,cx=o.total-lvlXP(lv),nx=lvlXP(lv+1)-lvlXP(lv),pet=petCfg({happy:anyDoneToday()||!!pauseOn(today())}),nxt=ITEMS.find(i=>i.req.lvl===lv+1);
   let h=header(title,sub,true);
   if(isToday)h+=lvBar(o);
   h+=streakLine(o,W,w);
-  const weekNote=!before&&weekCfg(w).note;
+  const pz=!before&&pauseOn(date),weekNote=!before&&!pz&&weekCfg(w,date).note;
   const items=plan(date),l=L(date),mi=main(items),dn=mi.filter(p=>isDone(l,p.k)).length;
   const nextP=isToday?items.find(p=>!isDoneP(l,p)&&p.k!=='task'):null;S.nextK=nextP?nextP.k:null;
   h+=`<div class="sec"><h2>${isToday?'Today’s plan':'Plan'}</h2>${mi.length?`<em>${dn} of ${mi.length} done</em>`:''}</div>`;
-  if(weekNote)h+=`<p class="wknote"><b>Week ${w+1} of ${c.weeks.length}</b> · ${esc(weekNote)}</p>`;
-  if(!items.length)h+=`<div class="card item"><h3>${before?'Block 1 starts soon':'Rest day'}</h3><p class="mute" style="margin-top:6px">${before?'Your first session is on '+DOW[pd(c.start).getDay()]+'. Get a good night’s sleep.':'Recovery is part of the plan. A walk is a nice extra.'}</p></div>`;
+  if(weekNote)h+=`<p class="wknote"><b>Week ${bwk(date)+1} of ${c.weeks.length}</b> · ${esc(weekNote)}</p>`;
+  if(pz)h+=pauseCard(date,pz,isToday);
+  else if(!items.length)h+=`<div class="card item"><h3>${before?'Block 1 starts soon':'Rest day'}</h3><p class="mute" style="margin-top:6px">${before?'Your first session is on '+DOW[pd(c.start).getDay()]+'. Get a good night’s sleep.':'Recovery is part of the plan. A walk is a nice extra.'}</p></div>`;
   items.forEach(p=>{h+=p.k==='gym'?cGym(date,p.s,w):p.k==='run'?cRun(date):p.k==='task'?cTask(date,p.t):cSport(date,p.k)});
   const uo=dayOv(date);if(!before)sports().forEach(x=>{if(uo[x.id]!==false)return;const mv=mvOf(uo,x.id);
     h+=`<div class="card item off">${kr(x.id,'<span class="time">'+(mv?'Moved to '+esc(shortDay(mv)):'Cancelled')+'</span>')}<div class="head"><div><h3>No ${esc(x.name.toLowerCase())} today</h3><div class="mute">${mv?'Your session is on '+esc(shortDay(mv))+' instead.':'Doesn’t count against your week or streak.'}</div></div><button class="btn ghost sm" data-a="sundo" data-s="${esc(x.id)}" data-d="${date}">Undo</button></div></div>`});
@@ -1158,7 +1186,7 @@ function cGym(date,s,w){
     let n=0;Object.values(g.sets||{}).forEach(a=>a.forEach(x=>x&&x.done&&n++));
     return`<div class="card item done">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${n} sets logged</div></div><button class="btn ghost sm" data-a="open" data-k="gym">View</button></div></div>`;
   }
-  if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w,date).light?'lighter today (low recovery) · leave '+weekCfg(w,date).rir+' in reserve':weekCfg(w).deload?'lighter week':'leave '+weekCfg(w).rir+' reps in reserve'}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn acc" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
+  if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w,date).light?'lighter today (low recovery) · leave '+weekCfg(w,date).rir+' in reserve':weekCfg(w,date).deload?'lighter week':'leave '+weekCfg(w,date).rir+' reps in reserve'}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn acc" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
   let h=`<div class="card item">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">Leave ${weekCfg(w,date).rir} reps in reserve${weekCfg(w,date).light?' · one set fewer today (low recovery)':weekCfg(w,date).deload?' · one set fewer this week':''}</div></div><button class="btn ghost sm" data-a="close" data-k="gym">Close</button></div>`;
   let tipOff=false;try{tipOff=!!localStorage.getItem('runset.tipRir')}catch(e){}
   if(!tipOff&&!(S.o&&S.o.n&&S.o.n.gym))h+=`<div class="tip"><b>First session?</b> “Leave ${weekCfg(w,date).rir} reps in reserve” means stop each set while you could still do about ${weekCfg(w,date).rir} more clean reps. Pick a weight that feels like that; the app remembers it for next time. Tap <b>How to</b> on any exercise for a video.<button class="btn ghost sm" data-tip="rir">Got it</button></div>`;
@@ -1264,17 +1292,18 @@ function vWeek(){
   let h=topbar()+`<div class="ttl"><div class="tr"><h1>${MONF[m-1]}</h1><div class="arr"><button class="icon-btn" data-a="mon" data-v="-1" aria-label="Previous month">‹</button><button class="icon-btn" data-a="mon" data-v="1" aria-label="Next month">›</button></div></div><p>${y} · Block ${c.block}</p></div><div class="save" id="save"></div>`;
   let cells=DOW.map(d=>`<span class="h">${d.slice(0,1)}</span>`).join('');
   for(let i=0;i<first.getDay();i++)cells+='<span></span>';
-  for(let n=1;n<=days;n++){const d=y+'-'+pad(m)+'-'+pad(n),it=plan(d),l=L(d),inB=diff(c.start,d)>=0,mn=main(it),rest=inB&&!mn.length&&!it.length;
+  for(let n=1;n<=days;n++){const d=y+'-'+pad(m)+'-'+pad(n),it=plan(d),l=L(d),inB=diff(c.start,d)>=0,mn=main(it),rest=inB&&!mn.length&&!it.length,pzd=inB&&pauseOn(d);
     const all=mn.length&&mn.every(p=>isDoneP(l,p));
-    cells+=`<button class="cd ${d===today()?'td':''} ${d===sel?'sel':''} ${rest?'rest':''} ${inB?'':'pre'} ${all?'all':''}" data-a="sel" data-d="${d}" aria-label="${d}"><b>${n}</b>${rest?'<em>Rest</em>':`<span class="dots">${it.map(p=>`<i class="d-${kcls(p.k)}"></i>`).join('')}</span>`}</button>`}
+    cells+=`<button class="cd ${d===today()?'td':''} ${d===sel?'sel':''} ${rest?'rest':''} ${inB?'':'pre'} ${all?'all':''}" data-a="sel" data-d="${d}" aria-label="${d}"><b>${n}</b>${pzd?'<em>Paused</em>':rest?'<em>Rest</em>':`<span class="dots">${it.map(p=>`<i class="d-${kcls(p.k)}"></i>`).join('')}</span>`}</button>`}
   h+=`<div class="card"><div class="cal">${cells}</div><div class="key"><span><i class="d-run"></i>Run</span>${sports().length?`<span><i class="d-sport"></i>${sports().length<=3?sports().map(x=>esc(x.name)).join(', '):'Sports'}</span>`:''}<span><i class="d-gym"></i>Gym</span><span><i class="d-task"></i>Task</span><span><b class="rk"></b>Rest</span><span>✓ all done</span></div></div>`;
   const it=plan(sel),l=L(sel),dd=pd(sel),inB=diff(c.start,sel)>=0,past=sel<today();
   h+=`<div class="card"><h3 style="font-size:22px;font-weight:800">${DOW[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()]}</h3>`;
   if(!inB)h+=`<p class="mute" style="margin-top:6px">Before Block ${c.block}. Training starts ${DOW[pd(c.start).getDay()]} ${pd(c.start).getDate()} ${MON[pd(c.start).getMonth()]}.</p>`;
+  else if(pauseOn(sel))h+=`<p style="margin-top:6px"><b>${pauseOn(sel).type==='trip'?'✈️ Paused: trip.':'🤒 Paused: sick.'}</b> <span class="mute">Nothing planned; it never counts as missed.</span></p>`;
   else if(!it.length)h+=`<p style="margin-top:6px"><b>Rest day.</b> <span class="mute">Recovery is part of the plan; a walk is a nice extra.</span></p>`;
   else h+=`<ul class="agenda">${it.map(p=>{const ok=isDoneP(l,p);return`<li><div><div class="time">${esc(itemTime(p,sel))}</div><b>${esc(itemName(p,sel))}</b></div><span class="st ${ok?'ok':past?'miss':''}">${ok?'Done':past?'Missed':'Planned'}</span></li>`}).join('')}</ul>`;
   const gp=inB&&it.find(p=>p.k==='gym');
-  if(gp)h+=`<details class="pvd"><summary>Preview ${esc(S.cfg.sessions[gp.s].name)}</summary>${gymPreview(sel,gp.s,Math.max(wk(sel),0))}</details>`;
+  if(gp)h+=`<details class="pvd"><summary>Preview ${esc(S.cfg.sessions[gp.s].name)}</summary>${gymPreview(sel,gp.s,Math.max(bwk(sel),0))}</details>`;
   if(inB){const uo2=dayOv(sel);
     sports().forEach(x=>{const has=it.some(p=>p.k===x.id),dn=isDone(l,x.id),nm=esc(x.name),nl=esc(x.name.toLowerCase());
       if(!past||sel===today()){if(has&&!dn)h+=`<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(x.id)}" data-d="${sel}">Cancel ${nl}</button><label class="btn ghost sm tmove" style="flex:1">Move ${nl}<input type="date" data-smove="${sel}" data-s="${esc(x.id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>`;
@@ -1308,7 +1337,7 @@ function savePet(p){S.set={...(S.set||{}),pet:{...((S.set&&S.set.pet)||{}),...p}
 const youSeg=t=>`<div class="yseg" role="tablist"><a href="#progress" role="tab" aria-selected="${t==='progress'}" class="${t==='progress'?'on':''}">Progress</a><a href="#pup" role="tab" aria-selected="${t==='pup'}" class="${t==='pup'?'on':''}">Pup &amp; gear${newIds().length?'<i class="ndot"></i>':''}</a></div>`;
 function vPup(){
   if(!S.cfg){app.innerHTML=header('Your pup','')+emptyState();return}
-  const o=S.o,pet=petCfg({happy:anyDoneToday()}),un=unlockedIds(o),nw=newIds(),lv=o.level,st=pet.stage,raw=(S.set&&S.set.pet&&S.set.pet.equip)||{};
+  const o=S.o,pet=petCfg({happy:anyDoneToday()||!!pauseOn(today())}),un=unlockedIds(o),nw=newIds(),lv=o.level,st=pet.stage,raw=(S.set&&S.set.pet&&S.set.pet.equip)||{};
   let h=header(esc(pet.name),esc(BREEDS[pet.breed].n)+' · '+stgName(pet.breed,st)+' · Level '+lv,false)+youSeg('pup');
   h+=`<div class="stage" data-a="pet" aria-label="Play with ${esc(pet.name)}"><div class="bubble" id="bub">${esc(pupLine())}</div>${pupSVG(pet)}<span class="hint">Tap to play</span></div>`;
   h+=`<div class="grow">${STG.map((g,i)=>`<div class="${i<=st?'on':''}"><b>${stgName(pet.breed,i)}</b>${i===0?'From level 1':'Level '+STGL[i]}</div>`).join('')}</div>`;
@@ -1381,6 +1410,7 @@ function vSettings(){
   const c=S.cfg,hid=ST('hideHabits',[]),bl=bottleL(),pet=petCfg();
   let h=header('Settings','Changes save straight away',false);
   h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b><small>Used in your greeting</small></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
+  if(S.cfg)h+=pauseHTML();
   h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. Turn on to get an AI coach that adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div><div class="srow"><div><b>Plan questions</b><small>Your goals, days and equipment. Your coach can build a new plan from them</small></div><a class="btn ghost sm" href="#intake">${S.set&&S.set.profile?'Update':'Start'}</a></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
   h+=`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}<div class="srow"><div><b>${SY.native?'Apple Health':'Apple Health runs'}</b><small>${esc(syncText())}</small></div>${SY.native&&!(S.set&&S.set.ahOn)?`<button class="btn acc sm" data-a="ahon">Connect</button>`:SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div></div>`;
   h+=acctHTML();
@@ -2117,6 +2147,18 @@ app.addEventListener('click',e=>{
   if(a==='sel'){S.sel=b.dataset.d;render();return}
   if(a==='mon'){const [y,m]=S.month.split('-').map(Number);const d=new Date(y,m-1+ +b.dataset.v,1);S.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render();enter();return}
   if(a==='desk'){const l=M(date);l.desk=l.desk||{};l.desk.done=!l.desk.done;if(l.desk.done)l.desk.ts=Date.now();touch(date);if(l.desk.done)toast('+20 XP');render();return}
+  if(a==='pzopen'){PZ.t=b.dataset.t==='trip'?'trip':'sick';render();return}
+  if(a==='pzx'){PZ.t=null;render();return}
+  if(a==='pzsave'){const f=(document.getElementById('pzfrom')||{}).value,to=(document.getElementById('pzto')||{}).value||null,y=addD(today(),-1);
+    if(!f||f<y){toast('Start today or yesterday at the earliest');return}
+    if(to&&to<f){toast('The end date is before the start');return}
+    if(diff(f,to||f)>90){toast('Pause up to 90 days at a time');return}
+    if(pauses().some(p=>p.from<=(to||'9999-12-31')&&f<=pauseEnd(p))){toast('That overlaps another pause');return}
+    S.set={...(S.set||{}),pauses:[...pauses(),{id:Math.random().toString(36).slice(2,9),type:PZ.t,from:f,to}]};PZ.t=null;saveSet();toast('Paused. Your streak is safe');render();return}
+  if(a==='pzback'){const t=today(),cur=pauseOn(t);if(!cur)return;const y=addD(t,-1);
+    S.set={...(S.set||{}),pauses:pauses().map(p=>p===cur?(cur.from>y?null:{...p,to:y}):p).filter(Boolean)};saveSet();toast('Welcome back! Today’s plan is on');render();return}
+  if(a==='pzdel'){S.set={...(S.set||{}),pauses:pauses().filter(p=>p.id!==b.dataset.id)};saveSet();render();return}
+  if(a==='tripdone'){const d0=b.dataset.d||date,l=M(d0);if(l.trip&&l.trip.done)delete l.trip;else l.trip={done:true,ts:Date.now()};touch(d0);render();return}
   if(a==='runfull'||a==='runfull0'){const d0=b.dataset.d||date,ws=weekStartOf(d0),m={...((S.set&&S.set.runFull)||{})};if(a==='runfull')m[ws]=d0;else delete m[ws];S.set={...(S.set||{}),runFull:m};saveSet();toast(a==='runfull'?'This is your full run this week':'Back to a short run');render();return}
   if(a==='runtimer'){const r=runFor(date);startTimer(runPhases(r),()=>{const l=M(date);l.run=l.run||{};if(l.run.min==null){l.run.min=Math.round(runPhases(r).reduce((x,p)=>x+p.s,0)/60);touch(date);render()}toast('Intervals done. Log your distance.')});return}
   if(a==='ahon'){(async()=>{const ok=await RSHealth.connect();if(ok){S.set={...(S.set||{}),ahOn:true};saveSet();toast('Apple Health connected');syncRuns(true)}else toast('Apple Health wasn’t connected. Try again from Settings.');render()})();return}
@@ -2285,7 +2327,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261221164549';
+const RS_BUILD='20261221170100';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
