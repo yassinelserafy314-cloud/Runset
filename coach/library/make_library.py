@@ -441,5 +441,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 vids = json.load(open(os.path.join(here, 'videos.json'))) if os.path.exists(os.path.join(here, 'videos.json')) else {}
 for x in lib:
     if x['id'] in vids: x['video'] = vids[x['id']]['id']
+order = list(PATTERNS)
+lib.sort(key=lambda x: (order.index(x['pattern']), x['level'], x['name'].lower()))  # neutral order: pattern, level, name
 json.dump({'patterns': PATTERNS, 'equipment': EQUIP, 'exercises': lib}, open(os.path.join(here, 'exercises.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(lib), 'exercises,', sum('video' in x for x in lib), 'with video')

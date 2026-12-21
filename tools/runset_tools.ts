@@ -415,7 +415,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('find_exercises', {
     title: 'Find exercises',
-    description: 'Search the Runset exercise library (about 400 exercises; those with a how-to video in the app have has_video true and are listed first). Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).',
+    description: 'Search the Runset exercise library (about 400 exercises). Choose by fit for the person, never by whether a video exists; has_video only tells you if the app has a how-to video yet. Pick every gym exercise with this tool and use the exact name it returns: muscles, form cue and video are then filled in automatically. Patterns: squat, hinge (deadlift family), lunge (single-leg), glute (bridge/hip thrust), hamcurl, quadiso (knee extension), calf, hpush (chest press, push-up), vpush (overhead press), hpull (rows), vpull (pulldown, pull-up), fly, latraise (side delts), reardelt, cuff (shoulder health), biceps, triceps, antiext (plank family), antirot (Pallof, chops), antilat (side plank), flex (crunch, leg raise), carry, power (jumps, swings), adductor, abductor. Equipment: bw bodyweight, db dumbbells, kb kettlebell, bb barbell and rack, cable, machine, band, bench, bar (pull-up bar), rings, box, landmine, ball, wheel, sled, mb (medicine ball).',
     inputSchema: {
       patterns: z.array(z.enum(PATTERNS)).max(10).optional().describe('Movement patterns to include; omit for all'),
       equipment: z.array(z.enum(EQUIP)).max(16).optional().describe('Equipment the user has. Only exercises they can do with it are returned. Bodyweight is always included. Omit for a full gym.'),
@@ -424,7 +424,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       muscles: z.array(z.enum(MUSCLES)).max(6).optional().describe('Must train at least one of these'),
       unilateral: z.boolean().optional().describe('true: one side at a time only; false: both sides only'),
       exclude: z.array(z.string().max(40)).max(60).default([]).describe('Names to leave out, e.g. what is already in the plan, to find alternatives'),
-      limit: z.number().int().min(1).max(40).default(20),
+      limit: z.number().int().min(1).max(40).default(30),
     },
     annotations: { readOnlyHint: true },
   }, async (a) => {
@@ -434,7 +434,6 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const rows = L.filter((x: Json) => (!a.patterns || a.patterns.includes(x.pattern)) && x.level <= a.max_level && !ex.has(String(x.name).toLowerCase())
       && x.equip.some((opt: string[]) => opt.every(e => have.has(e))) && a.protect.every((p: string) => x[flag[p]])
       && (!a.muscles || x.muscles.some((m: string) => (a.muscles as string[]).includes(m))) && (a.unilateral === undefined || !!x.unilateral === a.unilateral))
-    rows.sort((p: Json, q: Json) => (q.video ? 1 : 0) - (p.video ? 1 : 0))
     return ok({ found: rows.length, showing: Math.min(rows.length, a.limit), exercises: rows.slice(0, a.limit).map((x: Json) => ({ name: x.name, pattern: x.pattern, level: x.level, has_video: !!x.video, equipment: x.equip.map((o: string[]) => o.join('+')).join(' or '), muscles: x.muscles, friendly_to: ['shoulder', 'knee', 'back'].filter(p => x[flag[p]]), one_side: !!x.unilateral, cue: x.cue })) })
   })
 
