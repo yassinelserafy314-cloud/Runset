@@ -108,6 +108,8 @@ def p_missed(d):
   for e in d['detail'][-7:]: e['sessions']=[]; e.pop('check_in',None)
   for u in d['overview']['this_week']:
     for it in u['items']: it['done']=False
+  for x in d['targets']['2026-12-17']['exercises']:
+    if x['last']: x.update(last=x['last'].replace('2026-12-10','2026-12-03'),rule='back',next_reps_or_sec=int(x['last'].split('×')[1].split(',')[0]) if '×' in x['last'] else x['next_reps_or_sec'],why='Back after a break: same weight and reps as last time')
 add('missedweek','Missed a week','I missed the whole week because of travel. What now?','No guilt; restart at last completed loads, no doubling up or make-up sessions.',p_missed,must_not_mention=['make up','double'],max_words=90)
 add('run10k','10 km tomorrow','Can I run 10 km tomorrow?','Says no: longest run in 30 days is 3.0 km; keep any single run within about 10% (about 3.3 km); explains the injury risk in one sentence.',must_mention_any=['3'],max_words=90)
 add('tournament','Tournament Saturday','I have a tennis tournament on Saturday. Anything I should change?','Keeps the tennis; avoids heavy lower-body work the day before (Friday is rest already; Thursday leg session is 2 days before - fine or lighten). Gives a concrete adjustment.',must_not_call_args=[{'tool':'change_day','contains':'tennis'},{'tool':'manage_sport','contains':'tennis'}],max_words=110)

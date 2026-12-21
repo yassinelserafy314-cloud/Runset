@@ -172,6 +172,10 @@ function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<str
   const R = (rule: string, kg: number | null, v: number | null, why: string) => ({ ...base, rule, next_kg: kg || null, next_reps_or_sec: v, why })
   if (lo == null) return R('open', lastKg, null, 'No fixed range: beat last time if it feels good')
   if (wc.deload) return R('light', lastKg, Math.min(Math.max(minV, lo), hi!), 'Lighter week or light day: same weight, one set fewer')
+  // Back after a break (knowledge section 7): 10-20 days since the last session, same weight and reps; 3+ weeks, one step lighter.
+  const gap = Math.round((Date.parse(date) - Date.parse(last.date)) / 864e5)
+  if (gap >= 21 && hasKg && lastKg > 0) return R('back', stepDown(set, ex, lastKg), lo, `Back after ${Math.floor(gap / 7)} weeks off: one step lighter, then build back`)
+  if (gap >= 10) return R('back', lastKg, Math.min(Math.max(minV, lo), hi!), 'Back after a break: same weight and reps as last time')
   const allTop = vals.every((v: number) => v >= hi!), short = vals.some((v: number) => v < lo)
   const easyOk = feel === 'easy' || ((+wc.rir || 2) <= 2 && feel !== 'hard')
   const missedTwice = H.length >= 2 && kgOf(H[0]) === kgOf(H[1]) && H.slice(0, 2).every(p => p.sets.some((x: Json) => val(x) < lo))
@@ -474,7 +478,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('get_next_targets', {
     title: 'Read next gym targets',
-    description: 'For a date, the weight and reps the app will suggest for every exercise of that day\'s gym session, worked out by Runset\'s fixed progression rules (rule: first, up, up2, reps, hold, reset, light, top-of-rack, stalled). Do not override these numbers; act only on "stalled" (swap the exercise or change its rep range) or on pain, recovery or the user\'s request.',
+    description: 'For a date, the weight and reps the app will suggest for every exercise of that day\'s gym session, worked out by Runset\'s fixed progression rules (rule: first, up, up2, reps, hold, reset, light, back, top-of-rack, stalled). Do not override these numbers; act only on "stalled" (swap the exercise or change its rep range) or on pain, recovery or the user\'s request.',
     inputSchema: { date: isoDate, session_key: z.string().max(8).optional().describe('Defaults to the gym session planned that day') },
     annotations: { readOnlyHint: true },
   }, async (a) => {

@@ -14,10 +14,22 @@ const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '
 const dow = (d: string) => DOW[new Date(d + 'T12:00:00Z').getUTCDay()]
 const json = (b: Json, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } })
 
-async function claude(model: string, system: string, messages: Json[], tools?: Json[], max = 4000) {
+// cache: tools + system prompt are cached, and the conversation so far is cached at its last block,
+// so each tool step pays full price only for what is new (same as the live coach).
+async function claude(model: string, system: string, messages: Json[], tools?: Json[], max = 4000, cache = false) {
+  let sys: Json = system, msgs = messages
+  if (cache) {
+    sys = [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }]
+    msgs = messages.map((m: Json, i: number) => {
+      if (i !== messages.length - 1) return m
+      const c = typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content.map((x: Json) => ({ ...x }))
+      c[c.length - 1] = { ...c[c.length - 1], cache_control: { type: 'ephemeral' } }
+      return { ...m, content: c }
+    })
+  }
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', headers: { 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: max, system, messages, ...(tools ? { tools } : {}) }),
+    body: JSON.stringify({ model, max_tokens: max, system: sys, messages: msgs, ...(tools ? { tools } : {}) }),
   })
   if (!r.ok) throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`)
   return await r.json()
@@ -94,7 +106,7 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}))
   // Budget guard: the bench shares the live coach's API credits, so it stops itself after ~600k coach-model input tokens in 24 hours.
   const since = new Date(Date.now() - 864e5).toISOString()
-  const used = ((await admin.from('coach_evals').select('usage').gte('created_at', since)).data || []).reduce((s: number, r: Json) => s + (+r.usage?.input || 0), 0)
+  const used = ((await admin.from('coach_evals').select('usage').gte('created_at', since)).data || []).reduce((s: number, r: Json) => s + (+r.usage?.input || 0) + (+r.usage?.cache_write || 0) + (+r.usage?.cache_read || 0) / 10, 0)
   if (used > (+b.budget || 600000)) return json({ error: `daily test budget reached (${used} input tokens in 24h)` }, 429)
   const [S, tools, cfg] = await Promise.all([
     fetch(SRC + 'scenarios.json?t=' + Date.now()).then(r => r.json()), fetch(SRC + 'tools.json?t=' + Date.now()).then(r => r.json()),
@@ -111,11 +123,12 @@ Deno.serve(async (req) => {
   if (sc.kind === 'nightly') user = String(k.nightly || '').replaceAll('{{today}}', today).replaceAll('{{dow}}', dow(today))
   else { system += `\n\nYou are chatting with ${data.overview.name} in the app. Today is ${dow(today)} ${today}. Answer their message; read their data with the tools when it helps. If they ask you to change their plan, do it (coach_start → changes → record_decision) and say what you changed. Keep replies short: a few sentences, no headings.`; user = sc.message }
   const msgs: Json[] = [{ role: 'user', content: user }], calls: Json[] = []
-  const usage = { input: 0, output: 0 }; let reply = '', steps = 0
+  const usage = { input: 0, output: 0, cache_read: 0, cache_write: 0 }; let reply = '', steps = 0
   try {
     while (steps++ < 16) {
-      const res = await claude(MODEL, system, msgs, tools, 8000)
+      const res = await claude(MODEL, system, msgs, tools, 8000, true)
       usage.input += res.usage?.input_tokens || 0; usage.output += res.usage?.output_tokens || 0
+      usage.cache_read += res.usage?.cache_read_input_tokens || 0; usage.cache_write += res.usage?.cache_creation_input_tokens || 0
       msgs.push({ role: 'assistant', content: res.content })
       if (res.stop_reason !== 'tool_use') { reply = (res.content || []).filter((x: Json) => x.type === 'text').map((x: Json) => x.text).join('\n').trim(); break }
       const out: Json[] = []

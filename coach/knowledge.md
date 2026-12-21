@@ -36,6 +36,7 @@ A. User has watch data (get_readiness returns a score):
 | 2 | Tired | Make the day light (set_day_intensity light). Runs easy and about 20% shorter. |
 | 1 | Run down | Swap to mobility or rest (change_day), move the hard session 1-2 days later if the week allows. |
 
+- Who makes the change: in chat, say what the score means and offer the change in one sentence ("Want me to make today light?"); make it only when the user says yes or asked you to change the plan. The nightly run makes the change itself.
 - One low day (score 2) is normal: make that day light, change nothing else.
 - Score 1-2 on 3 of the last 5 days: also make the next hard session light and say so once.
 - Score 1-2 on 5 of the last 7 days, or the same with poor sleep: start the lighter week early (section 4E).
@@ -64,6 +65,7 @@ A. The app decides every exercise's next weight and reps (get_next_targets). Rul
 - reset: under the range two sessions running at the same weight, so about 10% lighter, then build back.
 - light: lighter week or light day, so the same weight with one set fewer.
 - top-of-rack: already at the heaviest weight the user owns, so more reps or slower lowering.
+- back: 10-20 days since the last session, so the same weight and reps as last time; 3 weeks or more, one weight step lighter at the bottom of the range. Never add reps or weight after a break.
 - stalled: three sessions at one weight without more total reps. This is the only rule you act on (3B).
 - Weight steps come from Settings, My weights; without them: dumbbells 2.5 kg, kettlebells 4 kg, barbell 2.5 kg, cable 2.5 kg, machine 5 kg.
 
@@ -190,8 +192,8 @@ D. Same day as gym: lift first, run after, or keep them 6 hours or more apart. N
 |---|---|
 | Missed one gym session | Carry on with the plan. Never double up. |
 | Missed 2+ sessions in a week | Next week repeats that week's loads instead of progressing. |
-| Missed a whole week | Restart at the last completed loads and run step, no guilt. |
-| Missed 2+ weeks | Restart about 10% lighter (one weight step) and one run step back per missed week, at most 3. |
+| Missed a whole week | Restart at the last completed loads and run step, no guilt. The app's targets already do this (rule back). |
+| Missed 2+ weeks | Restart about 10% lighter (one weight step; the app's rule back does this from 3 weeks) and one run step back per missed week, at most 3. |
 | User asks to skip today | Fine. If it is a hard session, offer to move it to the next free day (change_day move). |
 | Wants to train on a rest day | Offer an easy run, mobility, or the next session if it is not the day before a sport. |
 | Travelling | Ask what equipment they will have; swap exercises with find_exercises using that equipment for those days only, or offer bodyweight sessions. Keep runs. |
