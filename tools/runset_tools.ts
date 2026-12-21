@@ -187,6 +187,40 @@ function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<str
   if (short) return R(st || 'hold', lastKg, lo, 'Same weight, aim for the bottom of the range on every set')
   return R(st || 'reps', lastKg, Math.min(hi!, minV + 1), 'Same weight, one more rep')
 }
+
+// ---------- readiness (watch data only; see coach/knowledge.md section 2) ----------
+// Score 1-5 from today's Whoop row: recovery band, HRV and resting HR against the previous 7 days, sleep,
+// yesterday's strain and a run of red days. No watch row today: no score (the check-in stays information only).
+const READY_ACTION: Json = { 5: 'Train as planned. Good day for the run test or a top-of-range set.', 4: 'Train as planned.', 3: 'Train as planned. No extra sets; stop a set early if form slips.', 2: 'Make the day light (set_day_intensity light). Runs easy and about 20% shorter.', 1: 'Swap to mobility or rest; move the hard session 1-2 days later if the week allows.' }
+const READY_LABEL: Json = { 5: 'Fresh', 4: 'Good', 3: 'A bit tired', 2: 'Tired', 1: 'Run down' }
+export function readinessFrom(rows: Json[], date: string) {
+  const by: Record<string, Json> = {}; rows.forEach(r => { by[r.day] = r })
+  const t = by[date]
+  if (!t || (t.recovery == null && t.hrv == null)) return { date, score: null, note: 'No watch data for this day. There is no readiness score: follow the plan and use the check-in rules (knowledge section 2B).' }
+  const prev = Array.from({ length: 7 }, (_, i) => by[addD(date, -1 - i)]).filter(Boolean)
+  const avg = (k: string) => { const v = prev.map(r => r[k]).filter((x: Json) => x != null).map(Number); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null }
+  const hrvB = avg('hrv'), rhrB = avg('rhr'), reasons: string[] = []
+  let s = t.recovery == null ? 4 : t.recovery >= 67 ? 4 : t.recovery >= 34 ? 3 : 2
+  if (t.recovery != null) reasons.push(`recovery ${t.recovery}%`)
+  if (t.hrv != null && hrvB) { const d = (t.hrv - hrvB) / hrvB
+    if (d <= -0.2) { s -= 1; reasons.push(`HRV ${Math.round(t.hrv)} ms, ${Math.round(-d * 100)}% under the 7-day average`) }
+    else if (d >= 0.1 && s >= 4) { s = 5; reasons.push(`HRV ${Math.round(t.hrv)} ms, ${Math.round(d * 100)}% over the 7-day average`) } }
+  if (t.rhr != null && rhrB && t.rhr >= rhrB + 5) { s -= 1; reasons.push(`resting HR ${Math.round(t.rhr)}, ${Math.round(t.rhr - rhrB)} over the 7-day average`) }
+  if (t.sleep_hours != null && t.sleep_hours < 6) { s -= 1; reasons.push(`slept ${(+t.sleep_hours).toFixed(1)} h`) }
+  const y = by[addD(date, -1)]; if (y && y.strain != null && y.strain >= 18) { s -= 1; reasons.push(`yesterday's strain ${(+y.strain).toFixed(1)}`) }
+  const reds = [1, 2, 3].map(i => by[addD(date, -i)]).filter(r => r && r.recovery != null && r.recovery < 34).length
+  if (reds >= 2 && t.recovery != null && t.recovery < 34) { s -= 1; reasons.push(`${reds + 1} red recovery days in the last 4`) }
+  s = Math.max(1, Math.min(5, s))
+  const confidence = t.calibrating || (!hrvB && !rhrB) ? 'low' : 'normal'
+  return { date, score: s, label: READY_LABEL[s], action: READY_ACTION[s], confidence, reasons,
+    data: { recovery: t.recovery ?? null, hrv: t.hrv ?? null, hrv_7d_avg: hrvB && Math.round(hrvB), rhr: t.rhr ?? null, rhr_7d_avg: rhrB && Math.round(rhrB), sleep_hours: t.sleep_hours ?? null } }
+}
+let KNOW: string | null = null, KNOW_AT = 0
+async function knowledge(): Promise<string> {
+  if (KNOW && Date.now() - KNOW_AT < 6 * 3600e3) return KNOW
+  try { const r = await fetch(APP_URL + 'coach/knowledge.md'); if (r.ok) { KNOW = await r.text(); KNOW_AT = Date.now() } } catch (_) { /* keep the last copy */ }
+  return KNOW || ''
+}
 // ---------- exercise library (about 400 exercises; served with the app, cached) ----------
 const PATTERNS = ['squat', 'hinge', 'lunge', 'glute', 'hamcurl', 'quadiso', 'calf', 'hpush', 'vpush', 'hpull', 'vpull', 'fly', 'latraise', 'reardelt', 'cuff', 'biceps', 'triceps', 'antiext', 'antirot', 'antilat', 'flex', 'carry', 'power', 'adductor', 'abductor'] as const
 const EQUIP = ['bw', 'db', 'kb', 'bb', 'cable', 'machine', 'band', 'bench', 'bar', 'rings', 'box', 'landmine', 'ball', 'wheel', 'sled', 'mb'] as const
@@ -215,7 +249,7 @@ function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<
 // ---------- the server ----------
 export function makeServer(sb: SupabaseClient, uid: string) {
   const server = new McpServer({ name: 'runset', version: '1.0.0' }, {
-    instructions: `Runset is the user's training app (${APP_URL}). You act as their coach. Read with get_overview before changing anything. Dates are YYYY-MM-DD in the user's local time. Program edits apply immediately in their app. Limits: sets 1–12, reps up to 100, rest up to 10 min, gym sessions up to 3 hours, runs up to 4 hours, weekly running time should rise by no more than about 10% week to week. Gym weights and reps progress by fixed rules in the app (see get_next_targets); do not override them except for a stalled exercise, pain, recovery or a user request. A run on a day that also has gym or a sport is automatically shortened to about 60% in the app (marked "short run" in the plan); that is intended, not a missed or reduced run, so judge run progression on the full runs. You cannot delete history, change sharing settings, or add friends. When coaching on your own: read coach_journal first and follow its lessons, call coach_start before changing the plan, and record_decision after, with an expected result and review date. Grade due decisions with review_decision.`,
+    instructions: `Runset is the user's training app (${APP_URL}). You act as their coach. Read with get_overview before changing anything. Dates are YYYY-MM-DD in the user's local time. Program edits apply immediately in their app. Limits: sets 1–12, reps up to 100, rest up to 10 min, gym sessions up to 3 hours, runs up to 4 hours, weekly running time should rise by no more than about 10% week to week. Gym weights and reps progress by fixed rules in the app (see get_next_targets); do not override them except for a stalled exercise, pain, recovery or a user request. A run on a day that also has gym or a sport is automatically shortened to about 60% in the app (marked "short run" in the plan); that is intended, not a missed or reduced run, so judge run progression on the full runs. Coaching rules live in the knowledge file (coach_knowledge): read it once per conversation and follow it; readiness comes from get_readiness. You cannot delete history, change sharing settings, or add friends. When coaching on your own: read coach_journal first and follow its lessons, call coach_start before changing the plan, and record_decision after, with an expected result and review date. Grade due decisions with review_decision.`,
   })
 
   server.registerTool('get_overview', {
@@ -451,6 +485,27 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const logs: Record<string, Json> = {}; (r.data || []).forEach((x: Json) => { logs[x.day] = x.data })
     return ok({ date: a.date, session: sess.name, my_weights: set.weights || null, exercises: (sess.exercises || []).map((e: Json) => nextTarget(c, set, e, a.date, logs)) })
   })
+
+
+  server.registerTool('get_readiness', {
+    title: 'Read readiness',
+    description: 'How ready the body is to train on a date, as a score 1-5 worked out in code from watch data (recovery, HRV and resting HR against the user\'s own 7-day average, sleep, yesterday\'s strain), with the action to take. score is null when there is no watch data: then there is no readiness score and the check-in is information only. Also returns that day\'s check-in and the last 7 days of scores. Do not recompute or override the score.',
+    inputSchema: { date: isoDate }, annotations: { readOnlyHint: true },
+  }, async (a) => {
+    const [h, l] = await Promise.all([
+      sb.from('health_daily').select('day,recovery,hrv,rhr,strain,sleep_hours,calibrating').eq('user_id', uid).gte('day', addD(a.date, -15)).lte('day', a.date).order('day'),
+      sb.from('logs').select('data').eq('user_id', uid).eq('day', a.date).maybeSingle()])
+    if (h.error) throw new Error(h.error.message)
+    const rows = h.data || [], today = readinessFrom(rows, a.date)
+    const week = Array.from({ length: 7 }, (_, i) => addD(a.date, -i)).map(d => ({ date: d, score: (readinessFrom(rows, d) as Json).score }))
+    return ok({ ...today, last_7_days: week, check_in: l.data?.data?.check || null })
+  })
+
+  server.registerTool('coach_knowledge', {
+    title: 'Read the coaching knowledge file',
+    description: 'Runset\'s coaching rules as lookup tables: readiness actions, gym progression, plan templates, running ladder, schedule problems (missed sessions, travel, illness), sports, pain and safety, answer shapes and what never to do. Read it before coaching and follow it.',
+    inputSchema: {}, annotations: { readOnlyHint: true },
+  }, async () => { const k = await knowledge(); return k ? ok(k) : fail('The knowledge file is not reachable right now.') })
 
   server.registerTool('get_recovery', {
     title: 'Read recovery, strain and sleep',

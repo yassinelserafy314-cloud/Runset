@@ -71,7 +71,7 @@ async function runAgent(uid: string, system: string, messages: Json[]) {
         try {
           const out: Json = await client.callTool({ name: b.name, arguments: b.input || {} })
           const text = (out.content || []).map((c: Json) => c.text || '').join('\n').slice(0, 60000)
-          if (!out.isError && !['get_overview', 'get_training_detail', 'get_recovery', 'coach_journal', 'find_exercises', 'get_next_targets'].includes(b.name)) changed = true
+          if (!out.isError && !['get_overview', 'get_training_detail', 'get_recovery', 'coach_journal', 'find_exercises', 'get_next_targets', 'get_readiness', 'coach_knowledge'].includes(b.name)) changed = true
           results.push({ type: 'tool_result', tool_use_id: b.id, content: text || '(empty)', ...(out.isError ? { is_error: true } : {}) })
         } catch (e: any) { results.push({ type: 'tool_result', tool_use_id: b.id, content: 'Error: ' + String(e?.message || e).slice(0, 500), is_error: true }) }
       }
