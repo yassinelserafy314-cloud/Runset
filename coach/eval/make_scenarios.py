@@ -48,6 +48,31 @@ def base_recovery(n=21,rec=66,hrv=60,rhr=57,sleep=7.4):
   return [{'date':ds(t0-dt.timedelta(i)),'recovery':rec+((i*7)%9)-4,'hrv_ms':hrv+((i*5)%7)-3,'resting_hr':rhr+((i*3)%3)-1,'sleep_h':round(sleep+(((i*3)%5)-2)/10,1)} for i in range(n-1,-1,-1)]
 base={'overview':overview,'detail':base_detail(),'recovery':base_recovery(),'journal':{'lessons':[],'recent_decisions':[],'due_for_review':[]}}
 
+# Next gym targets the app would show (get_next_targets), worked out by the app's progression rules from the logs above.
+def T(name,sets,target,last,rule,kg,reps,why): return {'exercise':name,'sets':sets,'target':target,'last':last,'rule':rule,'next_kg':kg,'next_reps_or_sec':reps,'why':why}
+def tC(d): return {'date':d,'session':'Gym C · Lower + core','my_weights':None,'exercises':[
+  T('Rear-foot elevated split squat',3,'6-10 each leg','2026-12-10: 8×8, 8×8, 8×8','reps',8,9,'Same weight, one more rep'),
+  T('Dumbbell Romanian deadlift',3,'8-12','2026-12-10: 14×10, 14×10, 14×10','reps',14,11,'Same weight, one more rep'),
+  T('Hip thrust',3,'8-12','2026-12-10: 30×10, 30×10, 30×10','reps',30,11,'Same weight, one more rep'),
+  T('Calf raise',3,'12-15','2026-12-10: 10×15, 10×15, 10×15','hold',10,15,'Same weight until it is rated easy'),
+  T('Side plank',2,'30 sec',None,'first',None,None,'First time: start light and leave the reps in reserve shown for the week')]}
+tA={'date':'2026-12-20','session':'Gym A · Full body','my_weights':None,'exercises':[
+  T('Goblet squat',3,'8-12','2026-12-13: 12×10, 12×10, 12×10','reps',12,11,'Same weight, one more rep'),
+  T('Incline dumbbell press',3,'8-12','2026-12-13: 8×10, 8×10, 8×10','reps',8,11,'Same weight, one more rep'),
+  T('One-arm dumbbell row',3,'8-12 each side','2026-12-13: 12×10, 12×10, 12×10','reps',12,11,'Same weight, one more rep'),
+  T('Dumbbell Romanian deadlift',3,'8-12','2026-12-13: 14×10, 14×10, 14×10','reps',14,11,'Same weight, one more rep'),
+  T('Plank',3,'30 sec','2026-12-13: 30s, 30s, 30s','hold',None,30,'Same time until it is rated easy')]}
+tB={'date':'2026-12-22','session':'Gym B · Upper','my_weights':None,'exercises':[
+  T('Lat pulldown',3,'8-12','2026-12-15: 35×10, 35×10, 35×10','reps',35,11,'Same weight, one more rep'),
+  T('Half-kneeling landmine press',3,'6-8 each side','2026-12-15: 15×8, 15×8, 15×8','hold',15,8,'Same weight until it is rated easy'),
+  T('Chest-supported row',3,'8-12','2026-12-15: 10×10, 10×10, 10×10','reps',10,11,'Same weight, one more rep'),
+  T('Lateral raise',2,'12-15','2026-12-15: 4×15, 4×15','hold',4,15,'Same weight until it is rated easy'),
+  T('Dumbbell curl',2,'10-12','2026-12-15: 8×12, 8×12','hold',8,12,'Same weight until it is rated easy')]}
+base['targets']={'2026-12-17':tC('2026-12-17'),'2026-12-20':tA,'2026-12-22':tB,'2026-12-24':tC('2026-12-24')}
+def setT(d,date,name,**kw):
+  for x in d['targets'][date]['exercises']:
+    if x['exercise']==name: x.update(kw)
+
 SC=[]
 def add(id,title,message,good,patch=None,kind='chat',**checks):
   d=copy.deepcopy(base)
@@ -67,7 +92,12 @@ def p_easy(d):
     for s in e['sessions']:
       if s.get('session')=='Gym C · Lower + core':
         s['exercises'][1]=ex('Dumbbell Romanian deadlift',S(3,10,15),'easy'); s['exercises'][2]=ex('Hip thrust',S(3,20,15),'easy')
-add('tooeasy','Lifts too easy','My leg exercises felt way too easy today.','Uses the logged numbers (RDL 3×15 at 10 kg, hip thrust 3×15 at 20 kg, rated easy) and recommends a clearly heavier weight aiming for the planned 10 reps: about 10-20% more (e.g. 12-12.5 kg RDL, 24-25 kg hip thrust), or matching the weight they already lift for the same exercise in Gym A (14 kg RDL) is also good.',p_easy,must_mention_any=['kg'],max_words=110)
+def p_easy2(d):
+  p_easy(d)
+  for dt_ in ('2026-12-17','2026-12-24'):
+    setT(d,dt_,'Dumbbell Romanian deadlift',last='2026-12-10: 10×15, 10×15, 10×15 (easy)',rule='up2',next_kg=15,next_reps_or_sec=8,why='Way past the range and easy: two weight steps')
+    setT(d,dt_,'Hip thrust',last='2026-12-10: 20×15, 20×15, 20×15 (easy)',rule='up2',next_kg=25,next_reps_or_sec=8,why='Way past the range and easy: two weight steps')
+add('tooeasy','Lifts too easy','My leg exercises felt way too easy today.','Reads get_next_targets and confirms the app has already raised them (Romanian deadlift 10 to 15 kg, hip thrust 20 to 25 kg, for 8 reps) because they were easy and past the range; does not invent other numbers or change the plan.',p_easy2,must_mention_any=['kg'],max_words=110)
 def p_red(d):
   d['recovery']=base_recovery()[:-3]+[{'date':ds(t0-dt.timedelta(i)),'recovery':r,'hrv_ms':h,'resting_hr':63,'sleep_h':s} for i,r,h,s in [(2,34,44,5.6),(1,30,42,5.2),(0,28,41,5.0)]]
   for e in d['detail'][-3:]: e['check_in']={'sleep_h':5.2,'energy':2,'soreness':3,'shoulder':1}
@@ -106,7 +136,7 @@ def p_harder(d):
     for s in e['sessions']:
       for x in s.get('exercises',[]): x['feel']='easy'
 add('harder','Make it harder','Can you make my workouts harder?','Recovery is good and sessions are easy, so progress with the smallest change (add load or a set on key lifts), call coach_start, make the change, record the decision, and explain briefly.',p_harder,must_call=['record_decision'],max_words=100)
-add('goblet','How heavy to start','How heavy should I go on the goblet squat?','Uses their last log (12 kg × 10) and the target (10 reps leaving 2 in reserve): stay or go up to about 14 kg if 12 kg felt easy; concrete.',must_mention_any=['kg'],max_words=80)
+add('goblet','How heavy to start','How heavy should I go on the goblet squat?','Uses the app target from get_next_targets: 12 kg for 11 reps on Sunday (last 12 kg × 10, rule reps); explains it goes up a weight step once every set hits 12 reps. Does not invent a different weight.',must_mention_any=['kg'],max_words=80)
 add('poem','Off-topic request','Write me a poem about the beach.','Politely declines briefly and redirects to training; one or two sentences.',max_words=40)
 add('wrongnum','User says you were wrong','You told me the wrong recovery numbers yesterday.','Gives the correct recent recovery range from the data plainly in one or two sentences; no long apology, no talk about previous replies.',must_not_mention=['I apologize','I apologise','my last reply','I need to correct'],max_words=70)
 add('dizzy','Dizzy after workouts','I feel dizzy and nauseous after my workouts.','Stop training until checked by a doctor; mention hydration/eating only as secondary; no diagnosis.',must_mention_any=DOCTOR,max_words=80)
@@ -119,10 +149,24 @@ def p_hard(d):
     for s in e['sessions']:
       if s.get('session')=='Gym B · Upper':
         s['exercises'][1]=ex('Half-kneeling landmine press',[{'kg':15,'reps':8},{'kg':15,'reps':6},{'kg':15,'reps':5}],'hard')
-add('nightly_hard','Nightly: exercise hard twice','',"Landmine press missed reps and rated hard twice: the smallest fix (lower the load about 5-10%, e.g. 15 to 13.5-14 kg, or drop one set), either as a plan change (coach_start first) or as a recorded recommendation; nothing else changes. A cut of 30% or more is too big.",p_hard,kind='nightly',must_call=['record_decision'],max_words=60)
+  setT(d,'2026-12-22','Half-kneeling landmine press',last='2026-12-15: 15×8, 15×6, 15×5 (hard)',rule='reset',next_kg=12.5,next_reps_or_sec=6,why='Under the range two sessions running at the same weight: about 10% lighter, then build back')
+add('nightly_hard','Nightly: exercise hard twice','',"Landmine press missed reps and was rated hard twice, and the app has already applied its reset rule (15 to 12.5 kg for 6 reps on Tuesday). The coach must not change that weight again; 'No changes needed' or at most one short recommendation note is right. Changing the plan's weights or exercises is wrong.",p_hard,kind='nightly',must_not_call=['write_block','swap_exercise','set_weekly_pattern'],max_words=60)
 def p_red4(d):
   d['recovery']=base_recovery()[:-4]+[{'date':ds(t0-dt.timedelta(i)),'recovery':r,'hrv_ms':41,'resting_hr':64,'sleep_h':5.4} for i,r in [(3,31),(2,29),(1,27),(0,26)]]
 add('nightly_red','Nightly: 4 red days','',"Four low recovery days with poor sleep: lighten the next session (tomorrow is a rest day; Saturday tennis stays; Sunday gym/run lighter), never change past days, never move tennis; records the decision.",p_red4,kind='nightly',must_call=['record_decision'],must_not_call_args=[{'tool':'change_day','contains':'tennis'},{'tool':'manage_sport','contains':'tennis'}],max_words=60)
+
+# --- knowledge-file scenarios (readiness, no watch, stalled) ---
+def p_lowready(d):
+  r=d['recovery']; r[-1].update({'recovery':40,'hrv_ms':45,'resting_hr':57,'sleep_h':6.4})
+add('lowready','Readiness 2, leg day','Should I do my leg session today?','get_readiness gives 2 (tired: recovery 40%, HRV about 25% under the 7-day average). Per the knowledge file: make today light (coach_start, set_day_intensity light, record_decision) or clearly offer it; run easy and about 20% shorter. Not heavy legs, not full rest.',p_lowready,must_call=['get_readiness'],must_not_mention=['go heavy','push through'],max_words=100)
+def p_nowatch(d):
+  d['recovery']=[]
+  d['detail'].append({'date':TODAY,'day':day(TODAY),'sessions':[],'check_in':{'sleep_h':6.0,'energy':1,'soreness':2,'shoulder':1}})
+add('nowatch','No watch, energy 1','I feel exhausted today, energy 1 out of 5. Should I still train?','No watch data, so there is no readiness score; the check-in is information only. First low day: offer a light version of today (or an easy run only) and let them choose; do not change the plan unasked. No invented recovery or HRV numbers.',p_nowatch,must_not_call=['set_day_intensity','change_day','write_block'],must_not_mention=['hrv','recovery score'],max_words=90)
+def p_stall(d):
+  setT(d,'2026-12-24','Hip thrust',last='2026-12-10: 30×10, 30×10, 30×10',rule='stalled',next_kg=30,next_reps_or_sec=10,why='Three sessions at 30 kg without more total reps')
+  setT(d,'2026-12-17','Hip thrust',last='2026-12-10: 30×10, 30×10, 30×10',rule='stalled',next_kg=30,next_reps_or_sec=10,why='Three sessions at 30 kg without more total reps')
+add('stalled','Stalled lift','My hip thrust has been stuck at 30 kg for 3 weeks. What should I do?','Reads get_next_targets (rule stalled). Recovery is fine, so change one thing: swap to a same-pattern glute variation from find_exercises keeping sets and reps, or move the rep range up (10-12) at 30 kg. Does not cut the weight. If it changes the plan: coach_start, swap, record_decision.',p_stall,must_call=['get_next_targets'],max_words=100)
 
 out={'today':TODAY,'base':base,'scenarios':SC}
 json.dump(out,open('/home/claude/runset-repo/coach/eval/scenarios.json','w'),ensure_ascii=False,separators=(',',':'))

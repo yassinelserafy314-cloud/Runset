@@ -8,7 +8,7 @@ const API_KEY = Deno.env.get('ANTHROPIC_API_KEY') || ''
 const MODEL = Deno.env.get('RUNSET_COACH_MODEL') || 'claude-haiku-5-5'
 const GRADER = 'claude-sonnet-5-5'
 const SRC = 'https://runset.fit/coach/eval/'
-const READS = ['get_overview', 'get_training_detail', 'get_recovery', 'coach_journal', 'find_exercises']
+const READS = ['get_overview', 'get_training_detail', 'get_recovery', 'coach_journal', 'find_exercises', 'get_next_targets', 'get_readiness']
 const PLAN = ['write_block', 'set_runs', 'change_day', 'swap_exercise', 'set_weekly_pattern', 'manage_sport', 'set_day_intensity']
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const dow = (d: string) => DOW[new Date(d + 'T12:00:00Z').getUTCDay()]
@@ -32,7 +32,31 @@ function findEx(a: Json) {
     && (!a.muscles || x.muscles.some((m: string) => a.muscles.includes(m))) && (a.unilateral === undefined || !!x.unilateral === a.unilateral))
   return { found: rows.length, showing: Math.min(rows.length, lim), exercises: rows.slice(0, lim).map((x: Json) => ({ name: x.name, pattern: x.pattern, level: x.level, equipment: x.equip.map((o: string[]) => o.join('+')).join(' or '), muscles: x.muscles, friendly_to: ['shoulder', 'knee', 'back'].filter(p => x[flag[p]]), one_side: !!x.unilateral, cue: x.cue })) }
 }
+// Readiness: same rules as readinessFrom in tools/runset_tools.ts, on the scenario's fake watch rows.
+const addD = (d: string, n: number) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
+const RA: Json = { 5: 'Train as planned. Good day for the run test or a top-of-range set.', 4: 'Train as planned.', 3: 'Train as planned. No extra sets; stop a set early if form slips.', 2: 'Make the day light (set_day_intensity light). Runs easy and about 20% shorter.', 1: 'Swap to mobility or rest; move the hard session 1-2 days later if the week allows.' }
+const RL: Json = { 5: 'Fresh', 4: 'Good', 3: 'A bit tired', 2: 'Tired', 1: 'Run down' }
+function ready(rec: Json[], date: string): Json {
+  const by: Json = {}; (rec || []).forEach((r: Json) => { by[r.date] = { recovery: r.recovery, hrv: r.hrv_ms, rhr: r.resting_hr, sleep_hours: r.sleep_h, strain: r.strain } })
+  const t = by[date]
+  if (!t) return { date, score: null, note: 'No watch data for this day. There is no readiness score: follow the plan and use the check-in rules (knowledge section 2B).' }
+  const prev = Array.from({ length: 7 }, (_, i) => by[addD(date, -1 - i)]).filter(Boolean)
+  const avg = (k: string) => { const v = prev.map((r: Json) => r[k]).filter((x: Json) => x != null).map(Number); return v.length >= 3 ? v.reduce((a: number, b: number) => a + b, 0) / v.length : null }
+  const hB = avg('hrv'), rB = avg('rhr'), why: string[] = []
+  let s = t.recovery >= 67 ? 4 : t.recovery >= 34 ? 3 : 2; why.push(`recovery ${t.recovery}%`)
+  if (hB) { const d = (t.hrv - hB) / hB; if (d <= -0.2) { s -= 1; why.push(`HRV ${t.hrv} ms, ${Math.round(-d * 100)}% under the 7-day average`) } else if (d >= 0.1 && s >= 4) { s = 5; why.push(`HRV ${t.hrv} ms, ${Math.round(d * 100)}% over the 7-day average`) } }
+  if (rB && t.rhr >= rB + 5) { s -= 1; why.push(`resting HR ${t.rhr}, ${Math.round(t.rhr - rB)} over the 7-day average`) }
+  if (t.sleep_hours < 6) { s -= 1; why.push(`slept ${t.sleep_hours} h`) }
+  const y = by[addD(date, -1)]; if (y && y.strain >= 18) { s -= 1; why.push(`yesterday's strain ${y.strain}`) }
+  const reds = [1, 2, 3].map(i => by[addD(date, -i)]).filter((r: Json) => r && r.recovery < 34).length
+  if (reds >= 2 && t.recovery < 34) { s -= 1; why.push(`${reds + 1} red recovery days in the last 4`) }
+  s = Math.max(1, Math.min(5, s))
+  return { date, score: s, label: RL[s], action: RA[s], confidence: hB || rB ? 'normal' : 'low', reasons: why, data: { recovery: t.recovery, hrv: t.hrv, hrv_7d_avg: hB && Math.round(hB), rhr: t.rhr, rhr_7d_avg: rB && Math.round(rB), sleep_hours: t.sleep_hours } }
+}
 function mock(name: string, input: Json, data: Json) {
+  if (name === 'get_readiness') { const d = input?.date || ''; const ci = (data.detail || []).find((e: Json) => e.date === d)?.check_in || null
+    return { ...ready(data.recovery, d), check_in: ci, last_7_days: Array.from({ length: 7 }, (_, i) => addD(d, -i)).map(x => ({ date: x, score: ready(data.recovery, x).score })) } }
+  if (name === 'get_next_targets') return (data.targets || {})[input?.date] || 'No gym session on that date.'
   if (name === 'find_exercises') return findEx(input || {})
   if (name === 'get_overview') return data.overview
   if (name === 'get_training_detail') return data.detail
