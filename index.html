@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261223103607"></script>
-<script src="src/rs.js?v=20261223103607"></script>
-<script src="src/health.js?v=20261223103607"></script>
+<script src="vendor/supabase.js?v=20261223122350"></script>
+<script src="src/rs.js?v=20261223122350"></script>
+<script src="src/health.js?v=20261223122350"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1499,7 +1499,7 @@ function logBw(kg,noSave){const t=today();S.set={...(S.set||{}),bw:[...bwLog().f
 const fmtMin=m=>{const t=Math.round(m*60),h=Math.floor(t/3600),mm=Math.floor(t%3600/60),ss=t%60;return h?h+':'+pad(mm)+':'+pad(ss):mm+':'+pad(ss)};
 const RUNK=[[5,'5 km'],[10,'10 km'],[21.1,'Half marathon'],[42.2,'Marathon']];
 const GICO={run:'🏃',lift:'🏋️',body:'⚖️',event:'🏆'};
-function runsSince(days){const t=today(),out=[];Object.keys(S.logs).filter(k=>k<=t&&diff(k,t)<=days).forEach(k=>{const r=S.logs[k].run;if(r&&r.done&&+r.km>0)out.push({d:k,km:+r.km,min:+r.min||0})});return out}
+function runsSince(days){const t=today(),out=[];Object.keys(S.logs).filter(k=>k<=t&&diff(k,t)<=days).forEach(k=>{const r=S.logs[k].run;if(r&&r.done&&+r.km>0){let f=1;try{const p=runFor(k);if(p&&!p.boss&&!p.steady&&+p.walk>0)f=(+p.reps*+p.run)/(+p.reps*(+p.run + +p.walk))}catch(e){}out.push({d:k,km:+r.km,min:+r.min||0,rf:f})}});return out}
 const e1=x=>{const kg=+x.kg||0,r=+x.reps||0;return kg>0&&r>0?kg*(1+r/30):0};
 function liftHist(id){const out=[];Object.keys(S.logs).sort().forEach(k=>{const a=S.logs[k].gym&&S.logs[k].gym.sets&&S.logs[k].gym.sets[id];if(!a)return;const d=a.filter(x=>x&&x.done&&e1(x)>0).sort((p,q)=>e1(q)-e1(p));if(d.length)out.push({d:k,e:e1(d[0]),best:d[0]})});return out}
 const expLvl=()=>((S.set&&S.set.profile)||{}).exp||'some';
@@ -1514,11 +1514,13 @@ function goalInfo(g){const L=[];let title='',pct=0,status='';
     else{L.push('Longest run in the last 30 days: '+longest.toFixed(1)+' km.');pct=Math.min(1,longest/longNeed);
       L.push(wLong?'Build your longest run to '+longNeed+' km'+(longNeed<D?' (enough to finish the '+nm.toLowerCase()+')':'')+': about '+wLong+' weeks, adding about 10% a week.':'Your longest run already covers '+longNeed+' km.')}
     if(g.min){L.push('Goal pace: '+fmtMin(+g.min/D)+' per km.');
-      const pr=R.filter(r=>r.min>0&&r.km>=Math.min(2,D)).map(r=>({...r,p:r.min*Math.pow(D/r.km,1.06)})).sort((a,b)=>a.p-b.p)[0];
-      if(pr){L.push('Your best recent run ('+pr.km+' km in '+fmtMin(pr.min)+') points to about '+fmtMin(pr.p)+' now.');
-        if(pr.p>+g.min){const gap=pr.p/ +g.min-1,rate=expLvl()==='new'?.01:expLvl()==='pro'?.003:.006;wTime=Math.ceil(Math.log(1+gap)/Math.log(1+rate));pct=Math.min(pct||1,1/(1+gap));
-          L.push('That is '+Math.round(gap*100)+'% faster than now. With steady training, people at your level improve about '+(rate*100).toFixed(1)+'% a week: about '+wTime+' weeks.');
-          if(gap>.2)L.push('That’s a big jump. A good first target: '+nm+' in about '+fmtMin(pr.p*.92)+', then the next step.')}
+      // Run/walk sessions are slower than your running pace: estimate the time without the walk breaks first.
+      const pr=R.filter(r=>r.min>0&&r.km>=Math.min(2,D)).map(r=>{let adj=r.min;if(r.rf<1){const wk=.1*r.min*(1-r.rf),rk=r.km-wk;adj=rk>r.km*.3?(r.min*r.rf)/rk*1.05*r.km:r.min*.85}return{...r,adj,p:adj*Math.pow(D/r.km,1.06)}}).sort((a,b)=>a.p-b.p)[0];
+      const novice=R.some(r=>r.rf<1)||longest<D||((S.set&&S.set.profile)||{}).run==='start';
+      if(pr){L.push('Your best recent run ('+pr.km+' km in '+fmtMin(pr.min)+(pr.rf<1?', with walk breaks':'')+') points to about '+fmtMin(pr.p)+(pr.rf<1?' running the whole way':'')+'.');
+        if(pr.p>+g.min){const prof=((S.set&&S.set.profile)||{}).run,gap=pr.p/ +g.min-1,rate=novice?.025:prof==='reg'?.008:.012;wTime=Math.ceil(Math.log(1+gap)/Math.log(1+rate));pct=Math.min(pct||1,1/(1+gap));
+          L.push('That is '+Math.round(gap*100)+'% faster. '+(novice?'Newer runners improve quickly, about 2–3% a week as walk breaks drop away':'With steady training, runners at your level improve about '+(rate*100).toFixed(1)+'% a week')+': about '+wTime+' weeks.');
+          if(wTime>26)L.push('That’s a big jump. A good first target: '+nm+' in about '+fmtMin(pr.p*.9)+', then the next step.')}
         else L.push('You are already on pace. Keep building distance.')}
       else L.push('Log a run with distance and time to get a time estimate.')}
     L.push(D>=21?'Run 3–4 times a week: mostly easy, one long run, one with faster parts.':'Run 2–3 times a week, mostly easy. Add one run with faster parts once you run 3 times a week.');
@@ -2582,7 +2584,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261223103607';
+const RS_BUILD='20261223122350';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
