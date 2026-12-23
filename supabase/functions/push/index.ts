@@ -12,12 +12,42 @@ async function config() {
   const r = await sb.rpc('push_config'); if (r.error || !r.data?.[0]) throw new Error('push config missing')
   cfg = r.data[0]; webpush.setVapidDetails('mailto:yassinelserafy314@gmail.com', cfg!.vapid_public, cfg!.vapid_private); return cfg!
 }
+// ---------- Apple push (iPhone app). Tokens are stored in push_subscriptions as endpoint 'apns:<token>',
+// auth = 'production' or 'sandbox' (apps run from Xcode use sandbox; TestFlight and the App Store use production).
+const APNS_KEY = Deno.env.get('APNS_KEY_P8') || '', APNS_KEY_ID = Deno.env.get('APNS_KEY_ID') || '', APNS_TEAM = Deno.env.get('APNS_TEAM_ID') || ''
+const APNS_TOPIC = Deno.env.get('APNS_BUNDLE_ID') || 'fit.runset.app'
+const b64u = (b: ArrayBuffer | Uint8Array | string) => { const u = typeof b === 'string' ? new TextEncoder().encode(b) : new Uint8Array(b as ArrayBuffer); let s = ''; u.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }
+let apnsJwt: { t: string, at: number } | null = null, apnsKey: CryptoKey | null = null
+async function apnsToken() {
+  if (apnsJwt && Date.now() - apnsJwt.at < 40 * 60e3) return apnsJwt.t
+  if (!apnsKey) { const pem = APNS_KEY.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''); const der = Uint8Array.from(atob(pem), c => c.charCodeAt(0))
+    apnsKey = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) }
+  const head = b64u(JSON.stringify({ alg: 'ES256', kid: APNS_KEY_ID })), body = b64u(JSON.stringify({ iss: APNS_TEAM, iat: Math.floor(Date.now() / 1000) }))
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, apnsKey, new TextEncoder().encode(head + '.' + body))
+  apnsJwt = { t: head + '.' + body + '.' + b64u(sig), at: Date.now() }; return apnsJwt.t
+}
+async function apnsSend(token: string, env: string, p: Record<string, unknown>): Promise<number> {
+  const host = env === 'sandbox' ? 'api.sandbox.push.apple.com' : 'api.push.apple.com'
+  const r = await fetch(`https://${host}/3/device/${token}`, { method: 'POST', headers: { authorization: 'bearer ' + await apnsToken(), 'apns-topic': APNS_TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-expiration': String(Math.floor(Date.now() / 1000) + 3600), ...(p.tag ? { 'apns-collapse-id': String(p.tag).slice(0, 64) } : {}) },
+    body: JSON.stringify({ aps: { alert: { title: p.title, body: p.body }, sound: 'default', 'thread-id': String(p.tag || 'runset') }, url: p.url }) })
+  if (r.status !== 200) { const t = await r.text(); console.error('apns', env, r.status, t.slice(0, 200)); if (r.status === 400 && /BadDeviceToken/.test(t)) return -1; if (r.status === 410 || /Unregistered/.test(t)) return -2 }
+  return r.status === 200 ? 1 : 0
+}
+async function sendApns(s: any, p: Record<string, unknown>) {
+  if (!APNS_KEY || !APNS_KEY_ID || !APNS_TEAM) return 0
+  const token = s.endpoint.slice(5), env = s.auth === 'sandbox' ? 'sandbox' : 'production'
+  let r = await apnsSend(token, env, p)
+  if (r === -1) { const other = env === 'sandbox' ? 'production' : 'sandbox'; r = await apnsSend(token, other, p); if (r === 1) await sb.from('push_subscriptions').update({ auth: other }).eq('endpoint', s.endpoint) }
+  if (r === -1 || r === -2) { await sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint); return 0 }
+  return r
+}
 async function nameOf(id: string) { const r = await sb.from('profiles').select('name').eq('id', id).maybeSingle(); return (r.data?.name || 'A friend') as string }
 
 async function sendTo(userId: string, payload: Record<string, unknown>) {
   const subs = await sb.from('push_subscriptions').select('*').eq('user_id', userId)
   let sent = 0
   for (const s of subs.data || []) {
+    if (String(s.endpoint).startsWith('apns:')) { try { sent += await sendApns(s, payload) } catch (e: any) { console.error('apns failed', String(e?.message || e)) } continue }
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600, urgency: 'high' })
       sent++

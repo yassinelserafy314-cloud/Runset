@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261223191413"></script>
-<script src="src/rs.js?v=20261223191413"></script>
-<script src="src/health.js?v=20261223191413"></script>
+<script src="vendor/supabase.js?v=20261224005324"></script>
+<script src="src/rs.js?v=20261224005324"></script>
+<script src="src/health.js?v=20261224005324"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2691,7 +2691,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261223191413';
+const RS_BUILD='20261224005324';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
@@ -2704,6 +2704,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
   if(a==='signout'){if(confirm('Sign out of Runset on this device?'))RS.signOut();return}
   if(a==='copymcp'){const u='https://mcp.runset.fit';try{await navigator.clipboard.writeText(u);say('Connector address copied')}catch(x){prompt('Copy this address',u)}return}
   if(a==='push'){const st=document.getElementById('pushst'),bt=document.getElementById('pushbtn');
+    if(window.RSPush&&RSPush.native()){try{if(b.dataset.on==='1'){await RSPush.off();b.dataset.on='0';bt.textContent='Turn on';st.textContent='Off on this phone';say('Notifications off');return}
+      const r=await RSPush.on();if(r==='denied'){st.textContent='Notifications are blocked. Turn them on in Settings → Notifications → Runset.';return}
+      b.dataset.on='1';bt.textContent='Turn off';st.textContent='On for this phone';say('Notifications on')}catch(x){st.textContent='Couldn’t turn on: '+(x&&x.message||x)}return}
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
     if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){st.textContent=ios&&!standalone?'Add Runset to your Home Screen first (Share → Add to Home Screen), then open it from there and turn this on.':'This browser can’t show notifications.';return}
     try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
@@ -2731,6 +2734,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
 </script>
 <script>
 
+// iPhone app: Apple push through @capacitor/push-notifications. Tokens go to push_subscriptions as 'apns:<token>'.
+(function(){const NP=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications||null;
+  const save=async tok=>{const r=await RS.sb.from('push_subscriptions').upsert({endpoint:'apns:'+tok,p256dh:'apns',auth:'sandbox'},{onConflict:'endpoint',ignoreDuplicates:true});if(r.error)throw r.error;try{localStorage.setItem('rs_apns',tok)}catch(e){}};
+  const reg=P=>new Promise((ok,no)=>{let done=false;const h1=P.addListener('registration',t=>{if(!done){done=true;ok(t.value)}}),h2=P.addListener('registrationError',e=>{if(!done){done=true;no(new Error(e&&e.error||'Apple didn’t accept the phone'))}});P.register();setTimeout(()=>{if(!done){done=true;no(new Error('No answer from Apple. Try again.'))}},15000)});
+  window.RSPush={native:()=>!!NP(),
+    async on(){const P=NP();let s=await P.checkPermissions();if(s.receive!=='granted')s=await P.requestPermissions();if(s.receive!=='granted')return 'denied';await save(await reg(P));return 'on'},
+    async off(){let t=null;try{t=localStorage.getItem('rs_apns');localStorage.removeItem('rs_apns')}catch(e){}if(t)await RS.sb.from('push_subscriptions').delete().eq('endpoint','apns:'+t);try{await NP().unregister()}catch(e){}},
+    async state(){const P=NP();if(!P)return null;let t=null;try{t=localStorage.getItem('rs_apns')}catch(e){}const s=await P.checkPermissions();return t&&s.receive==='granted'?'on':'off'}};
+  const P=NP();if(!P)return;
+  P.addListener('pushNotificationActionPerformed',a=>{const u=a&&a.notification&&a.notification.data&&a.notification.data.url;if(u){const h=String(u).split('#')[1];location.hash='#'+(h||'today')}});
+  // refresh the token quietly when the app opens (Apple can change it)
+  const wake=async()=>{try{if(!window.RS||!RS.uid())return setTimeout(wake,3000);if(await RSPush.state()==='on')await save(await reg(P))}catch(e){}};setTimeout(wake,4000);
+  new MutationObserver(async()=>{const bt=document.getElementById('pushbtn');if(!bt||bt.dataset.nchk)return;bt.dataset.nchk='1';if(await RSPush.state()==='on'){bt.dataset.on='1';bt.textContent='Turn off';const st=document.getElementById('pushst');if(st)st.textContent='On for this phone'}}).observe(document.getElementById('app'),{childList:true});
+})();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
   const upd=async()=>{const bt=document.getElementById('pushbtn');if(!bt||bt.dataset.chk)return;bt.dataset.chk='1';try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){bt.dataset.on='1';bt.textContent='Turn off';document.getElementById('pushst').textContent='On for this phone'}}catch(x){}};
   new MutationObserver(upd).observe(document.getElementById('app'),{childList:true})}

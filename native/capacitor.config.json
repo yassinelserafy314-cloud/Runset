@@ -4,8 +4,27 @@
   "webDir": "www",
   "server": {
     "url": "https://runset.fit",
-    "allowNavigation": ["runset.fit", "*.supabase.co", "www.youtube-nocookie.com", "www.youtube.com"]
+    "allowNavigation": [
+      "runset.fit",
+      "*.supabase.co",
+      "www.youtube-nocookie.com",
+      "www.youtube.com"
+    ]
   },
-  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
-  "android": { "allowMixedContent": false }
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  }
 }
