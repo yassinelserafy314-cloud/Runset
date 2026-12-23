@@ -57,7 +57,7 @@ def run():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-        pg = ctx.new_page();pg.add_init_script("try{localStorage.setItem('rs_seen','1')}catch(e){}")
+        pg = ctx.new_page();pg.add_init_script("try{localStorage.setItem('rs_seen','1');const d=new Date(),p=n=>String(n).padStart(2,'0');localStorage.setItem('rs_ck',d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()))}catch(e){}")
         errs = []; pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)))
         pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append(m.text))
         pg.route(SB + '/**', handle)
