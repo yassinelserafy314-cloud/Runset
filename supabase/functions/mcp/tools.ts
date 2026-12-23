@@ -287,6 +287,16 @@ function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<
   return { name, short: name.slice(0, 14), focus, length: '', exercises, ...(bl ? { blocks: bl } : {}) }
 }
 
+// ---------- goals (settings.goals; the app shows what it takes, see knowledge section 4H) ----------
+const goalsOf = (set: Json): Json[] => ((set && set.goals) || []).filter((g: Json) => g && g.type)
+function goalText(g: Json) {
+  const by = g.by ? `, by ${g.by}` : ''
+  if (g.type === 'run') return { id: g.id, goal: `Run ${g.km} km${g.min ? ' in ' + Math.floor(g.min) + ':' + String(Math.round((g.min % 1) * 60)).padStart(2, '0') : ''}${by}`, set_on: g.at }
+  if (g.type === 'lift') return { id: g.id, goal: `${g.name || g.ex}: ${g.kg} kg × ${g.reps || 1}${by}`, set_on: g.at }
+  if (g.type === 'body') return { id: g.id, goal: `Body weight ${g.kg} kg${g.from ? ' (from ' + g.from + ' kg)' : ''}${by}`, set_on: g.at }
+  return { id: g.id, goal: `Event: ${g.name} on ${g.date}${g.sport ? ' (' + g.sport + ')' : ''}`, set_on: g.at }
+}
+
 // ---------- the server ----------
 export function makeServer(sb: SupabaseClient, uid: string) {
   const server = new McpServer({ name: 'runset', version: '1.0.0' }, {
@@ -318,6 +328,8 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       this_week: week,
       last_14_days: Object.entries(logs).filter(([d]) => d <= today).map(([d, l]) => ({ date: d, summary: summarizeLog(l, c) })).filter(x => x.summary),
       coach_note: c.coach || '',
+      goals: goalsOf(set).length ? goalsOf(set).map(goalText) : undefined,
+      body_weight: (set.bw || []).length ? { latest: set.bw[set.bw.length - 1], earliest_kept: set.bw[0], entries: set.bw.length } : undefined,
       pauses: pz.length ? pz.map(p => ({ type: p.type, from: p.from, to: p.to || 'until they tap I\'m back', active_today: !!(p.from <= today && today <= pauseEnd(p)) })) : undefined,
     })
   })
@@ -478,6 +490,27 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       weeks: a.weeks.map(w => ({ rir: w.reps_in_reserve, ...(w.lighter ? { deload: true } : {}), note: w.note })), overrides: {} })
     delete c.boss
     await saveProgram(sb, uid, c); return ok(`Block ${c.block} saved, starting ${a.start}, ${a.weeks.length} weeks.`)
+  })
+
+  server.registerTool('manage_goal', {
+    title: 'Add or remove a goal',
+    description: 'The user\'s targets, shown in the app with what it takes to reach them. Add one only when the user asks for it or agrees. Types: run (km, optional target minutes), lift (exercise name from the plan, kg, reps), body (target body weight kg), event (name and date). by is an optional target date.',
+    inputSchema: { action: z.enum(['add', 'remove']), id: z.string().max(20).optional().describe('For remove: the goal id from get_overview'),
+      type: z.enum(['run', 'lift', 'body', 'event']).optional(), km: z.number().min(1).max(100).optional(), minutes: z.number().min(5).max(600).optional(),
+      exercise: z.string().max(40).optional(), kg: z.number().min(1).max(500).optional(), reps: z.number().int().min(1).max(30).optional(),
+      name: z.string().max(40).optional(), date: isoDate.optional(), by: isoDate.optional(), today: isoDate },
+  }, async (a) => {
+    const { c, set } = await load(sb, uid), list = goalsOf(set)
+    if (a.action === 'remove') { const n = list.filter(g => g.id !== a.id); if (n.length === list.length) return fail('No goal with that id.'); await saveSettings(sb, uid, { ...set, goals: n }); return ok('Goal removed.') }
+    if (list.length >= 6) return fail('The user already has 6 goals. Remove one first.')
+    const g: Json = { id: Math.random().toString(36).slice(2, 9), type: a.type, at: a.today, ...(a.by && a.by > a.today ? { by: a.by } : {}) }
+    if (a.type === 'run') { if (!a.km) return fail('km is required.'); g.km = a.km; if (a.minutes) { if (a.minutes < a.km * 2.5 || a.minutes > a.km * 15) return fail('That time looks wrong for the distance.'); g.min = a.minutes } }
+    else if (a.type === 'lift') { let ex: Json = null; Object.values(c.sessions || {}).forEach((s: Json) => (s.exercises || []).forEach((e: Json) => { if (!ex && e.name.toLowerCase() === String(a.exercise || '').toLowerCase()) ex = e }))
+      if (!ex) return fail('Use the exact name of an exercise in their plan.'); if (!a.kg) return fail('kg is required.'); Object.assign(g, { ex: ex.id, name: ex.name, kg: a.kg, reps: a.reps || 1 }) }
+    else if (a.type === 'body') { if (!a.kg || a.kg < 30 || a.kg > 300) return fail('Give a target body weight in kg.'); g.kg = a.kg; const bw = set.bw || []; if (bw.length) g.from = bw[bw.length - 1].kg }
+    else if (a.type === 'event') { if (!a.name || !a.date || a.date <= a.today) return fail('Give a name and a future date.'); Object.assign(g, { name: a.name, date: a.date }) }
+    else return fail('type is required.')
+    await saveSettings(sb, uid, { ...set, goals: [...list, g] }); return ok(`Goal added: ${goalText(g).goal}. The user sees what it takes in Progress.`)
   })
 
   server.registerTool('friends_board', {
