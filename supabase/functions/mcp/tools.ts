@@ -180,8 +180,12 @@ function eqKind(ex: Json) { const n = (ex.name + ' ' + ex.id).toLowerCase()
   if (/cable|pulldown|pushdown|face pull|pallof|chop/.test(n)) return 'cable'; if (/machine|leg press|leg curl|leg extension|pec deck|hack/.test(n)) return 'machine'; return 'db' }
 const rnd4 = (v: number) => Math.round(v * 4) / 4
 function ladderOf(set: Json, k: string) { const a = (set?.weights || {})[k]; return Array.isArray(a) && a.length ? a.map(Number).filter((x: number) => x > 0).sort((x: number, y: number) => x - y) : null }
-function stepUp(set: Json, ex: Json, kg: number) { const k = eqKind(ex), L = ladderOf(set, k); if (L) { const n = L.find((x: number) => x > kg + .01); return n == null ? null : n } return rnd4(kg + EQ_INC[k]) }
-function stepDown(set: Json, ex: Json, kg: number) { const k = eqKind(ex), t = kg * .9, L = ladderOf(set, k); if (L) { const c = L.filter((x: number) => x < kg - .01); if (!c.length) return kg; return c.filter((x: number) => x <= t + .01).pop() ?? c[c.length - 1] } return Math.max(0, Math.min(rnd4(t), rnd4(kg - EQ_INC[k]))) }
+// Units: logs store kg; an exercise can be shown in lb (settings.units[exId], default settings.lb) and then steps go by lb.
+const LB = 0.45359237, LBINC: Json = { db: 5, kb: 5, bb: 5, cable: 5, machine: 10 }
+const unitOf = (set: Json, ex: Json) => ((set?.units || {})[ex.id]) || (set?.lb ? 'lb' : 'kg')
+const showW = (set: Json, ex: Json, kg: number | null) => kg == null ? null : unitOf(set, ex) === 'lb' ? `${Math.round(kg / LB * 2) / 2} lb` : `${Math.round(kg * 100) / 100} kg`
+function stepUp(set: Json, ex: Json, kg: number) { const k = eqKind(ex); if (unitOf(set, ex) === 'lb') return (Math.round(kg / LB * 2) / 2 + LBINC[k]) * LB; const L = ladderOf(set, k); if (L) { const n = L.find((x: number) => x > kg + .01); return n == null ? null : n } return rnd4(kg + EQ_INC[k]) }
+function stepDown(set: Json, ex: Json, kg: number) { const k = eqKind(ex), t = kg * .9; if (unitOf(set, ex) === 'lb') { const l = Math.round(kg / LB * 2) / 2, i = LBINC[k]; return Math.max(0, Math.min(Math.floor(l * .9 / i) * i, l - i)) * LB } const L = ladderOf(set, k); if (L) { const c = L.filter((x: number) => x < kg - .01); if (!c.length) return kg; return c.filter((x: number) => x <= t + .01).pop() ?? c[c.length - 1] } return Math.max(0, Math.min(rnd4(t), rnd4(kg - EQ_INC[k]))) }
 function parseTarget(ex: Json) { const t = String(ex.target || ''), f = ex.fields || [], unit = f.includes('sec') ? 'sec' : f.includes('reps') ? 'reps' : null
   if (!unit || /max/i.test(t)) return { unit, lo: null as number | null, hi: null as number | null }
   const r = t.match(/(\d+)\s*[–-]\s*(\d+)/); if (r) return { unit, lo: +r[1], hi: +r[2] }
@@ -196,9 +200,9 @@ function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<str
   if (!H.length) return { exercise: ex.name, sets, target: ex.target, rule: 'first', next: 'First time: start light and leave the reps in reserve shown for the week' }
   const val = (x: Json) => unit === 'sec' ? +x.sec || 0 : +x.reps || 0, kgOf = (p: Json) => hasKg ? Math.max(0, ...p.sets.map((x: Json) => +x.kg || 0)) : 0
   const last = H[0], lastKg = kgOf(last), vals = last.sets.map(val), minV = Math.min(...vals), feel = last.feel
-  const lastTxt = last.sets.map((x: Json) => (x.kg ? x.kg + '×' : '') + (x.reps || (x.sec ? x.sec + 's' : ''))).join(', ')
+  const lastTxt = last.sets.map((x: Json) => (x.kg ? (unitOf(set, ex) === 'lb' ? Math.round(x.kg / LB * 2) / 2 + 'lb×' : Math.round(x.kg * 100) / 100 + '×') : '') + (x.reps || (x.sec ? x.sec + 's' : ''))).join(', ')
   const base = { exercise: ex.name, sets, target: ex.target, last: `${last.date}: ${lastTxt}${feel ? ' (' + feel + ')' : ''}` }
-  const R = (rule: string, kg: number | null, v: number | null, why: string) => ({ ...base, rule, next_kg: kg || null, next_reps_or_sec: v, why })
+  const R = (rule: string, kg: number | null, v: number | null, why: string) => ({ ...base, rule, next_kg: kg ? Math.round(kg * 100) / 100 : null, ...(unitOf(set, ex) === 'lb' && kg ? { show_user_as: showW(set, ex, kg) } : {}), next_reps_or_sec: v, why })
   if (lo == null) return R('open', lastKg, null, 'No fixed range: beat last time if it feels good')
   if (wc.deload) return R('light', lastKg, Math.min(Math.max(minV, lo), hi!), 'Lighter week or light day: same weight, one set fewer')
   // Back after a break (knowledge section 7): 10-20 days since the last session, same weight and reps; 3+ weeks, one step lighter.
@@ -213,7 +217,7 @@ function nextTarget(c: Json, set: Json, ex: Json, date: string, logs: Record<str
   if (allTop && easyOk) { if (hasKg && lastKg > 0) { const nx = stepUp(set, ex, lastKg); if (nx == null) return R('top-of-rack', lastKg, hi, 'Already at their heaviest weight: slower lowering or more reps')
       // Gap in the user's own weights (e.g. 5 then 10 kg): build to 3 reps past the range before jumping.
       const gap = !!ladderOf(set, eqKind(ex)) && nx > lastKg * 1.3 + .01
-      if (gap && !vals.every((v: number) => v >= hi! + 3)) return R('bigjump', lastKg, Math.min(hi! + 3, Math.max(minV + 1, hi! + 1)), `Next weight (${nx} kg) is a big jump: build to ${hi! + 3} reps here first`)
+      if (gap && !vals.every((v: number) => v >= hi! + 3)) return R('bigjump', lastKg, Math.min(hi! + 3, Math.max(minV + 1, hi! + 1)), `Next weight (${showW(set, ex, nx)}) is a big jump: build to ${hi! + 3} reps here first`)
       const n2 = !gap && vals.every((v: number) => v >= hi! + 3) && feel === 'easy' ? stepUp(set, ex, nx) : null
       return n2 != null ? R('up2', n2, lo, 'Far past the range and easy: two weight steps') : R('up', nx, lo, 'Hit every rep: next weight step') }
     return R('up', lastKg, unit === 'sec' ? hi! + 5 : hi, 'Hit every rep: harder variation, more time or slower reps') }
@@ -293,8 +297,8 @@ function goalText(g: Json) {
   const by = g.by ? `, by ${g.by}` : ''
   if (g.type === 'run') return { id: g.id, goal: `Run ${g.km} km${g.min ? ' in ' + Math.floor(g.min) + ':' + String(Math.round((g.min % 1) * 60)).padStart(2, '0') : ''}${by}`, set_on: g.at }
   if (g.type === 'lift') return { id: g.id, goal: `${g.name || g.ex}: ${g.kg} kg × ${g.reps || 1}${by}`, set_on: g.at }
-  if (g.type === 'body') return { id: g.id, goal: `Body weight ${g.kg} kg${g.from ? ' (from ' + g.from + ' kg)' : ''}${by}`, set_on: g.at }
-  return { id: g.id, goal: `Event: ${g.name} on ${g.date}${g.sport ? ' (' + g.sport + ')' : ''}`, set_on: g.at }
+  if (g.type === 'body') { const u = g.metric === 'fat' ? '%' : ' kg', n = g.metric === 'fat' ? 'Body fat' : g.metric === 'muscle' ? 'Muscle mass (skeletal)' : 'Body weight'; return { id: g.id, goal: `${n} ${g.kg}${u}${g.from ? ' (from ' + g.from + u + ')' : ''}${by}`, set_on: g.at } }
+  return { id: g.id, goal: `${({ race: 'Running race', gym: 'Gym test', sport: 'Sport event', other: 'Event' } as Json)[g.kind || 'sport']}: ${g.name}${g.km ? ' (' + g.km + ' km)' : ''} on ${g.date}${g.sport ? ' (' + g.sport + ')' : ''}`, set_on: g.at }
 }
 
 // ---------- the server ----------
@@ -329,6 +333,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       last_14_days: Object.entries(logs).filter(([d]) => d <= today).map(([d, l]) => ({ date: d, summary: summarizeLog(l, c) })).filter(x => x.summary),
       coach_note: c.coach || '',
       goals: goalsOf(set).length ? goalsOf(set).map(goalText) : undefined,
+      body_scans: (set.scans || []).length ? (set.scans as Json[]).slice(-3).map((s: Json) => ({ date: s.d, weight_kg: s.kg ?? null, body_fat_pct: s.fat ?? null, muscle_kg: s.muscle ?? null })) : undefined,
       body_weight: (set.bw || []).length ? { latest: set.bw[set.bw.length - 1], earliest_kept: set.bw[0], entries: set.bw.length } : undefined,
       pauses: pz.length ? pz.map(p => ({ type: p.type, from: p.from, to: p.to || 'until they tap I\'m back', active_today: !!(p.from <= today && today <= pauseEnd(p)) })) : undefined,
     })
@@ -496,9 +501,9 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     title: 'Add or remove a goal',
     description: 'The user\'s targets, shown in the app with what it takes to reach them. Add one only when the user asks for it or agrees. Types: run (km, optional target minutes), lift (exercise name from the plan, kg, reps), body (target body weight kg), event (name and date). by is an optional target date.',
     inputSchema: { action: z.enum(['add', 'remove']), id: z.string().max(20).optional().describe('For remove: the goal id from get_overview'),
-      type: z.enum(['run', 'lift', 'body', 'event']).optional(), km: z.number().min(1).max(100).optional(), minutes: z.number().min(5).max(600).optional(),
+      type: z.enum(['run', 'lift', 'body', 'event']).optional(), body_metric: z.enum(['kg', 'fat', 'muscle']).optional().describe('For body: kg = body weight (default), fat = body fat %, muscle = skeletal muscle kg'), km: z.number().min(1).max(100).optional(), minutes: z.number().min(5).max(600).optional(),
       exercise: z.string().max(40).optional(), kg: z.number().min(1).max(500).optional(), reps: z.number().int().min(1).max(30).optional(),
-      name: z.string().max(40).optional(), date: isoDate.optional(), by: isoDate.optional(), today: isoDate },
+      name: z.string().max(40).optional(), date: isoDate.optional(), by: isoDate.optional(), today: isoDate, event_kind: z.enum(['sport', 'race', 'gym', 'other']).optional().describe('For event: sport match, running race (give km), gym test, other') },
   }, async (a) => {
     const { c, set } = await load(sb, uid), list = goalsOf(set)
     if (a.action === 'remove') { const n = list.filter(g => g.id !== a.id); if (n.length === list.length) return fail('No goal with that id.'); await saveSettings(sb, uid, { ...set, goals: n }); return ok('Goal removed.') }
@@ -507,8 +512,9 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     if (a.type === 'run') { if (!a.km) return fail('km is required.'); g.km = a.km; if (a.minutes) { if (a.minutes < a.km * 2.5 || a.minutes > a.km * 15) return fail('That time looks wrong for the distance.'); g.min = a.minutes } }
     else if (a.type === 'lift') { let ex: Json = null; Object.values(c.sessions || {}).forEach((s: Json) => (s.exercises || []).forEach((e: Json) => { if (!ex && e.name.toLowerCase() === String(a.exercise || '').toLowerCase()) ex = e }))
       if (!ex) return fail('Use the exact name of an exercise in their plan.'); if (!a.kg) return fail('kg is required.'); Object.assign(g, { ex: ex.id, name: ex.name, kg: a.kg, reps: a.reps || 1 }) }
-    else if (a.type === 'body') { if (!a.kg || a.kg < 30 || a.kg > 300) return fail('Give a target body weight in kg.'); g.kg = a.kg; const bw = set.bw || []; if (bw.length) g.from = bw[bw.length - 1].kg }
-    else if (a.type === 'event') { if (!a.name || !a.date || a.date <= a.today) return fail('Give a name and a future date.'); Object.assign(g, { name: a.name, date: a.date }) }
+    else if (a.type === 'body') { const bm = a.body_metric || 'kg', R: Json = { kg: [30, 300], fat: [8, 60], muscle: [10, 100] }; if (!a.kg || a.kg < R[bm][0] || a.kg > R[bm][1]) return fail('Give a realistic target in kg (or % for body fat, 8% or more).'); g.kg = a.kg; g.metric = bm
+      if (bm === 'kg') { const bw = set.bw || []; if (bw.length) g.from = bw[bw.length - 1].kg } else { const sc = (set.scans || []).filter((s: Json) => s[bm] != null); if (sc.length) g.from = sc[sc.length - 1][bm] } }
+    else if (a.type === 'event') { if (!a.name || !a.date || a.date <= a.today) return fail('Give a name and a future date.'); Object.assign(g, { name: a.name, date: a.date, kind: a.event_kind || 'sport', ...(a.event_kind === 'race' && a.km ? { km: a.km } : {}) }) }
     else return fail('type is required.')
     await saveSettings(sb, uid, { ...set, goals: [...list, g] }); return ok(`Goal added: ${goalText(g).goal}. The user sees what it takes in Progress.`)
   })
@@ -549,7 +555,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('get_next_targets', {
     title: 'Read next gym targets',
-    description: 'For a date, the weight and reps the app will suggest for every exercise of that day\'s gym session, worked out by Runset\'s fixed progression rules (rule: first, up, up2, reps, hold, reset, light, back, bigjump, top-of-rack, stalled). Do not override these numbers; act only on "stalled" (swap the exercise or change its rep range) or on pain, recovery or the user\'s request.',
+    description: 'For a date, the weight and reps the app will suggest for every exercise of that day\'s gym session (weights in kg; when show_user_as is given the user lifts in lb, so tell them that number), worked out by Runset\'s fixed progression rules (rule: first, up, up2, reps, hold, reset, light, back, bigjump, top-of-rack, stalled). Do not override these numbers; act only on "stalled" (swap the exercise or change its rep range) or on pain, recovery or the user\'s request.',
     inputSchema: { date: isoDate, session_key: z.string().max(8).optional().describe('Defaults to the gym session planned that day') },
     annotations: { readOnlyHint: true },
   }, async (a) => {
@@ -611,7 +617,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       if ((c.overrides || {})[d]?.light) row.light_day = true
       if (pauseOn(set, d)) row.paused = pauseOn(set, d).type
       if (l.trip?.done) row.hotel_workout_done = true
-      if (l.gym) row.gym = { session: c.sessions?.[l.gym.session]?.name || l.gym.session, finished: !!l.gym.done, exercises: Object.entries(l.gym.sets || {}).map(([id, arr]: [string, Json]) => ({ name: exName(id), sets: (arr || []).filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')), feel: l.gym.feel?.[id] || null, ...(l.gym.wu?.[id]?.some((x: Json) => x && x.done) ? { warm_up_sets: l.gym.wu[id].filter((x: Json) => x && x.done).length } : {}), ...(l.gym.xs?.[id]?.some((x: Json) => x && x.done) ? { extra_sets: l.gym.xs[id].filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')) } : {}) })).filter((e: Json) => e.sets.length), ...(l.gym.blk ? { blocks: l.gym.blk } : {}) }
+      if (l.gym) row.gym = { session: c.sessions?.[l.gym.session]?.name || l.gym.session, finished: !!l.gym.done, exercises: Object.entries(l.gym.sets || {}).map(([id, arr]: [string, Json]) => ({ name: exName(id), sets: (arr || []).filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')), feel: l.gym.feel?.[id] || null, ...(l.gym.wu?.[id]?.some((x: Json) => x && x.done) ? { warm_up_sets: l.gym.wu[id].filter((x: Json) => x && x.done).length } : {}), ...(l.gym.xs?.[id]?.some((x: Json) => x && x.done) ? { extra_sets: l.gym.xs[id].filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')) } : {}) })).filter((e: Json) => e.sets.length), ...(l.gym.blk ? { blocks: l.gym.blk } : {}), ...(l.gym.edits ? { changed_during_workout: Object.entries(l.gym.edits).map(([id, d]: [string, Json]) => ({ exercise: exName(id), change: d.act === 'swap' ? 'swapped for ' + (d.to?.name || '?') : d.act === 'skip' ? 'skipped' : 'moved to the end', reason: ({ busy: 'machine or space taken', tired: 'too tired', pain: 'pain or discomfort', time: 'short on time', equip: 'missing equipment', other: 'other' } as Json)[d.why] || d.why })) } : {}) }
       if (l.run) row.run = { done: !!l.run.done, km: l.run.km ?? null, min: l.run.min ?? null, effort: l.run.rpe ?? null, source: l.run.src || null }
       const sp: Json[] = []; for (const k in l) if (!NONSP.includes(k) && l[k] && typeof l[k] === 'object') sp.push({ sport: sportsOf(c).find(x => x.id === k)?.name || k, done: !!l[k].done, min: l[k].min ?? null, rating: l[k].rating ?? null, notes: l[k].focus || l[k].notes || null })
       if (sp.length) row.sports = sp
