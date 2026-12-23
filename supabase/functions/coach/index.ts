@@ -87,6 +87,9 @@ const GOALS: Json = { muscle: 'build muscle', strength: 'get stronger', fat: 'lo
 const EXP: Json = { new: 'new to training', some: 'some experience', pro: 'experienced' }
 const EQUIP: Json = { gym: 'full gym', home: 'home: dumbbells and a bench', none: 'little or no equipment (bodyweight)' }
 const RUNQ: Json = { no: 'does not want to run', start: 'wants to start running', some: 'runs now and then', reg: 'runs regularly' }
+const RUNMIN: Json = { '15': 'up to 15 minutes', '25': 'about 20-30 minutes', '40': 'about 30-45 minutes', '60': 'an hour or more' }
+const RUNWK: Json = { '1': 'once', '2': 'twice', '3': '3 times', '4': '4 or more times' }
+const SPORTLVL: Json = { easy: 'easy, for fun', mod: 'moderate training', hard: 'hard: matches or competitive' }
 const STYLE: Json = { gentle: 'gentle, ease them in', balanced: 'balanced', firm: 'firm, push them' }
 const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const clip = (v: unknown, n: number) => String(v ?? '').replace(/[\r\n]+/g, ' ').slice(0, n)
@@ -95,10 +98,10 @@ function profileText(p: Json | null) {
   const days = Array.isArray(p.days) ? p.days.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6).map((d: number) => `${d}=${DAYN[d]}`).join(', ') : ''
   const lim = Array.isArray(p.limits) ? p.limits.map((x: unknown) => clip(x, 12)).join(', ') : ''
   const lines = [
-    `Goal: ${GOALS[p.goal] || clip(p.goal, 40) || 'not given'}`, `Experience: ${EXP[p.exp] || 'not given'}`,
+    `Goal: ${(Array.isArray(p.goal) ? p.goal : p.goal ? [p.goal] : []).slice(0, 5).map((g: string, i: number) => (GOALS[g] || clip(g, 30)) + (i === 0 && Array.isArray(p.goal) && p.goal.length > 1 ? ' (main goal)' : '')).join(', ') || 'not given'}`, `Experience: ${EXP[p.exp] || 'not given'}`,
     `Days they can train: ${days || 'not given'}`, `Session length they can do: about ${clip(p.mins, 4) || '45'} minutes`,
-    `Equipment: ${EQUIP[p.equip] || 'not given'}`, `Running: ${RUNQ[p.run] || 'not given'}`,
-    `Sports or classes on fixed days (their words): ${clip(p.sports, 200) || 'none'}`,
+    `Equipment: ${EQUIP[p.equip] || 'not given'}`, `Running: ${RUNQ[p.run] || 'not given'}${RUNMIN[p.runMin] ? `; usual run now: ${RUNMIN[p.runMin]}` : ''}${RUNWK[p.runWk] ? `; runs ${RUNWK[p.runWk]} a week now` : ''}${p.runGoal ? `; running goal (their words): ${clip(p.runGoal, 120)}` : ''}`,
+    `Sports or classes on fixed days (their words): ${clip(p.sports, 200) || 'none'}${SPORTLVL[p.sportLvl] ? `; intensity: ${SPORTLVL[p.sportLvl]}` : ''}${p.sportEv ? `; matches or tournaments coming (their words): ${clip(p.sportEv, 120)}` : ''}`,
     `Wants to protect or avoid: ${lim || 'nothing'}${p.limitsNote ? ' (' + clip(p.limitsNote, 200) + ')' : ''}`,
     `How they want to be coached: ${STYLE[p.style] || 'balanced'}`, `Anything else: ${clip(p.more, 300) || 'nothing'}`,
   ]

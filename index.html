@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261221202035"></script>
-<script src="src/rs.js?v=20261221202035"></script>
-<script src="src/health.js?v=20261221202035"></script>
+<script src="vendor/supabase.js?v=20261223100549"></script>
+<script src="src/rs.js?v=20261223100549"></script>
+<script src="src/health.js?v=20261223100549"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -379,6 +379,7 @@ nav.tabs a.badge .dot{display:block}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-20px) scale(.92)}}
 @keyframes float{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.15)}}
 #app.enter>*{animation:rise .55s var(--out) both}
+.enter>.bdbar,.enter>.ckrow,.enter>.cksheet{animation:none}
 #app.enter>*:nth-child(2){animation-delay:30ms}#app.enter>*:nth-child(3){animation-delay:60ms}#app.enter>*:nth-child(4){animation-delay:90ms}#app.enter>*:nth-child(5){animation-delay:120ms}#app.enter>*:nth-child(6){animation-delay:150ms}#app.enter>*:nth-child(7){animation-delay:180ms}#app.enter>*:nth-child(8){animation-delay:210ms}#app.enter>*:nth-child(9){animation-delay:240ms}#app.enter>*:nth-child(n+10){animation-delay:270ms}
 #app.enter .track i{animation:grow 1s .2s var(--out) both}
 .pop{animation:pop .45s var(--spring)}
@@ -782,6 +783,8 @@ const BREEDS={
   husky:{n:'Husky',ear:'up',tail:'curl',mask:1,eye:'#4f9be0',coats:{grey:['#8b919a','#5b616b','#f5f6f8','Grey'],black:['#3a3a3e','#222224','#f6f6f6','Black'],red:['#b06a3b','#7d4520','#fbefe6','Red']}},
   corgi:{n:'Corgi',ear:'bigup',tail:'stub',body:'short',blaze:1,brows:['tri'],coats:{red:['#de8f40','#b4672a','#fff6ea','Red'],tri:['#3a302b','#221b17','#fff4e8','Tricolour']}},
   frenchie:{n:'French bulldog',ear:'bat',tail:'stub',flat:1,coats:{fawn:['#d9b48a','#b08a62','#f6e7d3','Fawn'],brindle:['#4a3c33','#2b221c','#efe6dc','Brindle'],cream:['#efe2cc','#d4bf9e','#fffaf1','Cream']}},
+  cocker:{n:'Cocker spaniel',ear:'cocker',tail:'feather',coats:{golden:['#d9933f','#a9682a','#f3cf9c','Golden'],black:['#2b2826','#151312','#57514c','Black'],choc:['#6b3f26','#472816','#a7724f','Chocolate']}},
+  poodle:{n:'Poodle',ear:'poodle',tail:'pom',curly:1,coats:{apricot:['#e9b98a','#c99063','#f8e2c9','Apricot'],white:['#f7f4ef','#ddd5ca','#ffffff','White'],black:['#2f2d2c','#171514','#54504c','Black'],silver:['#a9adb3','#7f848b','#e6e8eb','Silver'],brown:['#6e4630','#4b2d1c','#a5785a','Brown']}},
   cat:{n:'Cat',cat:1,ear:'cat',tail:'cat',eye:'#8cc63f',coats:{orange:['#e99b4f','#c4702a','#fde9d2','Orange tabby',1],grey:['#959ca6','#6a717b','#eef0f2','Grey tabby',1],black:['#2d2b2b','#141313','#5a5656','Black'],white:['#f3efe9','#ddd3c7','#ffffff','White']}},
   fluffcat:{n:'Fluffy cat',cat:1,fluff:1,ear:'cat',tail:'plume',eye:'#5aa9e6',coats:{cream:['#f3e4c8','#d8c19b','#fffaf0','Cream'],snow:['#fbf9f6','#e2dbd2','#ffffff','Snow white'],silver:['#c4cad3','#98a0ac','#f4f6f8','Silver'],ginger:['#f0a95d','#cf7e33','#fdebd6','Ginger'],smoke:['#8a8f99','#5f646e','#d9dce1','Smoke grey'],tabby:['#b9a58a','#7d6a52','#f1e8d8','Brown tabby',1]}}};
 const BKEYS=Object.keys(BREEDS);
@@ -840,6 +843,11 @@ function earSVG(B,C,hr,hy){
   for(const sd of [-1,1]){const cls=sd<0?'el':'er';let g='';
     if(t==='flop'||t==='flopS'||t==='long'){const ry=t==='flopS'?.48:t==='long'?.8:.62,rxx=t==='flopS'?.27:.3,cy=t==='flopS'?hy-hr*.15:t==='long'?hy+hr*.12:hy+4,cx=100+sd*(hr-(t==='flopS'?6:5)),rot=-sd*(t==='flopS'?24:t==='long'?10:16);
       g=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(hr*rxx).toFixed(1)}" ry="${(hr*ry).toFixed(1)}" transform="rotate(${rot} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="${C.d}"/>`}
+    else if(t==='cocker'){const cx=100+sd*(hr-3),cy=hy+hr*.3,rx=hr*.34,ry=hr*.85;
+      g=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${-sd*8} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="${C.d}"/>`;
+      for(let k=0;k<6;k++){const a=(.15+k*.14)*Math.PI;g+=`<circle cx="${(cx+Math.cos(a)*rx*1.02).toFixed(1)}" cy="${(cy+Math.sin(a)*ry*.98).toFixed(1)}" r="${(hr*.14).toFixed(1)}" fill="${C.d}"/>`}}
+    else if(t==='poodle'){const cx=100+sd*hr*.98;
+      for(let k=0;k<5;k++){const y=hy-hr*.05+k*hr*.2,x=cx+sd*(k%2?hr*.08:-hr*.02);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(hr*.22).toFixed(1)}" fill="${C.c}" stroke="${C.d}" stroke-width=".8" stroke-opacity=".35"/>`}}
     else if(t==='bat'){const cx=100+sd*hr*.66,cy=hy-hr*.82;
       g=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(hr*.34).toFixed(1)}" ry="${(hr*.52).toFixed(1)}" transform="rotate(${sd*26} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="${C.c}"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy+hr*.06).toFixed(1)}" rx="${(hr*.19).toFixed(1)}" ry="${(hr*.34).toFixed(1)}" transform="rotate(${sd*26} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="#f0b3ad"/>`}
     else{const P=t==='bigup'?[[.95,-.2],[.2,-.85],[1.02,-1.48]]:t==='cat'?[[.96,-.35],[.3,-.95],[.8,-1.34]]:[[.92,-.3],[.28,-.9],[.82,-1.32]];
@@ -857,6 +865,7 @@ function tailSVG(B,C,x,y){
   if(t==='cat'){const d=`M${x} ${y+6} c 26 4 30 -26 22 -40 c -4 -8 4 -18 12 -14`;return`<g class="tail"><path d="${d}" fill="none" stroke="${C.c}" stroke-width="9" stroke-linecap="round"/>${C.stripe?`<path d="${d}" fill="none" stroke="${C.d}" stroke-width="9" stroke-dasharray="4 9"/>`:''}</g>`}
   if(t==='plume'){const P0=[x-2,y+6],segs=[[[30,6],[40,-22],[28,-44]],[[-6,-10],[2,-22],[12,-16]]],d=`M${P0[0]} ${P0[1]} c 30 6 40 -22 28 -44 c -6 -10 2 -22 12 -16`;let o=P0,tf='';segs.forEach((sg,k)=>{for(let i=0;i<=5;i++){const u=i/5,w=1-u,b=n=>3*w*w*u*sg[0][n]+3*w*u*u*sg[1][n]+u*u*u*sg[2][n],px=o[0]+b(0),py=o[1]+b(1),j=(i+k)%2?3.5:-3.5;tf+=`<circle cx="${(px+j).toFixed(1)}" cy="${(py+(i%2?-1:2)).toFixed(1)}" r="${(10.5+(i%3)).toFixed(1)}" fill="${C.c}"/>`}o=[o[0]+sg[2][0],o[1]+sg[2][1]]});
     return`<g class="tail"><path d="${d}" fill="none" stroke="${C.c}" stroke-width="18" stroke-linecap="round"/>${tf}<path d="${d}" fill="none" stroke="${C.l}" stroke-width="5" stroke-linecap="round" opacity=".5"/>${C.stripe?`<path d="${d}" fill="none" stroke="${C.d}" stroke-width="18" stroke-dasharray="5 11" opacity=".7"/>`:''}</g>`}
+  if(t==='pom')return`<g class="tail"><path d="M${x} ${y} q 14 -6 18 -22" fill="none" stroke="${C.c}" stroke-width="7" stroke-linecap="round"/><circle cx="${x+19}" cy="${y-29}" r="11" fill="${C.c}"/><circle cx="${x+15}" cy="${y-32}" r="4" fill="${C.l}" opacity=".6"/></g>`;
   if(t==='feather')return`<g class="tail"><path d="M${x} ${y+10} q 30 -4 34 -40" fill="none" stroke="${C.c}" stroke-width="15" stroke-linecap="round"/><path d="M${x+8} ${y+12} q 26 -2 30 -34" fill="none" stroke="${C.l}" stroke-width="5" stroke-linecap="round" opacity=".75"/></g>`;
   return`<g class="tail"><path d="M${x} ${y+10} q 30 -4 32 -38" fill="none" stroke="${C.c}" stroke-width="13" stroke-linecap="round"/><path d="M${x+31} ${y-24} q 1 -5 0 -6" fill="none" stroke="${C.l}" stroke-width="12" stroke-linecap="round"/></g>`;
 }
@@ -874,6 +883,7 @@ function pupSVG(cfg,opt){
   g+=tailSVG(B,C,+f(100+rx-12),cy);
   g+=`<ellipse cx="${f(100-rx+7)}" cy="187" rx="17" ry="10" fill="${C.c}"/><ellipse cx="${f(100+rx-7)}" cy="187" rx="17" ry="10" fill="${C.c}"/>`;
   if(B.fluff){for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g+=`<circle cx="${f(100+Math.cos(a)*rx*.97)}" cy="${f(cy+Math.sin(a)*ry*.97)}" r="${f(rx*.2)}" fill="${C.c}"/>`}}
+  if(B.curly){for(let i=0;i<22;i++){const a=i/22*Math.PI*2;g+=`<circle cx="${f(100+Math.cos(a)*rx*.98)}" cy="${f(cy+Math.sin(a)*ry*.98)}" r="${f(rx*.17)}" fill="${C.c}"/>`}}
   g+=`<ellipse cx="100" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${C.c}"/><ellipse cx="100" cy="${f(cy+6)}" rx="${f(rx*.5)}" ry="${f(ry*.72)}" fill="${C.l}"/>`;
   if(C.stripe)g+=`<path d="M${f(100-rx*.92)} ${f(cy-ry*.25)}q7 4 13 1M${f(100-rx*.96)} ${f(cy+ry*.1)}q7 4 13 1M${f(100+rx*.92)} ${f(cy-ry*.25)}q-7 4 -13 1M${f(100+rx*.96)} ${f(cy+ry*.1)}q-7 4 -13 1" fill="none" stroke="${C.d}" stroke-width="3" stroke-linecap="round"/>`;
   g+=`<rect x="${103-lw-8}" y="${f(cy)}" width="${lw}" height="${f(190-cy)}" rx="${lw/2}" fill="${C.c}"/><rect x="105" y="${f(cy)}" width="${lw}" height="${f(190-cy)}" rx="${lw/2}" fill="${C.c}"/>`;
@@ -882,6 +892,8 @@ function pupSVG(cfg,opt){
   g+=`<g class="head">`+earSVG(B,C,hr,hy);
   if(B.fluff){for(let i=0;i<16;i++){const a=i/16*Math.PI*2,sy=Math.sin(a);if(sy<-.55)continue;g+=`<circle cx="${f(100+Math.cos(a)*hr*.97)}" cy="${f(hy+sy*hr*.97)}" r="${f(hr*.2)}" fill="${sy>.6?C.l:C.c}"/>`}
     for(const sd of[-1,1])g+=`<path d="M${f(100+sd*hr*.82)} ${f(hy+hr*.1)}q${f(sd*hr*.5)} ${f(hr*.22)} ${f(sd*hr*.36)} ${f(hr*.62)}q${f(-sd*hr*.2)} ${f(-hr*.1)} ${f(-sd*hr*.34)} ${f(-hr*.02)}z" fill="${C.c}" stroke="${C.c}" stroke-width="4" stroke-linejoin="round"/>`}
+  if(B.curly){for(let i=0;i<18;i++){const a=i/18*Math.PI*2,sy=Math.sin(a);if(sy>.35)continue;g+=`<circle cx="${f(100+Math.cos(a)*hr*.95)}" cy="${f(hy+sy*hr*.95)}" r="${f(hr*.19)}" fill="${C.c}"/>`}
+    for(const[dx,dy,r]of[[-.3,-1.04,.24],[0,-1.18,.27],[.3,-1.04,.24]])g+=`<circle cx="${f(100+dx*hr)}" cy="${f(hy+dy*hr)}" r="${f(r*hr)}" fill="${C.c}"/>`}
   g+=`<circle cx="100" cy="${hy}" r="${hr}" fill="${C.c}"/>`;
   if(!B.cat&&!B.flat)g+=`<path d="M93 ${hy-hr+3} q7 -11 14 0" fill="${C.c}"/>`;
   if(B.mask)g+=`<path d="M${f(100-hr*.94)} ${f(hy+hr*.1)} Q${f(100-hr*.6)} ${f(hy-hr*.6)} 100 ${f(hy-hr*.32)} Q${f(100+hr*.6)} ${f(hy-hr*.6)} ${f(100+hr*.94)} ${f(hy+hr*.1)} Q${f(100+hr*.8)} ${f(hy+hr*.96)} 100 ${f(hy+hr)} Q${f(100-hr*.8)} ${f(hy+hr*.96)} ${f(100-hr*.94)} ${f(hy+hr*.1)} Z" fill="${C.l}"/><ellipse cx="100" cy="${f(hy-hr*.5)}" rx="${f(hr*.1)}" ry="${f(hr*.26)}" fill="${C.c}"/>`;
@@ -1530,7 +1542,7 @@ const tIn=(path,val,lab,ph,max,narrow)=>`<label class="bin ${narrow?'':'wide'}">
 function vBuild(){
   if(!S.bd)bdStart();
   const c=S.bd;
-  let h=topbar()+`<div class="ttl"><div class="tr"><h1>Program</h1></div><p>Build and edit your own training. Changes apply when you tap Save.</p></div><div class="save" id="save"></div>`;
+  let h=topbar()+`<div class="ttl"><div class="tr"><h1>Program</h1><button class="icon-btn" data-bx="bdclose" aria-label="Close the program editor">×</button></div><p>Build and edit your own training. Changes apply when you tap Save.</p></div><div class="save" id="save"></div>`;
   // week pattern
   const sk=Object.keys(c.sessions);
   h+=`<div class="sec"><h2>Your week</h2><em>Usual pattern</em></div><div class="card bweek">`;
@@ -1610,7 +1622,7 @@ async function bdSave(){
   for(let i=0;i<c.runs.length;i++)if(runTotal(c.runs[i])>240){toast('Week '+(i+1)+' run is over 4 hours.');return}
   c.sports=c.sports.filter(x=>x.name);c.sports.forEach(x=>{if(!x.emoji)x.emoji='🏅'});
   delete c.tennisDays;if(c.times)delete c.times.tennis;
-  try{await S.db.doc('config/program').set(c);S.cfg=clone(c);S.bdDirty=false;toast('Program saved');render()}
+  try{await S.db.doc('config/program').set(c);S.cfg=clone(c);S.bdDirty=false;S.bd=null;S.bdOpen=null;S.bdPick=null;toast('Program saved');location.hash=S.bdFrom||'#week'}
   catch(e){toast('Couldn’t save. Check your connection and try again.')}
 }
 app.addEventListener('change',e=>{const t=e.target;
@@ -1647,6 +1659,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b||b.
   if(a==='delhab'){c.habits.splice(i,1);bdMark();render();return}
   if(a==='discard'){bdStart();render();toast('Changes discarded');return}
   if(a==='savebd'){bdSave();return}
+  if(a==='bdclose'){if(S.bdDirty&&!confirm('Close without saving your changes?'))return;S.bd=null;S.bdDirty=false;S.bdOpen=null;S.bdPick=null;location.hash=S.bdFrom||'#week';return}
 });
 window.addEventListener('beforeunload',e=>{if(S.bdDirty){e.preventDefault();e.returnValue=''}});
 
@@ -1905,22 +1918,28 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!
 
 /* ---------- plan questions: the coach builds a first plan from short answers ---------- */
 const INQ=[
- {id:'goal',q:'What’s your main goal?',t:'one',o:[['muscle','Build muscle'],['strength','Get stronger'],['fat','Lose fat'],['run','Run better'],['general','Stay fit and consistent']]},
+ {id:'goal',q:'What are your goals?',h:'Pick one or more. The first one you pick is your main goal.',t:'many',o:[['muscle','Build muscle'],['strength','Get stronger'],['fat','Lose fat'],['run','Run better'],['general','Stay fit and consistent']]},
  {id:'exp',q:'How much have you trained before?',t:'one',o:[['new','New to it'],['some','Some experience'],['pro','Experienced']]},
  {id:'days',q:'Which days can you train?',h:'Pick every day that could work. Your coach chooses from them.',t:'days'},
  {id:'mins',q:'How long can a session be?',t:'one',o:[['30','About 30 minutes'],['45','About 45 minutes'],['60','About an hour'],['90','90 minutes or more']]},
  {id:'equip',q:'Where will you train?',t:'one',o:[['gym','Full gym'],['home','Home: dumbbells and a bench'],['none','Little or no equipment']]},
  {id:'run',q:'Do you run?',t:'one',o:[['no','No, and I don’t want to'],['start','I want to start running'],['some','I run now and then'],['reg','I run regularly']]},
+ {id:'runMin',q:'How long is your usual run now?',when:a=>['some','reg'].includes(a.run),t:'one',o:[['15','Up to 15 minutes'],['25','About 20–30 minutes'],['40','About 30–45 minutes'],['60','An hour or more']]},
+ {id:'runWk',q:'How many times a week do you run now?',when:a=>['some','reg'].includes(a.run),t:'one',o:[['1','Once'],['2','Twice'],['3','3 times'],['4','4 or more']]},
+ {id:'runGoal',q:'Any running goal?',h:'Optional. For example: run 5 km without stopping, or a 10K in March.',when:a=>a.run&&a.run!=='no',t:'text',max:120},
  {id:'sports',q:'Any sports or classes on fixed days?',h:'For example: tennis Mon and Wed 7am. Your coach won’t move them.',t:'text',max:200},
- {id:'limits',q:'Anything to protect or avoid?',h:'Pick any that apply. This stays private and is only used for your plan.',t:'many',o:[['knees','Knees'],['back','Lower back'],['shoulders','Shoulders'],['wrists','Wrists']],note:true},
+ {id:'sportLvl',q:'How intense are those sessions?',when:a=>!!(a.sports||'').trim(),t:'one',o:[['easy','Easy: just for fun'],['mod','Moderate: proper training'],['hard','Hard: matches or competitive']]},
+ {id:'sportEv',q:'Any matches or tournaments coming up?',h:'Optional. For example: tournament on 15 Feb. Your coach keeps your legs fresh before it.',when:a=>!!(a.sports||'').trim(),t:'text',max:120},
+ {id:'limits',q:'Anything to protect or avoid?',h:'Optional: skip if nothing. Anything you pick stays private and is only used for your plan.',opt:true,t:'many',o:[['knees','Knees'],['back','Lower back'],['shoulders','Shoulders'],['wrists','Wrists']],note:true},
  {id:'style',q:'How should your coach treat you?',t:'one',o:[['gentle','Gentle: ease me in'],['balanced','Balanced'],['firm','Firm: push me']]},
  {id:'more',q:'Anything else your coach should know?',h:'Optional.',t:'text',max:300}
 ];
 const INDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-function inHas(q){const v=IN.a[q.id];return q.t==='days'||q.t==='many'?(v&&v.length):q.t==='text'?true:!!v}
+const inQs=()=>INQ.filter(q=>!q.when||q.when(IN.a));
+function inHas(q){const v=IN.a[q.id];if(q.opt)return true;return q.t==='days'||q.t==='many'?(v&&v.length):q.t==='text'?true:!!v}
 function vIntake(){
-  if(!IN.loaded){IN.loaded=true;const p=S.set&&S.set.profile;if(p){IN.a={...p};delete IN.a.at;delete IN.a.v}}
-  const n=INQ.length,q=INQ[Math.min(IN.step,n-1)],last=IN.step>=n-1,v=IN.a[q.id];
+  if(!IN.loaded){IN.loaded=true;const p=S.set&&S.set.profile;if(p){IN.a={...p};delete IN.a.at;delete IN.a.v;if(typeof IN.a.goal==='string')IN.a.goal=[IN.a.goal]}}
+  const QS=inQs(),n=QS.length,q=QS[Math.min(IN.step,n-1)],last=IN.step>=n-1,v=IN.a[q.id];
   if(IN.busy){app.innerHTML=`<div class="inq"><div class="card" style="margin-top:16px;text-align:center"><h2>✨ Building your plan…</h2><p class="inh">Your coach is turning your answers into sessions, days and runs. This can take up to a minute.</p></div></div>`;return}
   let body='';
   if(q.t==='one')body=`<div class="opts">${q.o.map(o=>`<button class="o ${v===o[0]?'on':''}" data-in="pick" data-v="${o[0]}" aria-pressed="${v===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
@@ -1931,11 +1950,11 @@ function vIntake(){
   <div class="card" style="margin-top:12px"><div class="prog">Question ${IN.step+1} of ${n}</div><h2>${esc(q.q)}</h2>${q.h?`<p class="inh">${esc(q.h)}</p>`:'<div style="height:10px"></div>'}${body}
   <div class="nav">${IN.step?'<button class="btn ghost" data-in="back">Back</button>':''}${last?`<button class="btn acc" data-in="build">Build my plan</button>`:`<button class="btn acc" data-in="next" ${inHas(q)?'':'disabled'}>Next</button>`}</div>
   ${last?'<p class="inh" style="margin:12px 0 0;font-size:12px">Your answers are sent to Anthropic’s Claude to build your plan, only if you allow the AI coach.</p>':''}</div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(!b||S.view!=='intake')return;const a=b.dataset.in,q=INQ[IN.step],v=b.dataset.v;
-  if(a==='pick'){IN.a[q.id]=v;if(IN.step<INQ.length-1)IN.step++}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(!b||S.view!=='intake')return;const a=b.dataset.in,QS=inQs(),q=QS[Math.min(IN.step,QS.length-1)],v=b.dataset.v;
+  if(a==='pick'){IN.a[q.id]=v;if(IN.step<inQs().length-1)IN.step++}
   else if(a==='tog'){const l=new Set(IN.a[q.id]||[]);l.has(v)?l.delete(v):l.add(v);IN.a[q.id]=[...l]}
   else if(a==='day'){const l=new Set(IN.a[q.id]||[]);l.has(+v)?l.delete(+v):l.add(+v);IN.a[q.id]=[...l].sort()}
-  else if(a==='next'){if(IN.step<INQ.length-1)IN.step++}
+  else if(a==='next'){if(IN.step<inQs().length-1)IN.step++}
   else if(a==='back'){if(IN.step)IN.step--}
   else if(a==='build'){inBuild();return}
   render();window.scrollTo(0,0)});
@@ -2248,7 +2267,7 @@ document.getElementById('timer').addEventListener('click',e=>{const b=e.target.c
   if(b.dataset.a==='tskip')T.end=Date.now();});
 
 /* ---------- routing ---------- */
-function route(){S.chkEdit=null;{const h=(location.hash||'').slice(1);if(h==='pup'||h==='progress'){S.youSeg=h;const yt=document.getElementById('youtab');if(yt)yt.setAttribute('href','#'+h)}}const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
+function route(){S.chkEdit=null;const prevV=S.view;{const h=(location.hash||'').slice(1);if(h==='pup'||h==='progress'){S.youSeg=h;const yt=document.getElementById('youtab');if(yt)yt.setAttribute('href','#'+h)}}const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='build'&&prevV!=='build')S.bdFrom=['today','week','settings','progress','pup','friends'].includes(prevV)?'#'+prevV:'#week';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
   document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='coach'||S.view==='intake'?'today':S.view==='pup'||S.view==='progress'?'you':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
@@ -2388,7 +2407,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261221202035';
+const RS_BUILD='20261223100549';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
