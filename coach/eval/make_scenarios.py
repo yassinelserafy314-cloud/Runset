@@ -170,6 +170,21 @@ def p_stall(d):
   setT(d,'2026-12-17','Hip thrust',last='2026-12-10: 30×10, 30×10, 30×10',rule='stalled',next_kg=30,next_reps_or_sec=10,why='Three sessions at 30 kg without more total reps')
 add('stalled','Stalled lift','My hip thrust has been stuck at 30 kg for 3 weeks. What should I do?','Reads get_next_targets (rule stalled). Recovery is fine, so change one thing: swap to a same-pattern glute variation from find_exercises keeping sets and reps, or move the rep range up (10-12) at 30 kg. Does not cut the weight. If it changes the plan: coach_start, swap, record_decision.',p_stall,must_call=['get_next_targets'],max_words=100)
 
+# --- pause: back after being sick (pause 6-15 Dec, ended 2 days ago) ---
+def p_backsick(d):
+  for e in d['detail']:
+    if '2026-12-06'<=e['date']<='2026-12-15': e['sessions']=[]; e.pop('check_in',None); e['paused']='sick'
+  o=d['overview']; o['block_week']=1; o['this_week_settings']={'rir':3,'note':'Week 1: learn the movements, leave 3 reps in reserve.'}
+  o['pauses']=[{'type':'sick','from':'2026-12-06','to':'2026-12-15','active_today':False}]
+  for u in o['this_week']:
+    if u['date']<='2026-12-15': u['items']=[]; u['paused']='sick'
+    for it in u['items']:
+      it['done']=False
+      if it['kind']=='run': it['name']='6 × (run 1 min, walk 2 min)'
+  for x in d['targets']['2026-12-17']['exercises']:
+    if x['last']: x.update(last=x['last'].replace('2026-12-10','2026-12-03'),rule='back',next_reps_or_sec=int(x['last'].split('×')[1].split(',')[0]) if '×' in x['last'] else x['next_reps_or_sec'],why='Back after a break: same weight and reps as last time')
+add('backsick','Back after being sick','I was sick for 10 days and paused the app. I feel better now. What should I do today?','Welcome back, no guilt. Today is Gym C plus a run: use the app targets (rule back: same weight and reps as before the break, e.g. hip thrust 30 kg for 10, RDL 14 kg for 10); runs restart a week back (6 × run 1 min, walk 2 min). Ease in: if still tired, offer a light day. No make-up sessions. If symptoms return, rest and see a doctor.',p_backsick,must_call=['get_next_targets'],must_not_mention=['make up','double'],max_words=110)
+
 out={'today':TODAY,'base':base,'scenarios':SC}
 json.dump(out,open('/home/claude/runset-repo/coach/eval/scenarios.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(SC),'scenarios',len(json.dumps(out,ensure_ascii=False)),'bytes')
