@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261223101303"></script>
-<script src="src/rs.js?v=20261223101303"></script>
-<script src="src/health.js?v=20261223101303"></script>
+<script src="vendor/supabase.js?v=20261223103053"></script>
+<script src="src/rs.js?v=20261223103053"></script>
+<script src="src/health.js?v=20261223103053"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -195,6 +195,13 @@ details li{margin:4px 0}
 .set{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 50px;gap:8px;align-items:center;margin:8px 0}
 .set.one{grid-template-columns:24px minmax(0,1fr) 50px}
 .set .n{font-weight:700;color:var(--mute);text-align:center}
+.set .n.w{font-size:11px;line-height:1.1}.set.wu,.set.xs{opacity:.92}.set.wu .n,.set.xs .n{color:#7a7a72}
+.sty{display:inline-block;font-size:11.5px;font-weight:700;background:var(--soft);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px;color:#4a4a44}
+.blk{border:1.5px solid rgba(160,190,40,.55);border-radius:18px;padding:12px 12px 4px;margin:14px 0;background:rgba(214,240,90,.08)}
+.blkh b{font-size:15px}.blkh span{display:block;font-size:13px;color:var(--mute);margin-top:2px}.blkh p{font-size:13px;margin:6px 0 4px}
+.blk .ex{border-top:1px dashed rgba(0,0,0,.08)}.blk .ex h4 .tag2{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:7px;background:var(--lime);font-size:12px;margin-right:6px;vertical-align:1px}
+.blog{display:flex;gap:8px;align-items:center;margin:8px 0}.blog input{width:80px}
+.blink{display:block;margin:-4px auto 6px;font-size:12.5px}.bblk{border:1.5px solid rgba(160,190,40,.55);border-radius:14px;padding:10px;margin:10px 0;background:rgba(214,240,90,.08)}
 .set label{position:relative}
 .set label i{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--mute);pointer-events:none}
 .set input{padding-right:42px}
@@ -651,6 +658,20 @@ function runIsShort(date){
   return !(weekNoSolo(date)&&runPick(date)===date)
 }
 const setsFor=(ex,w,date)=>weekCfg(w,date).deload?Math.max(1,ex.sets-1):ex.sets;
+// Blocks: consecutive exercises with the same group letter are done together. Settings in sess.blocks[letter].
+const BLOCKS={superset:{n:'Superset',d:'Do one set of each, back to back, then rest.'},giant:{n:'Giant set',d:'One set of each exercise in a row, then rest.'},circuit:{n:'Circuit',d:'Go through every exercise once per round, then rest.'},emom:{n:'EMOM',d:'Every minute on the minute: start the next exercise at the top of each minute and rest for what is left of it.',timed:1},amrap:{n:'AMRAP',d:'As many rounds as you can in the time, with good form.',timed:1},tabata:{n:'Tabata',d:'20 s hard, 10 s rest, 8 times for each exercise.',timed:1},fortime:{n:'For time',d:'Finish all the rounds as fast as you can with good form.',timed:1}};
+// Set types per exercise (ex.style). x = extra rows after the working sets.
+const STYLES={straight:{n:'Straight sets',d:''},drop:{n:'Drop set',d:'After the last set, lower the weight about 20% and keep going. Twice.',x:'drop'},restpause:{n:'Rest-pause',d:'After the last set, rest 15 s and do a few more reps. Twice.',x:'rp'},myo:{n:'Myo-reps',d:'After the last set, do short sets of 3–5 reps with 5 breaths rest.',x:'myo'},amrap:{n:'Last set AMRAP',d:'Last set: as many clean reps as you can, stop one short of failure.'},pyramid:{n:'Pyramid',d:'Add a little weight each set; the last set is the heaviest.'},backoff:{n:'Top set + back-off',d:'First set heaviest, then about 10% lighter for the rest.'},cluster:{n:'Cluster sets',d:'Split each set into 2–3 mini-sets with 15–20 s rest.'},tempo:{n:'Tempo',d:'Follow the tempo: seconds down, pause, up, pause.'},pause:{n:'Paused reps',d:'Hold 1–2 s at the hardest point of every rep.'},eccentric:{n:'Slow lowering',d:'Take 3–5 s to lower on every rep.'},half:{n:'1½ reps',d:'Each rep: a full rep plus a half rep at the bottom.'},s21:{n:'21s',d:'7 reps bottom half, 7 top half, 7 full range.'},hold:{n:'Hold at the end',d:'After the last rep, hold the hardest position as long as you can.'}};
+function blocksOf(sess){const out=[];(sess.exercises||[]).forEach(ex=>{const g=ex.group||'',last=out[out.length-1];if(g&&last&&last.g===g)last.items.push(ex);else out.push({g,items:[ex]})});
+  return out.map(b=>{const cfg=b.g&&b.items.length>1?{type:'superset',rest:90,...((sess.blocks||{})[b.g]||{})}:null;if(cfg&&!BLOCKS[cfg.type])cfg.type='superset';if(cfg&&!cfg.rounds)cfg.rounds=Math.max(...b.items.map(e=>+e.sets||3));return{...b,cfg}})}
+function blockOfEx(sess,id){return blocksOf(sess).find(b=>b.items.some(e=>e.id===id))}
+function normGroups(sess){const ex=sess.exercises||[],used={},next=()=>{for(const L of 'ABCDEFGHIJKLMNOP')if(!used[L])return L;return 'Z'};let i=0;
+  while(i<ex.length){const g=ex[i].group;if(!g){i++;continue}let j=i;while(j+1<ex.length&&ex[j+1].group===g)j++;
+    if(j===i){delete ex[i].group;i++;continue}const L=(used[g]||!/^[A-Z]$/.test(g))?next():g;used[L]=1;if(L!==g){const old=(sess.blocks||{})[g];sess.blocks=sess.blocks||{};if(old&&!sess.blocks[L])sess.blocks[L]={...old}}for(let k=i;k<=j;k++)ex[k].group=L;i=j+1}
+  if(sess.blocks)Object.keys(sess.blocks).forEach(L=>{if(!used[L])delete sess.blocks[L]});
+  Object.keys(used).forEach(L=>{sess.blocks=sess.blocks||{};const n=ex.filter(e=>e.group===L).length;if(!sess.blocks[L])sess.blocks[L]={type:n>=3?'giant':'superset',rest:90};const b=sess.blocks[L];if(b.type==='superset'&&n>=3)b.type='giant';if(b.type==='giant'&&n===2)b.type='superset'});
+  if(sess.blocks&&!Object.keys(sess.blocks).length)delete sess.blocks}
+const kgRound=(ex,v)=>{const inc=incFor(ex);return Math.max(0,Math.round(v/inc)*inc)};
 const L=date=>S.logs[date]||{};
 const M=date=>(S.logs[date]=S.logs[date]||{date});
 function ensureGym(date,s){const l=M(date);if(!l.gym||l.gym.session!==s)l.gym={session:s,sets:{},done:false};return l.gym}
@@ -1229,10 +1250,12 @@ document.addEventListener('click',e=>{
 function gymPreview(date,s,w){
   const sess=S.cfg.sessions[s];
   let h=`<div class="pv"><div class="pvw">Warm-up · 8 min, then ${sess.exercises.length} exercises${weekCfg(w,date).light?' · one set fewer today (low recovery)':weekCfg(w,date).deload?' · one set fewer this week':''}</div><ol>`;
+  const tags={},bl={};blocksOf(sess).forEach(b=>{if(b.cfg)b.items.forEach((e,j)=>{tags[e.id]=b.g+(j+1);if(!j)bl[e.id]=b})});
   sess.exercises.forEach(ex=>{
-    const n=setsFor(ex,w,date),sg=suggest(ex,date,w);
+    const n=setsFor(ex,w,date),sg=suggest(ex,date,w),st=STYLES[ex.style]&&ex.style!=='straight'?STYLES[ex.style].n:'';
+    if(bl[ex.id]){const b=bl[ex.id];h+=`<li style="list-style:none;margin-left:-18px;font-size:13px;font-weight:700;color:#5d7a00">${esc(BLOCKS[b.cfg.type].n)} ${esc(b.g)}: do these together</li>`}
     const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';
-    h+=`<li><div class="top"><b>${esc(ex.name)}</b><span>${n} × ${esc(ex.target)}</span></div>${ex.targets?`<div class="mtg" style="font-size:13px;margin-top:2px">${esc(ex.targets)}</div>`:''}${vidOf(ex)?vBtn(s,ex):''}`;
+    h+=`<li><div class="top"><b>${tags[ex.id]?esc(tags[ex.id])+' · ':''}${esc(ex.name)}${st?`<span class="sty">${esc(st)}</span>`:''}</b><span>${n} × ${esc(ex.target)}</span></div>${ex.targets?`<div class="mtg" style="font-size:13px;margin-top:2px">${esc(ex.targets)}</div>`:''}${vidOf(ex)?vBtn(s,ex):''}`;
     if(sg&&tgtTxt)h+=`<div class="tgt"><b class="${sg.dir==='hold'?'hold':''}">${sg.dir==='up'?'↑ ':sg.dir==='down'?'↓ ':''}${esc(tgtTxt)}</b></div>`;
     else if(!lastPerf(ex.id,date))h+=`<div style="font-size:13px;color:var(--mute);margin-top:4px">First time: start light</div>`;
     h+='</li>';
@@ -1240,6 +1263,45 @@ function gymPreview(date,s,w){
   return h+'</ol></div>';
 }
 
+function exHTML(ex,date,w,s,g,ctx){
+  let h='';const c=ctx.blk&&ctx.blk.cfg,ty=c?c.type:'',wc=weekCfg(w,date);let st=STYLES[ex.style]?ex.style:'straight';if(wc.deload&&['drop','restpause','myo','amrap','cluster'].includes(st))st='straight';const SY=STYLES[st];
+  const one=['amrap','tabata','fortime'].includes(ty);
+  const n=one?1:c&&ty!=='emom'?(wc.deload?Math.max(1,c.rounds-1):c.rounds):setsFor(ex,w,date);
+  const cur=(g&&g.sets[ex.id])||[],last=lastPerf(ex.id,date),f=ex.fields;
+  const lastTxt=last?'Last time ('+shortDay(last.date)+'): '+last.sets.map(x=>(x.kg?x.kg+'×':'')+(x.reps||(x.sec?x.sec+'s':''))).join(', '):'First time: start light, the app sets targets from next time';
+  const sg=suggest(ex,date,w);
+  const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';
+  const how=[SY.d,st==='tempo'&&ex.tempo?'Tempo '+ex.tempo:''].filter(Boolean).join(' ');
+  h+=`<div class="ex"><h4>${ctx.tag?`<span class="tag2">${esc(ctx.tag)}</span>`:''}${esc(ex.name)} <span class="t">· ${one?esc(ex.target)+(ty==='amrap'?' each round':ty==='tabata'?' · 8 × 20 s':''):n+' × '+esc(ex.target)}</span>${st!=='straight'?`<span class="sty">${esc(SY.n)}${st==='tempo'&&ex.tempo?' '+esc(ex.tempo):''}</span>`:''}</h4><div class="exm">${(ex.muscles||[]).length?bodySVG(ex.muscles,96):''}<div>${ex.targets?`<div class="mtg">${esc(ex.targets)}</div>`:''}${how?`<div class="cue"><b>${esc(SY.n)}:</b> ${esc(how)}</div>`:''}<div class="cue">${esc(ex.cue)}</div><div class="cue">${esc(lastTxt)}</div>${vBtn(s,ex)}</div></div>`;
+  if(sg)h+=`<div class="tgt">${tgtTxt?`<b class="${sg.dir==='hold'?'hold':''}">${sg.dir==='up'?'↑ ':''}${esc(tgtTxt)}</b>`:''}<span>${esc(sg.note)}</span></div>`;
+  const hasKg=f.includes('kg'),base=sg&&sg.kg?+sg.kg:(last?Math.max(0,...last.sets.map(x=>+x.kg||0)):0);
+  const row=(bin,i,lab,v,cls,showKg,showReps,showSec)=>{const cells=[],ph=bin==='sets'?'':' placeholder="–"';
+    if(showKg)cells.push(`<label><input inputmode="decimal" data-in="kg" data-ex="${ex.id}" data-i="${i}" value="${esc(v.kg??'')}"${ph} aria-label="Weight ${esc(lab)}"><i>kg</i></label>`);
+    if(showReps)cells.push(`<label><input inputmode="numeric" data-in="reps" data-ex="${ex.id}" data-i="${i}" value="${esc(v.reps??'')}"${ph} aria-label="Reps ${esc(lab)}"><i>reps</i></label>`);
+    if(showSec)cells.push(`<label><input inputmode="numeric" data-in="sec" data-ex="${ex.id}" data-i="${i}" value="${esc(v.sec??'')}"${ph} aria-label="Seconds ${esc(lab)}"><i>sec</i></label>`);
+    return`<div class="set ${cls} ${cells.length<2?'one':''} ${v.done?'on':''}" data-bin="${bin}"><span class="n ${String(lab).length>2?'w':''}">${esc(lab)}</span>${cells.join('')}<button class="chk" data-a="set" data-bin="${bin}" data-ex="${ex.id}" data-i="${i}" aria-label="Complete ${esc(lab)}">✓</button></div>`};
+  // warm-up sets: lighter, don't count toward progress
+  const nw=hasKg&&!c?Math.min(4,+ex.warm||0):0,wu=(g&&g.wu&&g.wu[ex.id])||[],WP=[[],[[.6,5]],[[.5,8],[.75,4]],[[.45,8],[.65,5],[.85,3]],[[.4,8],[.55,6],[.7,4],[.85,2]]][nw];
+  for(let i=0;i<nw;i++){const v=wu[i]||{},[pc,rp]=WP[i];h+=row('wu',i,'W'+(i+1),{kg:v.kg??(base?kgRound(ex,base*pc):''),reps:v.reps??rp,done:v.done},'wu',true,f.includes('reps'),f.includes('sec')&&!f.includes('reps'))}
+  if(nw)h+=`<div class="mute" style="font-size:12px;margin:-2px 0 4px 32px">Warm-up sets don’t count toward your progress.</div>`;
+  for(let i=0;i<n;i++){
+    const v=cur[i]||{},ls=last&&last.sets[Math.min(i,last.sets.length-1)]||{};
+    let skg=sg&&sg.kg;if(skg&&st==='pyramid'&&n>1){let k=skg;for(let j=i;j<n-1;j++)k=stepDown(ex,k);skg=k}if(skg&&st==='backoff'&&i>0)skg=stepDown(ex,skg);
+    const kg=v.kg??(cur[i-1]&&cur[i-1].kg&&st==='straight'?cur[i-1].kg:null)??skg??ls.kg??'',tv=sg&&sg.v!=null?sg.v:(parseInt(ex.target)||''),reps=v.reps??(sg&&sg.unit==='reps'?tv:(parseInt(ex.target)||'')),sec=v.sec??(sg&&sg.unit==='sec'?tv:(parseInt(ex.target)||''));
+    const lab=st==='amrap'&&i===n-1&&!one?'Max':String(i+1);
+    h+=row('sets',i,lab,{kg,reps,sec,done:v.done},'',hasKg,f.includes('reps'),f.includes('sec'));
+  }
+  // extra rows after the working sets (drop / rest-pause / myo)
+  if(SY.x&&!one){const xs=(g&&g.xs&&g.xs[ex.id])||[],lk=+((cur[n-1]&&cur[n-1].kg)||(sg&&sg.kg)||0);
+    const N=SY.x==='myo'?4:2;for(let i=0;i<N;i++){const v=xs[i]||{};
+      if(SY.x==='drop')h+=row('xs',i,'Drop '+(i+1),{kg:v.kg??(lk?kgRound(ex,lk*Math.pow(.8,i+1)):''),reps:v.reps,sec:v.sec,done:v.done},'xs',hasKg,f.includes('reps'),f.includes('sec')&&!f.includes('reps'));
+      else h+=row('xs',i,SY.x==='rp'?'+15 s':'Mini '+(i+1),{reps:v.reps,sec:v.sec,done:v.done},'xs',false,f.includes('reps'),f.includes('sec')&&!f.includes('reps'))}}
+  h+=cmpLast(cur,last);
+  if(cur.some(x=>x&&x.done)){const fl=(g&&g.feel&&g.feel[ex.id])||'';
+    h+=`<div class="feel"><span>How did it feel?</span><div class="seg">${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,lb])=>`<button class="${fl===v?'on':''}" data-a="feel" data-ex="${ex.id}" data-v="${v}">${lb}</button>`).join('')}</div></div>`}
+  h+='</div>';
+  return h;
+}
 function cGym(date,s,w){
   const sess=S.cfg.sessions[s],l=L(date),g=l.gym&&l.gym.session===s?l.gym:null,open=S.open[date+'gym'],nx=S.nextK==='gym';
   const exs=sess.exercises;
@@ -1253,25 +1315,14 @@ function cGym(date,s,w){
   if(!tipOff&&!(S.o&&S.o.n&&S.o.n.gym))h+=`<div class="tip"><b>First session?</b> “Leave ${weekCfg(w,date).rir} reps in reserve” means stop each set while you could still do about ${weekCfg(w,date).rir} more clean reps. Pick a weight that feels like that; the app remembers it for next time. Tap <b>How to</b> on any exercise for a video.<button class="btn ghost sm" data-tip="rir">Got it</button></div>`;
   h+=focusBlk(sess);
   h+=`<details><summary>Warm-up · 8 min</summary><ol>${S.cfg.warmup.map((x,i)=>`<li>${esc(x)}${wuVid(x)?` <button class="vbtn" style="margin:4px 0 2px 6px" data-wvid="${i}" aria-label="How to do ${esc(x)}"><i></i>How to</button>`:''}</li>`).join('')}</ol></details>`;
-  exs.forEach(ex=>{
-    const n=setsFor(ex,w,date),cur=(g&&g.sets[ex.id])||[],last=lastPerf(ex.id,date),f=ex.fields;
-    const lastTxt=last?'Last time ('+shortDay(last.date)+'): '+last.sets.map(x=>(x.kg?x.kg+'×':'')+(x.reps||(x.sec?x.sec+'s':''))).join(', '):'First time: start light, the app sets targets from next time';
-    const sg=suggest(ex,date,w);
-    const tgtTxt=sg?[(sg.kg?sg.kg+' kg':''),(sg.v!=null?sg.v+(sg.unit==='sec'?' sec':' reps'):'')].filter(Boolean).join(' × '):'';
-    h+=`<div class="ex"><h4>${esc(ex.name)} <span class="t">· ${n} × ${esc(ex.target)}</span></h4><div class="exm">${(ex.muscles||[]).length?bodySVG(ex.muscles,96):''}<div>${ex.targets?`<div class="mtg">${esc(ex.targets)}</div>`:''}<div class="cue">${esc(ex.cue)}</div><div class="cue">${esc(lastTxt)}</div>${vBtn(s,ex)}</div></div>`;
-    if(sg)h+=`<div class="tgt">${tgtTxt?`<b class="${sg.dir==='hold'?'hold':''}">${sg.dir==='up'?'↑ ':''}${esc(tgtTxt)}</b>`:''}<span>${esc(sg.note)}</span></div>`;
-    for(let i=0;i<n;i++){
-      const s=cur[i]||{},ls=last&&last.sets[Math.min(i,last.sets.length-1)]||{};
-      const kg=s.kg??(cur[i-1]&&cur[i-1].kg)??(sg&&sg.kg)??ls.kg??'',tv=sg&&sg.v!=null?sg.v:(parseInt(ex.target)||''),reps=s.reps??(sg&&sg.unit==='reps'?tv:(parseInt(ex.target)||'')),sec=s.sec??(sg&&sg.unit==='sec'?tv:(parseInt(ex.target)||''));
-      const cells=[];
-      if(f.includes('kg'))cells.push(`<label><input inputmode="decimal" data-in="kg" data-ex="${ex.id}" data-i="${i}" value="${esc(kg)}" aria-label="Weight set ${i+1}"><i>kg</i></label>`);
-      if(f.includes('reps'))cells.push(`<label><input inputmode="numeric" data-in="reps" data-ex="${ex.id}" data-i="${i}" value="${esc(reps)}" aria-label="Reps set ${i+1}"><i>reps</i></label>`);
-      if(f.includes('sec'))cells.push(`<label><input inputmode="numeric" data-in="sec" data-ex="${ex.id}" data-i="${i}" value="${esc(sec)}" aria-label="Seconds set ${i+1}"><i>sec</i></label>`);
-      h+=`<div class="set ${cells.length<2?'one':''} ${s.done?'on':''}"><span class="n">${i+1}</span>${cells.join('')}<button class="chk" data-a="set" data-ex="${ex.id}" data-i="${i}" aria-label="Complete set ${i+1}">✓</button></div>`;
-    }
-    h+=cmpLast(cur,last);
-    if(cur.some(x=>x&&x.done)){const fl=(g&&g.feel&&g.feel[ex.id])||'';
-      h+=`<div class="feel"><span>How did it feel?</span><div class="seg">${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,lb])=>`<button class="${fl===v?'on':''}" data-a="feel" data-ex="${ex.id}" data-v="${v}">${lb}</button>`).join('')}</div></div>`}
+  blocksOf(sess).forEach(bk=>{
+    if(!bk.cfg){h+=exHTML(bk.items[0],date,w,s,g,{});return}
+    const c=bk.cfg,B=BLOCKS[c.type],timed=!!B.timed,lg=(g&&g.blk&&g.blk[bk.g])||{};
+    const meta=c.type==='amrap'?`${c.min||10} min`:c.type==='emom'?`${c.min||bk.items.length*4} min`:c.type==='tabata'?`${bk.items.length*4} min`:`${c.rounds} rounds`+(c.type==='fortime'?'':` · rest ${c.rest||90} s after each round`);
+    h+=`<div class="blk"><div class="blkh"><b>${esc(B.n)} ${esc(bk.g)}</b><span>${bk.items.map((e,j)=>bk.g+(j+1)).join(' + ')} · ${esc(meta)}</span><p>${esc(B.d)}</p>${timed?`<button class="btn acc sm" data-a="blktimer" data-g="${esc(bk.g)}">Start ${esc(B.n)} timer</button>`:''}</div>`;
+    bk.items.forEach((ex,j)=>{h+=exHTML(ex,date,w,s,g,{tag:bk.g+(j+1),blk:bk,last:j===bk.items.length-1})});
+    if(c.type==='amrap')h+=`<div class="blog"><span>Rounds done</span><input inputmode="numeric" data-in="blk" data-blk="${esc(bk.g)}" data-bf="rounds" value="${esc(lg.rounds??'')}" aria-label="Rounds done"></div>`;
+    if(c.type==='fortime')h+=`<div class="blog"><span>Your time</span><input inputmode="decimal" data-in="blk" data-blk="${esc(bk.g)}" data-bf="min" value="${esc(lg.min??'')}" aria-label="Minutes taken"><i class="mute">min</i></div>`;
     h+='</div>';
   });
   h+=`<button class="btn acc full" data-a="finish" data-s="${s}">${g&&g.done?'Session saved':'Finish session'}</button></div>`;
@@ -1500,7 +1551,7 @@ function vSettings(){
 }
 
 /* ---------- builder: everyone edits their own program ---------- */
-const LIM={sets:[1,12],reps:[1,100],rest:[0,600],warm:[0,1800],run:[5,14400],walk:[0,1800],rpt:[1,50],min:[1,240],smin:[5,600],weeks:[1,24],rir:[0,5]};
+const LIM={sets:[1,12],reps:[1,100],rest:[0,600],warm:[0,1800],run:[5,14400],walk:[0,1800],rpt:[1,50],min:[1,240],smin:[5,600],weeks:[1,24],rir:[0,5],wu:[0,4],rounds:[1,30],bmin:[1,90]};
 const clamp=(k,v)=>{const r=LIM[k];if(!r||isNaN(v))return v;return Math.min(r[1],Math.max(r[0],v))};
 const MUS=[['chest','Chest'],['shoulders','Front shoulders'],['reardelts','Rear shoulders'],['triceps','Triceps'],['biceps','Biceps'],['forearms','Forearms'],['lats','Lats'],['upperback','Upper back'],['lowerback','Lower back'],['core','Core'],['obliques','Obliques'],['glutes','Glutes'],['quads','Quads'],['hamstrings','Hamstrings'],['calves','Calves']];
 const LIB=[
@@ -1534,7 +1585,8 @@ function bdStart(){
 }
 function bdMark(){S.bdDirty=true;const b=document.getElementById('bdbar');if(b)b.classList.add('on')}
 function allExercises(){const m=new Map();Object.values((S.bd||S.cfg||{}).sessions||{}).forEach(x=>(x.exercises||[]).forEach(e=>{if(!m.has(e.id))m.set(e.id,e)}));((S.bd||{}).custom||[]).forEach(e=>{if(!m.has(e.id))m.set(e.id,e)});LIB.forEach(e=>{if(![...m.values()].some(x=>x.name.toLowerCase()===e.name.toLowerCase()))m.set(e.id,e)});return[...m.values()]}
-function estMin(sess){let s=480;(sess.exercises||[]).forEach(e=>{s+=(e.sets||3)*(40+(+e.rest||60))});return Math.round(s/60)}
+function estMin(sess){let s=480;blocksOf(sess).forEach(b=>{const c=b.cfg;if(c&&BLOCKS[c.type].timed&&c.min){s+=c.min*60+(c.type==='tabata'?0:60);return}
+  if(c){s+=(c.rounds||3)*(b.items.length*55+(+c.rest||90));return}b.items.forEach(e=>{s+=(e.sets||3)*(40+(+e.rest||60))+(+e.warm||0)*60})});return Math.round(s/60)}
 function runTotal(r){return r.steady?Math.round((r.warm||0)/60+(+r.min||0)):Math.round(((r.warm||0)+(r.reps||0)*((r.run||0)+(r.walk||0)))/60)}
 
 const nIn=(path,val,lim,lab,unit)=>`<label class="bin"><span>${lab}</span><span class="bif"><input inputmode="numeric" data-bp="${path}" data-lim="${lim||''}" value="${esc(val??'')}">${unit?`<i>${unit}</i>`:''}</span></label>`;
@@ -1561,10 +1613,16 @@ function vBuild(){
     h+=`<div class="card bsess ${open?'open':''}"><button class="bhead" data-bx="opensess" data-k="${esc(k)}"><div><b>${esc(x.name||'Untitled session')}</b><small>${(x.exercises||[]).length} exercises · about ${est} min${est>180?' · over the 3-hour limit':''}</small></div><span class="chev">${open?'−':'+'}</span></button>`;
     if(open){
       h+=`<div class="bgrid">${tIn(`sessions.${k}.name`,x.name,'Name','e.g. Upper body',40)}${tIn(`sessions.${k}.short`,x.short,'Short name','e.g. Upper',14,1)}${tIn(`sessions.${k}.focus`,x.focus,'Focus','What it trains',80)}</div>`;
-      (x.exercises||[]).forEach((e,i)=>{const n=x.exercises.length;
+      const BK=blocksOf(x).filter(b=>b.cfg);
+      (x.exercises||[]).forEach((e,i)=>{const n=x.exercises.length,gp=e.group,first=gp&&(i===0||x.exercises[i-1].group!==gp),lastB=gp&&(i===n-1||x.exercises[i+1].group!==gp),bk=gp&&BK.find(b=>b.g===gp);
+        if(first&&bk){const c=bk.cfg,bp=`sessions.${k}.blocks.${gp}`;h+=`<div class="bblk"><div class="bexh"><b>Block ${esc(gp)}</b><small class="mute">${bk.items.length} exercises together</small></div><div class="bgrid"><label class="bin wide"><span>Type</span><select data-bp="${bp}.type" data-txt="1">${Object.entries(BLOCKS).map(([v,o])=>`<option value="${v}" ${c.type===v?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label>${['superset','giant','circuit','fortime'].includes(c.type)?nIn(bp+'.rounds',c.rounds,'rounds','Rounds'):''}${['superset','giant','circuit'].includes(c.type)?nIn(bp+'.rest',c.rest,'rest','Rest after round','sec'):''}${['amrap','emom'].includes(c.type)?nIn(bp+'.min',c.min||(c.type==='emom'?bk.items.length*4:10),'bmin','Length','min'):c.type==='fortime'?nIn(bp+'.min',c.min||30,'bmin','Time cap','min'):''}</div><p class="mute" style="font-size:12.5px;margin:6px 0 0">${esc(BLOCKS[c.type].d)}</p>`}
         h+=`<div class="bex"><div class="bexh"><b>${i+1}. ${esc(e.name)}</b><div class="bord"><button class="icon-btn sm" data-bx="exup" data-k="${esc(k)}" data-i="${i}" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="icon-btn sm" data-bx="exdn" data-k="${esc(k)}" data-i="${i}" ${i<n-1?'':'disabled'} aria-label="Move down">↓</button><button class="icon-btn sm" data-bx="exdel" data-k="${esc(k)}" data-i="${i}" aria-label="Remove ${esc(e.name)}">×</button></div></div>
-        <div class="bgrid">${nIn(`sessions.${k}.exercises.${i}.sets`,e.sets,'sets','Sets')}${tIn(`sessions.${k}.exercises.${i}.target`,e.target,(e.fields||[]).includes('sec')&&!(e.fields||[]).includes('reps')?'Time':'Reps','e.g. 8–10',24,1)}${nIn(`sessions.${k}.exercises.${i}.rest`,e.rest,'rest','Rest','sec')}</div>
-        <details class="bmore"><summary>Cue, video and muscles</summary>${tIn(`sessions.${k}.exercises.${i}.cue`,e.cue,'Cue','How to do it well',160)}${tIn(`sessions.${k}.exercises.${i}.video`,e.video,'Video link',vidOf(e)?'Has a default video; paste to replace':'Paste a YouTube link',120)}<div class="pills sm">${MUS.map(([m,lab])=>`<button class="pill ${(e.muscles||[]).includes(m)?'on':''}" data-bx="exmus" data-k="${esc(k)}" data-i="${i}" data-m="${m}">${lab}</button>`).join('')}</div></details></div>`});
+        <div class="bgrid">${nIn(`sessions.${k}.exercises.${i}.sets`,e.sets,'sets','Sets')}${tIn(`sessions.${k}.exercises.${i}.target`,e.target,(e.fields||[]).includes('sec')&&!(e.fields||[]).includes('reps')?'Time':'Reps','e.g. 8–10',24,1)}${gp?'':nIn(`sessions.${k}.exercises.${i}.rest`,e.rest,'rest','Rest','sec')}</div>
+        <details class="bmore"><summary>Cue, video and muscles</summary>${tIn(`sessions.${k}.exercises.${i}.cue`,e.cue,'Cue','How to do it well',160)}${tIn(`sessions.${k}.exercises.${i}.video`,e.video,'Video link',vidOf(e)?'Has a default video; paste to replace':'Paste a YouTube link',120)}<div class="pills sm">${MUS.map(([m,lab])=>`<button class="pill ${(e.muscles||[]).includes(m)?'on':''}" data-bx="exmus" data-k="${esc(k)}" data-i="${i}" data-m="${m}">${lab}</button>`).join('')}</div></details></div>`;
+        h=h.replace(/<\/div>$/,'');
+        h+=`<div class="bgrid" style="margin-top:6px"><label class="bin wide"><span>Set type</span><select data-bp="sessions.${k}.exercises.${i}.style" data-txt="1">${Object.entries(STYLES).map(([v,o])=>`<option value="${v}" ${(e.style||'straight')===v?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label>${(e.fields||[]).includes('kg')&&!gp?nIn(`sessions.${k}.exercises.${i}.warm`,e.warm||0,'wu','Warm-up sets'):''}${e.style==='tempo'?tIn(`sessions.${k}.exercises.${i}.tempo`,e.tempo,'Tempo','e.g. 3-1-1-0',12,1):''}</div></div>`;
+        if(lastB)h+='</div>';
+        if(i<n-1){const linked=gp&&gp===x.exercises[i+1].group;h+=`<button class="lnk blink" data-bx="exlink" data-k="${esc(k)}" data-i="${i}">${linked?'Unlink from the next exercise':'＋ Do together with the next (superset or circuit)'}</button>`}});
       h+=`<div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-bx="pick" data-k="${esc(k)}">+ Add exercise</button><button class="btn ghost sm" style="flex:1" data-bx="delsess" data-k="${esc(k)}">Delete session</button></div>`;
       if(S.bdPick===k)h+=pickerHTML(k);
     }
@@ -1638,8 +1696,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b||b.
   if(a==='opensess'){S.bdOpen=S.bdOpen===k?null:k;S.bdPick=null;render();return}
   if(a==='addsess'){let n=Object.keys(c.sessions).length+1,key;do{key='S'+n++}while(c.sessions[key]);c.sessions[key]={name:'New session',short:'New',focus:'',length:'',exercises:[]};S.bdOpen=key;S.bdPick=key;bdMark();render();return}
   if(a==='delsess'){if(!confirm('Delete '+(c.sessions[k].name||'this session')+'?'))return;delete c.sessions[k];Object.keys(c.gymDays).forEach(d2=>{if(c.gymDays[d2]===k)delete c.gymDays[d2]});S.bdOpen=null;bdMark();render();return}
-  if(a==='exup'||a==='exdn'){const ex=c.sessions[k].exercises,j=a==='exup'?i-1:i+1;if(j<0||j>=ex.length)return;[ex[i],ex[j]]=[ex[j],ex[i]];bdMark();render();return}
-  if(a==='exdel'){c.sessions[k].exercises.splice(i,1);bdMark();render();return}
+  if(a==='exup'||a==='exdn'){const ex=c.sessions[k].exercises,j=a==='exup'?i-1:i+1;if(j<0||j>=ex.length)return;[ex[i],ex[j]]=[ex[j],ex[i]];normGroups(c.sessions[k]);bdMark();render();return}
+  if(a==='exdel'){c.sessions[k].exercises.splice(i,1);normGroups(c.sessions[k]);bdMark();render();return}
+  if(a==='exlink'){const sess=c.sessions[k],ex=sess.exercises,A=ex[i],B=ex[i+1];if(!B)return;
+    if(A.group&&A.group===B.group){const g0=A.group;for(let j=i+1;j<ex.length&&ex[j].group===g0;j++)ex[j].group='~'}
+    else{const g0=A.group||B.group||'~',old=B.group;A.group=g0;if(old&&old!==g0){for(let j=i+1;j<ex.length&&ex[j].group===old;j++)ex[j].group=g0}else B.group=g0}
+    normGroups(sess);bdMark();render();return}
   if(a==='exmus'){const e2=c.sessions[k].exercises[i],m=b.dataset.m;e2.muscles=e2.muscles||[];e2.muscles=e2.muscles.includes(m)?e2.muscles.filter(x=>x!==m):[...e2.muscles,m];e2.targets=e2.muscles.map(x=>(MUS.find(y=>y[0]===x)||[,x])[1]).slice(0,3).join(', ');bdMark();render();return}
   if(a==='pick'){S.bdPick=S.bdPick===k?null:k;S.bdQ='';render();return}
   if(a==='pickclose'){S.bdPick=null;render();return}
@@ -2167,7 +2229,7 @@ function recoveryHTML(date,items){if(!HD||!HD.length)return'';const t=HD.find(x=
 function setPath(obj,path,v){const p=path.split('.');let o=obj;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};o[p[p.length-1]]=v}
 function getPath(obj,path){return path.split('.').reduce((o,k)=>o&&o[k],obj)}
 function readRow(row,date,exId,i){
-  const g=L(date).gym;const s=(g.sets[exId]=g.sets[exId]||[]);s[i]=s[i]||{};
+  const g=L(date).gym,bin=row.dataset.bin||'sets',box=bin==='sets'?g.sets:(g[bin]=g[bin]||{});const s=(box[exId]=box[exId]||[]);s[i]=s[i]||{};
   row.querySelectorAll('input').forEach(inp=>{const v=inp.value.trim();s[i][inp.dataset.in]=v===''?null:+v});
   return s[i];
 }
@@ -2183,7 +2245,8 @@ app.addEventListener('change',e=>{
     toast(t.value?k[0].toUpperCase()+k.slice(1)+' now at '+fmtT(t.value):'Time reset');safeRender();return}
   if(!f)return;const date=S.date;
   if(f.startsWith('times.')){setPath(M(date),f,t.value||null);touch(date);toast(t.value?'Moved to '+fmtT(t.value)+' for this day':'Back to usual time');safeRender();return}
-  if(t.dataset.ex){const plan_=plan(date).find(p=>p.k==='gym');if(!plan_)return;ensureGym(date,plan_.s);readRow(t.closest('.set'),date,t.dataset.ex,+t.dataset.i)}
+  if(t.dataset.blk){const plan_=plan(date).find(p=>p.k==='gym');if(!plan_)return;const g=ensureGym(date,plan_.s);g.blk=g.blk||{};const v=t.value.trim();g.blk[t.dataset.blk]={...(g.blk[t.dataset.blk]||{}),[t.dataset.bf]:v===''?null:+v}}
+  else if(t.dataset.ex){const plan_=plan(date).find(p=>p.k==='gym');if(!plan_)return;ensureGym(date,plan_.s);readRow(t.closest('.set'),date,t.dataset.ex,+t.dataset.i)}
   else{const v=t.value.trim();setPath(M(date),f,f.endsWith('focus')?v:(v===''?null:+v))}
   touch(date);
 });
@@ -2198,10 +2261,22 @@ app.addEventListener('click',e=>{
   if(a==='pv'){S.open[date+'gympv']=!S.open[date+'gympv'];render();return}
   if(a==='set'){
     const p=plan(date).find(x=>x.k==='gym');ensureGym(date,p.s);
-    const s=readRow(b.closest('.set'),date,b.dataset.ex,+b.dataset.i);s.done=!s.done;touch(date);
-    if(s.done){const ex=S.cfg.sessions[p.s].exercises.find(x=>x.id===b.dataset.ex);startTimer([{l:'Rest · '+ex.name,s:ex.rest||60}]);
+    const s=readRow(b.closest('.set'),date,b.dataset.ex,+b.dataset.i);s.done=!s.done;touch(date);const bin=b.dataset.bin||'sets';
+    if(s.done&&bin!=='sets'){const ex=S.cfg.sessions[p.s].exercises.find(x=>x.id===b.dataset.ex),sy=STYLES[ex.style]||{};if(bin==='xs'&&sy.x!=='drop')startTimer([{l:(sy.x==='myo'?'5 breaths':'Pause')+' · '+ex.name,s:15}]);render();return}
+    if(s.done){const sess=S.cfg.sessions[p.s],ex=sess.exercises.find(x=>x.id===b.dataset.ex),bk=blockOfEx(sess,ex.id),c=bk&&bk.cfg;
+      if(c&&BLOCKS[c.type].timed){}
+      else if(c&&bk.items[bk.items.length-1].id!==ex.id){const nx=bk.items[bk.items.indexOf(ex)+1];toast('Next: '+bk.g+(bk.items.indexOf(ex)+2)+' · '+nx.name)}
+      else if(c)startTimer([{l:'Rest · end of round',s:+c.rest||90}]);
+      else if(STYLES[ex.style]&&STYLES[ex.style].x&&!weekCfg(bwk(date),date).deload&&+b.dataset.i===setsFor(ex,bwk(date),date)-1){toast(STYLES[ex.style].x==='drop'?'Now lower the weight and keep going':'Now the extra reps below')}
+      else startTimer([{l:'Rest · '+ex.name,s:ex.rest||60}]);
       const prev=bestBefore(ex.id,date);if(prev>0&&s.kg>0&&s.reps>0&&s.kg*(1+s.reps/30)>prev+0.01){const k='pr'+date+ex.id;if(!S[k]){S[k]=1;toast('New best · '+ex.name)}}}
     render();return}
+  if(a==='blktimer'){const p=plan(date).find(x=>x.k==='gym');if(!p)return;const bk=blocksOf(S.cfg.sessions[p.s]).find(x=>x.g===b.dataset.g);if(!bk||!bk.cfg)return;const c=bk.cfg,it=bk.items;let ph=[];
+    if(c.type==='emom'){const m=c.min||it.length*4;for(let k=0;k<m;k++)ph.push({l:'Minute '+(k+1)+' · '+it[k%it.length].name,s:60,hi:1})}
+    else if(c.type==='tabata')it.forEach(e=>{for(let k=0;k<8;k++){ph.push({l:e.name+' · '+(k+1)+'/8',s:20,hi:1});if(k<7)ph.push({l:'Rest',s:10})}ph.push({l:'Rest before next',s:60})});
+    else if(c.type==='amrap')ph=[{l:'AMRAP · '+(c.min||10)+' min',s:(c.min||10)*60,hi:1}];
+    else ph=[{l:'For time · go',s:(c.min||30)*60,hi:1}];
+    if(ph.length&&ph[ph.length-1].l==='Rest before next')ph.pop();startTimer(ph);return}
   if(a==='feel'){const p=plan(date).find(x=>x.k==='gym');if(!p)return;const g=ensureGym(date,p.s);g.feel=g.feel||{};g.feel[b.dataset.ex]=g.feel[b.dataset.ex]===b.dataset.v?null:b.dataset.v;touch(date);render();return}
   if(a==='finish'){const p=plan(date).find(x=>x.k==='gym'),g=ensureGym(date,p.s);
     app.querySelectorAll('.set').forEach(r=>{const i=r.querySelector('input');if(i&&i.dataset.ex)readRow(r,date,i.dataset.ex,+i.dataset.i)});
@@ -2408,7 +2483,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261223101303';
+const RS_BUILD='20261223103053';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

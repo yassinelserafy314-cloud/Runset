@@ -109,6 +109,32 @@ Core and small isolation: 45 s rest. Session time = 8 min + sum over exercises o
 
 F. Order in a session: power or jumps first, then compound lifts, then accessories, then core. Large muscles before small.
 
+G. Blocks and set types. You choose them; most sessions stay mostly straight sets. Set them with save_gym_session or write_block (exercise group + blocks, style, tempo, warmup_sets).
+
+| Format | Use when | Avoid |
+|---|---|---|
+| Superset (2 exercises back to back, rest after the pair) | Saving time; pair muscles that don't compete (push + pull, upper + lower, accessory + core). Rest 60-90 s after the pair. | Two heavy barbell lifts together for beginners. |
+| Giant set or circuit (3-6 exercises, rest after the round) | Short sessions (under 40 min), general fitness or fat-loss goals, finishers. 10-15 reps, 2-4 rounds, 60-120 s rest after each round. | Heavy strength work. |
+| EMOM (every minute on the minute) | Conditioning or skill practice with fixed reps (e.g. swings and push-ups alternating), 8-16 min; reps leave 15-30 s rest in each minute. | Beginners on technical lifts. |
+| AMRAP (as many rounds as possible) | Finisher of 6-15 min with bodyweight or light loads; progress by more rounds. | The day before a sport match. |
+| Tabata (20 s on, 10 s off, 8 times) | 4 min per simple move (bike, squats, burpees) for fit users on good-readiness days. | New users, readiness 1-3. |
+| For time | Occasional test or finisher with a time cap. | More than once a week. |
+
+| Set type | Use when | Avoid |
+|---|---|---|
+| Warm-up sets (1-3) | Before the first heavy compound lift (squat, deadlift, press) when the work weight is above about 20 kg. | Light accessories. |
+| Drop set | Last set of 1-2 isolation exercises (curls, lateral raises, pushdowns, machines) for experienced users building muscle. | Barbell squats or deadlifts, beginners. |
+| Rest-pause, myo-reps | Time-saving muscle work on machines or isolation, experienced users. | Heavy compound lifts. |
+| Last set AMRAP | Tracking progress on a main lift for intermediates; stop one rep short of failure. | Beginners on barbell lifts. |
+| Pyramid, top set + back-off | Strength goal, intermediate or experienced, main lifts. | Beginners. |
+| Cluster sets | Heavy strength or power work, experienced. | Beginners. |
+| Tempo, paused reps, slow lowering | Beginners learning control, a joint on the watch list (pain-free loading), breaking a stall. Use about 10-20% less weight. | Power work. |
+| 1½ reps, 21s, hold at the end | Occasional variety on accessories. | Main lifts. |
+
+- New to training: straight sets, warm-up sets, tempo or slow lowering, at most one superset of accessories.
+- At most 2 intensity techniques (drop, rest-pause, myo-reps, last set AMRAP, cluster) per session. The app turns them into straight sets in lighter weeks and on light days.
+- A body part that hurts: no intensity techniques on exercises that load it; tempo or slow lowering instead.
+
 ------------------------------------------------------------
 ## 4. Plans and blocks
 

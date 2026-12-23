@@ -54,7 +54,16 @@ function runText(r: Json) {
   return `${r.reps} × (run ${+(r.run / 60).toFixed(2)} min, walk ${+(r.walk / 60).toFixed(2)} min) after ${Math.round((r.warm || 300) / 60)} min warm-up`
 }
 function runTotal(r: Json) { return r.steady ? Math.round((r.warm || 0) / 60 + (+r.min || 0)) : Math.round(((r.warm || 0) + (r.reps || 0) * ((r.run || 0) + (r.walk || 0))) / 60) }
-function estMin(sess: Json) { let s = 480; (sess.exercises || []).forEach((e: Json) => { s += (e.sets || 3) * (40 + (+e.rest || 60)) }); return Math.round(s / 60) }
+// Blocks: consecutive exercises with the same group letter are done together (sess.blocks[letter] = {type, rounds, rest, min}). Same as the app.
+const BLOCK_TYPES = ['superset', 'giant', 'circuit', 'emom', 'amrap', 'tabata', 'fortime'] as const
+const TIMED = ['emom', 'amrap', 'tabata', 'fortime']
+const SET_STYLES = ['straight', 'drop', 'restpause', 'myo', 'amrap', 'pyramid', 'backoff', 'cluster', 'tempo', 'pause', 'eccentric', 'half', 's21', 'hold'] as const
+function blocksOf(sess: Json) { const out: Json[] = []; (sess.exercises || []).forEach((ex: Json) => { const g = ex.group || '', last = out[out.length - 1]; if (g && last && last.g === g) last.items.push(ex); else out.push({ g, items: [ex] }) })
+  return out.map(b => ({ ...b, cfg: b.g && b.items.length > 1 ? { type: 'superset', rest: 90, rounds: Math.max(...b.items.map((e: Json) => +e.sets || 3)), ...((sess.blocks || {})[b.g] || {}) } : null })) }
+function estMin(sess: Json) { let s = 480; blocksOf(sess).forEach(b => { const c = b.cfg; if (c && TIMED.includes(c.type) && c.min) { s += c.min * 60 + (c.type === 'tabata' ? 0 : 60); return }
+  if (c) { s += (c.rounds || 3) * (b.items.length * 55 + (+c.rest || 90)); return } b.items.forEach((e: Json) => { s += (e.sets || 3) * (40 + (+e.rest || 60)) + (+e.warm || 0) * 60 }) }); return Math.round(s / 60) }
+function exLine(sess: Json, e: Json) { const b = blocksOf(sess).find(x => x.cfg && x.items.includes(e)), tag = b ? `${b.g}${b.items.indexOf(e) + 1} (${b.cfg.type}${TIMED.includes(b.cfg.type) ? ' ' + (b.cfg.min || '') + ' min' : ', ' + b.cfg.rounds + ' rounds, rest ' + b.cfg.rest + 's after round'}) ` : ''
+  return `${tag}${e.name}: ${e.sets} × ${e.target}, rest ${e.rest}s${e.style && e.style !== 'straight' ? ', set type ' + e.style + (e.tempo ? ' ' + e.tempo : '') : ''}${e.warm ? ', ' + e.warm + ' warm-up sets' : ''}` }
 // A run that shares its day with gym or a sport is shortened automatically in the app (about 60%).
 // If every run day of a week is shared, the user may pick one to stay full (settings.runFull[weekStart] = date).
 const weekStartOf = (d: string) => addD(d, -((pd(d).getUTCDay() + 6) % 7))
@@ -129,7 +138,17 @@ const exerciseIn = z.object({
   muscles: z.array(z.enum(MUSCLES)).max(6).default([]),
   cue: z.string().max(160).default(''),
   video: z.string().max(200).optional().describe('Optional YouTube link showing how to do it. Leave out to keep the existing or built-in video.'),
+  group: z.string().regex(/^[A-Z]$/).optional().describe('Block letter. Consecutive exercises with the same letter are done together (superset, circuit, EMOM...); set the block in blocks.'),
+  style: z.enum(SET_STYLES).default('straight').describe('Set type: straight, drop (drop sets after the last set), restpause, myo (myo-reps), amrap (last set as many reps as possible), pyramid (weight up each set), backoff (top set then ~10% lighter), cluster, tempo (give tempo), pause (paused reps), eccentric (slow lowering), half (1½ reps), s21 (21s), hold (hold at the end).'),
+  tempo: z.string().max(12).optional().describe('For style tempo, e.g. "3-1-1-0" (down-pause-up-pause, seconds)'),
+  warmup_sets: z.number().int().min(0).max(4).default(0).describe('Lighter warm-up sets before the work sets (not counted for progress). Use 1-3 on the first heavy compound lift.'),
 })
+const blocksIn = z.record(z.string().regex(/^[A-Z]$/), z.object({
+  type: z.enum(BLOCK_TYPES).describe('superset (2 exercises back to back), giant (3+ back to back), circuit (round of all, rest after), emom (every minute on the minute), amrap (as many rounds as possible in minutes), tabata (20 s on/10 s off × 8 each), fortime (rounds as fast as possible)'),
+  rounds: z.number().int().min(1).max(30).optional().describe('superset/giant/circuit/fortime: rounds (defaults to the sets)'),
+  rest_sec: z.number().int().min(0).max(600).optional().describe('Rest after each round (superset/giant/circuit)'),
+  minutes: z.number().int().min(1).max(90).optional().describe('emom/amrap length, fortime time cap'),
+})).optional().describe('Settings for each block letter used in exercises.group')
 const runWeekIn = z.union([
   z.object({ type: z.literal('intervals'), repeats: z.number().int().min(1).max(50), run_min: z.number().min(0.1).max(120), walk_min: z.number().min(0).max(30), warm_up_min: z.number().min(0).max(30).default(5) }),
   z.object({ type: z.literal('steady'), minutes: z.number().int().min(5).max(LIM.runMin), warm_up_min: z.number().min(0).max(30).default(5) }),
@@ -249,7 +268,10 @@ async function lib(): Promise<Json[]> {
 }
 const libMap = async () => new Map((await lib()).map((x: Json) => [String(x.name).toLowerCase(), x]))
 
-function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<string, Json> = new Map()) {
+function blocksFrom(b: Json, exs: Json[]) { if (!b) return undefined; const used = new Set(exs.map((e: Json) => e.group).filter(Boolean)), out: Json = {}
+  for (const [k, v] of Object.entries(b) as [string, Json][]) if (used.has(k)) out[k] = { type: v.type, ...(v.rounds ? { rounds: v.rounds } : {}), ...(v.rest_sec != null ? { rest: v.rest_sec } : {}), ...(v.minutes ? { min: v.minutes } : {}) }
+  return Object.keys(out).length ? out : undefined }
+function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<string, Json> = new Map(), blocks?: Json) {
   const known = new Map<string, Json>()
   Object.values(c.sessions || {}).forEach((s: Json) => (s.exercises || []).forEach((e: Json) => known.set(e.name.toLowerCase(), e)))
   ;(c.custom || []).forEach((e: Json) => known.set(e.name.toLowerCase(), e))
@@ -257,10 +279,12 @@ function buildSession(c: Json, name: string, focus: string, exs: Json[], L: Map<
     const prev = known.get(e.name.toLowerCase())
     const t = String(e.target).replace(/\d+/g, (n: string) => String(Math.min(+n, LIM.reps)))
     return { id: prev ? prev.id : 'c-' + slug(e.name), name: e.name, sets: e.sets, target: t, rest: e.rest_sec, fields: e.track.split(','),
+      ...(e.group ? { group: e.group } : {}), ...(e.style && e.style !== 'straight' ? { style: e.style } : {}), ...(e.tempo ? { tempo: e.tempo } : {}), ...(e.warmup_sets ? { warm: e.warmup_sets } : {}),
       ...(() => { const lx = L.get(e.name.toLowerCase()), m = e.muscles.length ? e.muscles : (prev?.muscles?.length ? prev.muscles : (lx?.muscles || [])), v = e.video || prev?.video || (lx?.video ? 'https://youtu.be/' + lx.video : '')
         return { muscles: m, cue: e.cue || prev?.cue || lx?.cue || '', ...(v ? { video: v } : {}), targets: m.slice(0, 3).join(', ') } })() }
   })
-  return { name, short: name.slice(0, 14), focus, length: '', exercises }
+  const bl = blocksFrom(blocks, exs)
+  return { name, short: name.slice(0, 14), focus, length: '', exercises, ...(bl ? { blocks: bl } : {}) }
 }
 
 // ---------- the server ----------
@@ -288,7 +312,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       name: set.name || null, today, block: c.block, block_start: c.start, block_week: w + 1, weeks_in_block: (c.weeks || []).length,
       this_week_settings: (c.weeks || [])[Math.min(Math.max(w, 0), (c.weeks || []).length - 1)] || null,
       weekly_pattern: DOW.map((n, d) => ({ day: n, gym: c.gymDays?.[d] || null, run: (c.runDays || []).includes(d), sports: sp.filter(x => (x.days || []).includes(d)).map(x => x.name) })),
-      gym_sessions: Object.fromEntries(Object.entries(c.sessions || {}).map(([k, s]: [string, Json]) => [k, { name: s.name, focus: s.focus, about_min: estMin(s), exercises: (s.exercises || []).map((e: Json) => `${e.name}: ${e.sets} × ${e.target}, rest ${e.rest}s`) }])),
+      gym_sessions: Object.fromEntries(Object.entries(c.sessions || {}).map(([k, s]: [string, Json]) => [k, { name: s.name, focus: s.focus, about_min: estMin(s), exercises: (s.exercises || []).map((e: Json) => exLine(s, e)) }])),
       runs_by_week: (c.runs || []).map((r: Json, i: number) => ({ week: i + 1, plan: runText(r), total_min: runTotal(r) })),
       sports: sp.map(x => ({ id: x.id, name: x.name, days: (x.days || []).map((d: number) => DOW[d]), time: x.time, minutes: x.min })),
       this_week: week,
@@ -364,14 +388,14 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('save_gym_session', {
     title: 'Create or edit a gym session',
-    description: 'Create a new gym session or replace an existing one (by key). Exercise names that already exist keep their history and progression.',
+    description: 'Create a new gym session or replace an existing one (by key). Exercise names that already exist keep their history and progression. Exercises can be grouped into blocks (group letter + blocks: superset, giant set, circuit, EMOM, AMRAP, Tabata, for time) and given a set type (drop sets, rest-pause, myo-reps, last set AMRAP, pyramid, top set + back-off, cluster, tempo, paused, slow lowering, 1½ reps, 21s, hold) and warm-up sets. Follow the knowledge file section 3G on when to use them.',
     inputSchema: { key: z.string().regex(/^[A-Za-z0-9]{1,8}$/).optional().describe('Existing key to replace, e.g. "A". Omit to create.'),
-      name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20) },
+      name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20), blocks: blocksIn },
   }, async (a) => {
     const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
     materialize(c); c.sessions = c.sessions || {}
     let key = a.key; if (!key) { let n = Object.keys(c.sessions).length + 1; do { key = 'S' + n++ } while (c.sessions[key]) }
-    const s = buildSession(c, a.name, a.focus, a.exercises, await libMap())
+    const s = buildSession(c, a.name, a.focus, a.exercises, await libMap(), a.blocks)
     if (estMin(s) > LIM.sessionMin) return fail(`That session would take about ${estMin(s)} minutes. Keep it under 3 hours.`)
     c.sessions[key!] = s; await saveProgram(sb, uid, c)
     return ok(`Saved gym session ${key} "${a.name}" (about ${estMin(s)} min). ${a.key ? '' : 'Use set_weekly_pattern to put it on a day.'}`)
@@ -385,7 +409,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const { c } = await load(sb, uid); const s = c.sessions?.[a.session_key]; if (!s) return fail('Unknown session_key.')
     const i = (s.exercises || []).findIndex((e: Json) => e.name.toLowerCase() === a.old_name.toLowerCase()); if (i < 0) return fail('That exercise is not in the session.')
     const old = s.exercises[i]
-    const merged = { name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '', ...(a.new_exercise.video ? { video: a.new_exercise.video } : {}) }
+    const merged = { group: old.group, style: a.new_exercise.style ?? old.style ?? 'straight', ...(old.tempo || a.new_exercise.tempo ? { tempo: a.new_exercise.tempo ?? old.tempo } : {}), warmup_sets: a.new_exercise.warmup_sets ?? old.warm ?? 0, name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '', ...(a.new_exercise.video ? { video: a.new_exercise.video } : {}) }
     materialize(c); s.exercises[i] = buildSession(c, s.name, s.focus, [exerciseIn.parse(merged)], await libMap()).exercises[0]
     await saveProgram(sb, uid, c); return ok(`Swapped ${old.name} for ${a.new_exercise.name} in ${s.name}.`)
   })
@@ -441,14 +465,14 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       start: isoDate.describe('First day of the block'), coach_note: z.string().max(400).default(''),
       weeks: z.array(z.object({ reps_in_reserve: z.number().int().min(0).max(5), lighter: z.boolean().default(false), note: z.string().max(140).default('') })).min(LIM.weeks[0]).max(LIM.weeks[1]),
       runs: z.array(runWeekIn).min(1).max(LIM.weeks[1]), run_days: z.array(z.number().int().min(0).max(6)).max(7),
-      gym_sessions: z.record(z.string().regex(/^[A-Za-z0-9]{1,8}$/), z.object({ name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20) })).optional(),
+      gym_sessions: z.record(z.string().regex(/^[A-Za-z0-9]{1,8}$/), z.object({ name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20), blocks: blocksIn })).optional(),
       gym_days: z.record(z.enum(['0', '1', '2', '3', '4', '5', '6']), z.string().max(8)).default({}),
     },
   }, async (a) => {
     const cur = (await load(sb, uid)).c
     const c = cur.start ? materialize(cur) : blankProgram(a.start)
     const runs = a.runs.map(toRun); const err = checkRunRamp(runs, a.run_days.length); if (err) return fail(err)
-    if (a.gym_sessions) { const ns: Json = {}, LX = await libMap(); for (const [k, s] of Object.entries(a.gym_sessions)) { const b = buildSession(c, s.name, s.focus, s.exercises, LX); if (estMin(b) > LIM.sessionMin) return fail(`${s.name} would take about ${estMin(b)} min; keep it under 3 hours.`); ns[k] = b } c.sessions = ns }
+    if (a.gym_sessions) { const ns: Json = {}, LX = await libMap(); for (const [k, s] of Object.entries(a.gym_sessions)) { const b = buildSession(c, s.name, s.focus, s.exercises, LX, s.blocks); if (estMin(b) > LIM.sessionMin) return fail(`${s.name} would take about ${estMin(b)} min; keep it under 3 hours.`); ns[k] = b } c.sessions = ns }
     for (const k of Object.values(a.gym_days)) if (!c.sessions?.[k]) return fail(`gym_days uses unknown session ${k}.`)
     Object.assign(c, { block: cur.start ? (cur.block || 1) + (a.start > cur.start ? 1 : 0) : 1, start: a.start, coach: a.coach_note, runs, runDays: [...new Set(a.run_days)].sort(), gymDays: a.gym_days,
       weeks: a.weeks.map(w => ({ rir: w.reps_in_reserve, ...(w.lighter ? { deload: true } : {}), note: w.note })), overrides: {} })
@@ -554,7 +578,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       if ((c.overrides || {})[d]?.light) row.light_day = true
       if (pauseOn(set, d)) row.paused = pauseOn(set, d).type
       if (l.trip?.done) row.hotel_workout_done = true
-      if (l.gym) row.gym = { session: c.sessions?.[l.gym.session]?.name || l.gym.session, finished: !!l.gym.done, exercises: Object.entries(l.gym.sets || {}).map(([id, arr]: [string, Json]) => ({ name: exName(id), sets: (arr || []).filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')), feel: l.gym.feel?.[id] || null })).filter((e: Json) => e.sets.length) }
+      if (l.gym) row.gym = { session: c.sessions?.[l.gym.session]?.name || l.gym.session, finished: !!l.gym.done, exercises: Object.entries(l.gym.sets || {}).map(([id, arr]: [string, Json]) => ({ name: exName(id), sets: (arr || []).filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')), feel: l.gym.feel?.[id] || null, ...(l.gym.wu?.[id]?.some((x: Json) => x && x.done) ? { warm_up_sets: l.gym.wu[id].filter((x: Json) => x && x.done).length } : {}), ...(l.gym.xs?.[id]?.some((x: Json) => x && x.done) ? { extra_sets: l.gym.xs[id].filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')) } : {}) })).filter((e: Json) => e.sets.length), ...(l.gym.blk ? { blocks: l.gym.blk } : {}) }
       if (l.run) row.run = { done: !!l.run.done, km: l.run.km ?? null, min: l.run.min ?? null, effort: l.run.rpe ?? null, source: l.run.src || null }
       const sp: Json[] = []; for (const k in l) if (!NONSP.includes(k) && l[k] && typeof l[k] === 'object') sp.push({ sport: sportsOf(c).find(x => x.id === k)?.name || k, done: !!l[k].done, min: l[k].min ?? null, rating: l[k].rating ?? null, notes: l[k].focus || l[k].notes || null })
       if (sp.length) row.sports = sp
