@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261224111347"></script>
-<script src="src/rs.js?v=20261224111347"></script>
-<script src="src/health.js?v=20261224111347"></script>
+<script src="vendor/supabase.js?v=20261224112942"></script>
+<script src="src/rs.js?v=20261224112942"></script>
+<script src="src/health.js?v=20261224112942"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1686,7 +1686,7 @@ function vProgress(){
 function tog(k,def,label,sub){const on=!!ST(k,def);return`<div class="srow"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><button class="tog ${on?'on':''}" data-a="stog" data-k="${k}" data-d="${def?1:0}" role="switch" aria-checked="${on}" aria-label="${label}"></button></div>`}
 function stepper(k,lab,val,sub){return`<div class="srow"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div><div class="step"><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="-1" aria-label="Less">−</button><span class="num">${val} L</span><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`}
 const WHOOP_ROWS=`<div class="srow"><div><b>Whoop</b><small id="whoopst">Recovery, strain and sleep from your Whoop</small></div><button class="btn ghost sm" data-rs="whoop" id="whoopbtn">Connect</button></div><div class="srow" id="whooprow2" style="display:none"><div><small>Syncs every hour</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-rs="whoopsync">Sync now</button><button class="lnk" style="color:var(--red)" data-rs="whoopoff">Disconnect</button></div></div>`;
-function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
+function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
 function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>Let your own Claude read and edit your plan. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div>`}
 function vSettings(){
   if(!S.cfg){app.innerHTML=header('Settings','')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`;return}
@@ -2691,7 +2691,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261224111347';
+const RS_BUILD='20261224112942';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
@@ -2701,6 +2701,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 <script>
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]');if(!b)return;const a=b.dataset.rs;
   const say=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2300)};
+  if(a==='delacc'){const bx=document.getElementById('delbox');if(bx){bx.style.display=bx.style.display==='none'?'block':'none';const i=document.getElementById('delin');if(i&&bx.style.display==='block')i.focus()}return}
+  if(a==='delgo'){const i=document.getElementById('delin');if(!i||i.value.trim().toUpperCase()!=='DELETE'){say('Type DELETE to confirm');return}
+    b.disabled=true;b.textContent='Deleting…';
+    try{const r=await RS.sb.functions.invoke('account',{body:{confirm:'DELETE'}});const j=r.data||{};if(r.error||!j.ok)throw new Error(j.error||'failed');
+      try{localStorage.removeItem('rs_seen');localStorage.removeItem('rs_apns')}catch(e){}say('Your account was deleted');setTimeout(()=>RS.signOut().catch(()=>location.reload()),900)}
+    catch(e){b.disabled=false;b.textContent='Delete forever';say('Couldn’t delete. Try again, or email yassinelserafy314@gmail.com')}return}
   if(a==='signout'){if(confirm('Sign out of Runset on this device?'))RS.signOut();return}
   if(a==='copymcp'){const u='https://mcp.runset.fit';try{await navigator.clipboard.writeText(u);say('Connector address copied')}catch(x){prompt('Copy this address',u)}return}
   if(a==='push'){const st=document.getElementById('pushst'),bt=document.getElementById('pushbtn');
