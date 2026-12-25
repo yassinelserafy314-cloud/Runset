@@ -132,8 +132,21 @@ async function consentOf(uid: string) {
   return { on: !!(ai && ai.on), name: s.data?.data?.name || null, profile: s.data?.data?.profile || null,
     paused: (d: string) => pz.some((p: Json) => p && p.from && p.from <= d && d <= (p.to || '9999-12-31')) }
 }
-async function logUsage(uid: string, kind: string, u: Json, steps: number) {
-  await admin.from('coach_usage').insert({ user_id: uid, kind, model: MODEL, input_tokens: u.input, output_tokens: u.output, cache_read_tokens: u.cache_read, steps })
+async function logUsage(uid: string, kind: string, u: Json, steps: number, slot?: number | null) {
+  const row = { user_id: uid, kind, model: MODEL, input_tokens: u.input, output_tokens: u.output, cache_read_tokens: u.cache_read, steps }
+  if (slot) { await admin.from('coach_usage').update(row).eq('id', slot); return }
+  await admin.from('coach_usage').insert(row)
+}
+// Takes one of today's slots before the model is called, so parallel requests and failed runs still count.
+// Each request inserts its row first, then checks its place in line; anything past the limit gives its slot back.
+async function reserve(uid: string, kind: string, limit: number): Promise<number | null> {
+  const since = new Date(Date.now() - 24 * 3600e3).toISOString()
+  const ins = await admin.from('coach_usage').insert({ user_id: uid, kind, model: MODEL, steps: 0 }).select('id').single()
+  if (ins.error || !ins.data) throw new Error('usage: ' + (ins.error?.message || 'no row'))
+  const id = ins.data.id as number
+  const r = await admin.from('coach_usage').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', kind).gte('created_at', since).lte('id', id)
+  if ((r.count || 0) > limit) { await admin.from('coach_usage').delete().eq('id', id); return null }
+  return id
 }
 async function usedToday(uid: string, kind: string) {
   const since = new Date(Date.now() - 24 * 3600e3).toISOString()
@@ -150,7 +163,7 @@ async function nightly(uid: string) {
   return { summary: out.text, steps: out.steps }
 }
 
-async function chat(uid: string, message: string) {
+async function chat(uid: string, message: string, slot?: number | null) {
   const today = localToday(), c = await consentOf(uid), k = await prompts()
   const hist = await admin.from('coach_messages').select('role,content').eq('user_id', uid).order('created_at', { ascending: false }).limit(16)
   const past = (hist.data || []).reverse().map((m: Json) => ({ role: m.role, content: m.content }))
@@ -164,7 +177,7 @@ async function chat(uid: string, message: string) {
   const out = await runAgent(uid, system, msgs)
   const reply = out.text || 'Done.'
   await admin.from('coach_messages').insert({ user_id: uid, role: 'assistant', content: reply })
-  await logUsage(uid, 'chat', out.usage, out.steps)
+  await logUsage(uid, 'chat', out.usage, out.steps, slot)
   return { reply, changed: out.changed }
 }
 
@@ -191,23 +204,23 @@ Deno.serve(async (req) => {
   try {
     if (b.action === 'chat') {
       const msg = String(b.message || '').trim().slice(0, 1000); if (!msg) return json({ error: 'Empty message.' }, 400)
-      if (await usedToday(uid, 'chat') >= CHAT_PER_DAY) return json({ error: 'That’s the coach chat limit for today. It resets tomorrow.' }, 429)
-      return json(await chat(uid, msg))
+      const slot = await reserve(uid, 'chat', CHAT_PER_DAY); if (!slot) return json({ error: 'That’s the coach chat limit for today. It resets tomorrow.' }, 429)
+      return json(await chat(uid, msg, slot))
     }
     if (b.action === 'run') {
-      if (await usedToday(uid, 'run') >= RUNS_PER_DAY) return json({ error: 'Your coach already checked your plan several times today. Try again tomorrow.' }, 429)
+      const slot = await reserve(uid, 'run', RUNS_PER_DAY); if (!slot) return json({ error: 'Your coach already checked your plan several times today. Try again tomorrow.' }, 429)
       const k = await prompts(), td = localToday()
       const out = await runAgent(uid, (k.about || ABOUT) + profileText(c.profile), [{ role: 'user', content: (k.nightly ? fill(k.nightly, td) : NIGHTLY(td)).replace('It is the evening of', 'The user tapped “Check my plan” on') }])
-      await logUsage(uid, 'run', out.usage, out.steps)
+      await logUsage(uid, 'run', out.usage, out.steps, slot)
       return json({ summary: out.text, changed: out.changed })
     }
     if (b.action === 'build') {
-      if (await usedToday(uid, 'build') >= BUILDS_PER_DAY) return json({ error: 'Your coach already built plans a few times today. Try again tomorrow.' }, 429)
       const prof = (b.profile && typeof b.profile === 'object') ? b.profile : c.profile
       if (!prof) return json({ error: 'Answer the plan questions first.' }, 400)
+      const slot = await reserve(uid, 'build', BUILDS_PER_DAY); if (!slot) return json({ error: 'Your coach already built plans a few times today. Try again tomorrow.' }, 429)
       const k = await prompts(), td = localToday()
       const out = await runAgent(uid, (k.about || ABOUT) + profileText(prof), [{ role: 'user', content: k.build_prompt ? fill(k.build_prompt, td) : BUILD(td) }])
-      await logUsage(uid, 'build', out.usage, out.steps)
+      await logUsage(uid, 'build', out.usage, out.steps, slot)
       return json({ summary: out.text, changed: out.changed })
     }
     return json({ error: 'Unknown action.' }, 400)

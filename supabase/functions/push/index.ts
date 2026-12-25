@@ -43,12 +43,14 @@ async function sendApns(s: any, p: Record<string, unknown>) {
 }
 async function nameOf(id: string) { const r = await sb.from('profiles').select('name').eq('id', id).maybeSingle(); return (r.data?.name || 'A friend') as string }
 
+const WEB_PUSH_OK = /^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)\//
 async function sendTo(userId: string, payload: Record<string, unknown>) {
   const subs = await sb.from('push_subscriptions').select('*').eq('user_id', userId)
   let sent = 0
   for (const s of subs.data || []) {
     if (String(s.endpoint).startsWith('apns:')) { try { sent += await sendApns(s, payload) } catch (e: any) { console.error('apns failed', String(e?.message || e)) } continue }
     try {
+      if (!WEB_PUSH_OK.test(s.endpoint)) continue // only real push services
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600, urgency: 'high' })
       sent++
     } catch (e: any) {
@@ -61,7 +63,7 @@ async function sendTo(userId: string, payload: Record<string, unknown>) {
 
 Deno.serve(async (req) => {
   const c = await config()
-  if (req.headers.get('x-hook-secret') !== c.hook_secret) return new Response('forbidden', { status: 403 })
+  if (!c.hook_secret || req.headers.get('x-hook-secret') !== c.hook_secret) return new Response('forbidden', { status: 403 })
   const { table, op, record: r } = await req.json()
   let to = '', p: Record<string, unknown> | null = null
   if (table === 'messages') {

@@ -33,11 +33,15 @@ Deno.serve(async (req) => {
   const s = await admin.from('settings').select('data').eq('user_id', uid).maybeSingle()
   if (!s.data?.data?.ai?.on) return json({ error: 'Turn on the AI coach in Settings to read scans, or type the numbers.' }, 403)
   const since = new Date(Date.now() - 24 * 3600e3).toISOString()
-  const used = await admin.from('coach_usage').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'scan').gte('created_at', since)
-  if ((used.count || 0) >= 10) return json({ error: 'That’s 10 scans today. Type the numbers or try tomorrow.' }, 429)
   const b = await req.json().catch(() => ({}))
   const path = String(b.path || '')
-  if (!path.startsWith(uid + '/') || path.includes('..')) return json({ error: 'Not your file.' }, 403)
+  if (!new RegExp('^' + uid + '/[A-Za-z0-9._-]{1,80}$').test(path) || path.includes('..')) return json({ error: 'Not your file.' }, 403)
+  // Take a slot before calling the model, so parallel requests and failed reads still count toward 10 a day.
+  const ins = await admin.from('coach_usage').insert({ user_id: uid, kind: 'scan', model: MODEL, steps: 0 }).select('id').single()
+  if (ins.error || !ins.data) return json({ error: 'Couldn’t read the scan right now. Try again.' }, 500)
+  const slot = ins.data.id as number
+  const used = await admin.from('coach_usage').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('kind', 'scan').gte('created_at', since).lte('id', slot)
+  if ((used.count || 0) > 10) { await admin.from('coach_usage').delete().eq('id', slot); return json({ error: 'That’s 10 scans today. Type the numbers or try tomorrow.' }, 429) }
   const f = await admin.storage.from('scans').download(path)
   if (f.error || !f.data) return json({ error: 'Couldn’t find the photo. Try again.' }, 404)
   const bytes = new Uint8Array(await f.data.arrayBuffer())
@@ -51,7 +55,7 @@ Deno.serve(async (req) => {
     })
     if (!r.ok) throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 200)}`)
     const res = await r.json()
-    await admin.from('coach_usage').insert({ user_id: uid, kind: 'scan', model: MODEL, input_tokens: res.usage?.input_tokens || 0, output_tokens: res.usage?.output_tokens || 0, cache_read_tokens: 0, steps: 1 })
+    await admin.from('coach_usage').update({ input_tokens: res.usage?.input_tokens || 0, output_tokens: res.usage?.output_tokens || 0, cache_read_tokens: 0, steps: 1 }).eq('id', slot)
     const text = (res.content || []).filter((x: any) => x.type === 'text').map((x: any) => x.text).join('')
     const j = JSON.parse((text.match(/\{[\s\S]*\}/) || ['{}'])[0])
     if (j.is_scan === false) return json({ ok: false, error: 'That doesn’t look like a body scan report. Try a clearer photo, or type the numbers.' })

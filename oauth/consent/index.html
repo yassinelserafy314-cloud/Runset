@@ -45,7 +45,12 @@ small{color:var(--mute);font-size:13px;text-align:center;display:block}
   if(error||!data){show(`<h1>Link expired</h1><p class="err">${esc(error&&error.message||'This request is no longer valid.')}</p><p>Go back to Claude and try connecting again.</p>`);return}
   if(!('authorization_id' in data)&&data.redirect_url){location.href=data.redirect_url;return}
   const name=(data.client&&data.client.name)||'An app';
-  show(`<h1>Connect ${esc(name)} to Runset?</h1><p>Signed in as ${esc(RS.email())}</p>
+  // Show where the access goes, and warn when it isn't Claude: an app's name is chosen by whoever made it.
+  let host='';try{host=new URL(data.redirect_uri||data.redirect_url||(data.client&&(data.client.redirect_uris||[])[0])||'').hostname}catch(x){}
+  const trusted=/(^|\.)(claude\.ai|claude\.com|anthropic\.com)$/i.test(host);
+  const where=host?`<p class="where">Access goes to <b>${esc(host)}</b></p>`:'';
+  const warn=trusted?'':`<div class="card no"><h2>Check this first</h2><p>This doesn’t look like Claude${host?' (it sends access to '+esc(host)+')':''}. Only allow it if you started this connection yourself and trust that app.</p></div>`;
+  show(`<h1>Connect ${esc(name)} to Runset?</h1><p>Signed in as ${esc(RS.email())}</p>${where}${warn}
   <div class="card yes"><h2>It will be able to</h2><ul><li>Read your plan, logs and progress</li><li>Log sessions for you</li><li>Cancel, move or add sessions</li><li>Create and edit your workouts, runs and sports, within Runset’s limits</li><li>See your friends board</li></ul></div>
   <div class="card no"><h2>It can’t</h2><ul><li>Delete your history or account</li><li>Change what friends can see</li><li>Add or remove friends</li><li>See other people’s private data</li></ul></div>
   <button class="go" id="ok">Allow</button><button class="deny" id="no">Don’t allow</button>

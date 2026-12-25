@@ -19,6 +19,7 @@ async function userFrom(req: Request) {
   const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(.+)$/i); if (!m) return null
   const { data } = await admin.auth.getUser(m[1]); return data?.user || null
 }
+function randToken(n = 32) { const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map(x => a[x % a.length]).join('') }
 function randState() { const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => a[x % a.length]).join('') }
 
 async function tokenRequest(params: Record<string, string>) {
@@ -33,11 +34,11 @@ async function accessFor(uid: string) {
   return t.access_token as string
 }
 async function getAll(token: string, path: string, start: string) {
-  const out: any[] = []; let next = ''
+  const out: any[] = []; let next = ''; let tries = 0
   for (let i = 0; i < 20; i++) {
     const q = new URLSearchParams({ limit: '25', start }); if (next) q.set('nextToken', next)
     const r = await fetch(`${API}${path}?${q}`, { headers: { Authorization: 'Bearer ' + token } })
-    if (r.status === 429) { await new Promise(s => setTimeout(s, 1500)); i--; continue }
+    if (r.status === 429) { if (++tries > 3) throw new Error('Whoop is busy, try again later'); await new Promise(s => setTimeout(s, 1500 * tries)); i--; continue }
     if (!r.ok) throw new Error(`Whoop ${path} ${r.status}`)
     const j = await r.json(); out.push(...(j.records || [])); next = j.next_token || ''; if (!next) break
   }
@@ -172,17 +173,34 @@ Deno.serve(async (req) => {
       if (url.searchParams.get('error') || !code) return back('cancelled')
       const { data: st } = await admin.from('whoop_states').select('*').eq('state', state).maybeSingle()
       if (!st || Date.now() - new Date(st.created_at).getTime() > 15 * 6e4) return back('expired')
-      await admin.from('whoop_states').delete().eq('state', state)
       const t = await tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: REDIRECT })
       let wid: number | null = null
       try { const p = await fetch(API + '/v2/user/profile/basic', { headers: { Authorization: 'Bearer ' + t.access_token } }); if (p.ok) wid = (await p.json()).user_id ?? null } catch (_) { /* optional */ }
-      const r = await admin.from('whoop_links').upsert({ user_id: st.user_id, whoop_user_id: wid, access_token: t.access_token, refresh_token: t.refresh_token, expires_at: new Date(Date.now() + (t.expires_in || 3600) * 1000).toISOString(), connected_at: new Date().toISOString(), last_error: null }, { onConflict: 'user_id' })
+      // The tokens wait here until the Runset account that started the connection confirms it in the app (/confirm).
+      // This stops someone from sending their own connect link to another person and getting that person's Whoop data.
+      const confirm = randToken(32)
+      const u2 = await admin.from('whoop_states').update({ confirm, tokens: { access_token: t.access_token, refresh_token: t.refresh_token, expires_in: t.expires_in || 3600 }, whoop_user_id: wid }).eq('state', state)
+      if (u2.error) throw new Error(u2.error.message)
+      return Response.redirect(APP + '?whoop=confirm&c=' + confirm + '#settings', 302)
+    }
+    if (path === '/confirm' && req.method === 'POST') {
+      const u = await userFrom(req); if (!u) return json({ ok: false, reason: 'error' }, 401)
+      const b = await req.json().catch(() => ({})); const c = String(b.c || '')
+      if (!/^[A-Za-z0-9]{16,64}$/.test(c)) return json({ ok: false, reason: 'error' }, 400)
+      const { data: st } = await admin.from('whoop_states').select('*').eq('confirm', c).maybeSingle()
+      if (!st || !st.tokens || Date.now() - new Date(st.created_at).getTime() > 20 * 6e4) { if (st) await admin.from('whoop_states').delete().eq('state', st.state); return json({ ok: false, reason: 'expired' }) }
+      await admin.from('whoop_states').delete().eq('state', st.state)
+      if (st.user_id !== u.id) return json({ ok: false, reason: 'mismatch' })
+      const t = st.tokens
+      const r = await admin.from('whoop_links').upsert({ user_id: u.id, whoop_user_id: st.whoop_user_id, access_token: t.access_token, refresh_token: t.refresh_token, expires_at: new Date(Date.now() + (t.expires_in || 3600) * 1000).toISOString(), connected_at: new Date().toISOString(), last_error: null }, { onConflict: 'user_id' })
       if (r.error) throw new Error(r.error.message)
-      try { await syncUser(st.user_id, 14) } catch (_) { /* first sync can retry later */ }
-      return back('connected')
+      try { await syncUser(u.id, 14) } catch (_) { /* first sync can retry later */ }
+      return json({ ok: true })
     }
     if (path === '/sync' && req.method === 'POST') {
       const u = await userFrom(req); if (!u) return json({ error: 'Sign in first' }, 401)
+      const { data: lk } = await admin.from('whoop_links').select('last_sync').eq('user_id', u.id).maybeSingle()
+      if (lk?.last_sync && Date.now() - new Date(lk.last_sync).getTime() < 3 * 6e4) return json({ ok: true, skipped: 'synced a moment ago' })
       const r = await syncUser(u.id, 7); try { await autoLogRuns(u.id) } catch (_) { /* best effort */ }
       return json(r)
     }
@@ -191,7 +209,7 @@ Deno.serve(async (req) => {
       await admin.from('whoop_links').delete().eq('user_id', u.id); return json({ ok: true })
     }
     if (path === '/cron' && req.method === 'POST') {
-      const { data: c } = await admin.rpc('push_config'); if (!c?.[0] || req.headers.get('x-hook-secret') !== c[0].hook_secret) return new Response('forbidden', { status: 403 })
+      const { data: c } = await admin.rpc('push_config'); if (!c?.[0]?.hook_secret || req.headers.get('x-hook-secret') !== c[0].hook_secret) return new Response('forbidden', { status: 403 })
       const { data: links } = await admin.from('whoop_links').select('user_id'); const res: any[] = []
       for (const l of links || []) { try { const r = await syncUser(l.user_id, 3); let check: any = null, runs: any = null; try { runs = await autoLogRuns(l.user_id) } catch (e: any) { runs = 'error: ' + String(e?.message || e) } try { check = await recoveryCheck(l.user_id, c[0].hook_secret) } catch (e: any) { check = 'error: ' + String(e?.message || e) } res.push({ ok: true, ...r, runs, check }) } catch (e: any) { res.push({ ok: false, error: String(e?.message || e) }) } }
       return json({ synced: res.length, res })

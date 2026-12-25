@@ -141,6 +141,6 @@ window.RS={
   refresh(){return Promise.all(watchers.map(f=>f()))},
   email(){return user?user.email:''},
   uid(){return user?user.id:null},
-  async signOut(){await sb.auth.signOut();cclear();location.hash='';location.reload()}
+  async signOut(){try{if(window.rsBeforeSignOut)await Promise.race([window.rsBeforeSignOut(),new Promise(r=>setTimeout(r,4000))])}catch(e){}await sb.auth.signOut();cclear();location.hash='';location.reload()}
 };
 })();

@@ -41,7 +41,7 @@ async function computeUser(uid: string, secret: string | null, nudge: boolean) {
   const today = localToday(), from = addD(today, -(WINDOW - 1))
   const lg = await admin.from('logs').select('day,data').eq('user_id', uid).gte('day', from).lte('day', today)
   const logs: Record<string, Json> = {}; (lg.data || []).forEach((r: Json) => { logs[r.day] = r.data })
-  const prevToday = await admin.from('day_status').select('planned,done').eq('user_id', uid).eq('day', today).maybeSingle()
+  const prevToday = await admin.from('day_status').select('planned,done,nudged').eq('user_id', uid).eq('day', today).maybeSingle()
   const rows: Json[] = []
   for (let d = from; d <= today; d = addD(d, 1)) {
     if (d < c.start) continue // days before this block keep whatever was recorded at the time
@@ -54,7 +54,11 @@ async function computeUser(uid: string, secret: string | null, nudge: boolean) {
   // Just finished everything planned today? Tell teammates who still have sessions left.
   const t = rows.find(r => r.day === today)
   const wasComplete = prevToday.data && prevToday.data.planned > 0 && prevToday.data.done >= prevToday.data.planned
-  if (nudge && secret && t && t.planned > 0 && t.done >= t.planned && !wasComplete) await nudgeTeammates(uid, today, secret)
+  // Teammates hear 'finished today' once a day at most, even if the day is unticked and ticked again.
+  if (nudge && secret && t && t.planned > 0 && t.done >= t.planned && !wasComplete && !prevToday.data?.nudged) {
+    await admin.from('day_status').update({ nudged: true }).eq('user_id', uid).eq('day', today)
+    await nudgeTeammates(uid, today, secret)
+  }
   return { days: rows.length }
 }
 

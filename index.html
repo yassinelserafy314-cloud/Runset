@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261224112942"></script>
-<script src="src/rs.js?v=20261224112942"></script>
-<script src="src/health.js?v=20261224112942"></script>
+<script src="vendor/supabase.js?v=20261225115151"></script>
+<script src="src/rs.js?v=20261225115151"></script>
+<script src="src/health.js?v=20261225115151"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1111,7 +1111,7 @@ function render(){fabUpdate();
   S.o=compute();
   checkUnlocks();
   if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
-  pushStats();
+  pushStats();aiRecheck();
   if(S.sheet)app.insertAdjacentHTML('beforeend',sheetHTML());
   const tab=document.querySelector('nav.tabs a[data-t="you"]');if(tab)tab.classList.toggle('badge',newIds().length>0);
   const ft=document.querySelector('nav.tabs a[data-t="friends"]');if(ft)ft.classList.toggle('badge',FR.cheers.some(x=>!x.seen)||FR.reqIn.length>0||unreadCount()>0);
@@ -1313,10 +1313,10 @@ function exHTML(ex,date,w,s,g,ctx){
   if(sg)h+=`<div class="tgt">${tgtTxt?`<b class="${sg.dir==='hold'?'hold':''}">${sg.dir==='up'?'↑ ':''}${esc(tgtTxt)}</b>`:''}<span>${esc(sg.note)}</span></div>`;
   const hasKg=f.includes('kg'),base=sg&&sg.kg?+sg.kg:(last?Math.max(0,...last.sets.map(x=>+x.kg||0)):0);
   const row=(bin,i,lab,v,cls,showKg,showReps,showSec)=>{const cells=[],ph=bin==='sets'?'':' placeholder="–"';
-    if(showKg)cells.push(`<label><input inputmode="decimal" data-in="kg" data-ex="${ex.id}" data-i="${i}" value="${esc(v.kg==null||v.kg===''?'':toU(ex,+v.kg))}"${ph} aria-label="Weight ${esc(lab)} in ${unitOf(ex)}"><i class="ut" data-a="untg" data-ex="${esc(ex.id)}" role="button" aria-label="Switch ${esc(ex.name)} to ${unitOf(ex)==='lb'?'kg':'lb'}">${unitOf(ex)}</i></label>`);
-    if(showReps)cells.push(`<label><input inputmode="numeric" data-in="reps" data-ex="${ex.id}" data-i="${i}" value="${esc(v.reps??'')}"${ph} aria-label="Reps ${esc(lab)}"><i>reps</i></label>`);
-    if(showSec)cells.push(`<label><input inputmode="numeric" data-in="sec" data-ex="${ex.id}" data-i="${i}" value="${esc(v.sec??'')}"${ph} aria-label="Seconds ${esc(lab)}"><i>sec</i></label>`);
-    return`<div class="set ${cls} ${cells.length<2?'one':''} ${v.done?'on':''}" data-bin="${bin}"><span class="n ${String(lab).length>2?'w':''}">${esc(lab)}</span>${cells.join('')}<button class="chk" data-a="set" data-bin="${bin}" data-ex="${ex.id}" data-i="${i}" aria-label="Complete ${esc(lab)}">✓</button></div>`};
+    if(showKg)cells.push(`<label><input inputmode="decimal" data-in="kg" data-ex="${esc(ex.id)}" data-i="${i}" value="${esc(v.kg==null||v.kg===''?'':toU(ex,+v.kg))}"${ph} aria-label="Weight ${esc(lab)} in ${unitOf(ex)}"><i class="ut" data-a="untg" data-ex="${esc(ex.id)}" role="button" aria-label="Switch ${esc(ex.name)} to ${unitOf(ex)==='lb'?'kg':'lb'}">${unitOf(ex)}</i></label>`);
+    if(showReps)cells.push(`<label><input inputmode="numeric" data-in="reps" data-ex="${esc(ex.id)}" data-i="${i}" value="${esc(v.reps??'')}"${ph} aria-label="Reps ${esc(lab)}"><i>reps</i></label>`);
+    if(showSec)cells.push(`<label><input inputmode="numeric" data-in="sec" data-ex="${esc(ex.id)}" data-i="${i}" value="${esc(v.sec??'')}"${ph} aria-label="Seconds ${esc(lab)}"><i>sec</i></label>`);
+    return`<div class="set ${cls} ${cells.length<2?'one':''} ${v.done?'on':''}" data-bin="${bin}"><span class="n ${String(lab).length>2?'w':''}">${esc(lab)}</span>${cells.join('')}<button class="chk" data-a="set" data-bin="${bin}" data-ex="${esc(ex.id)}" data-i="${i}" aria-label="Complete ${esc(lab)}">✓</button></div>`};
   // warm-up sets: lighter, don't count toward progress
   const nw=hasKg&&!c?Math.min(4,+ex.warm||0):0,wu=(g&&g.wu&&g.wu[ex.id])||[],WP=[[],[[.6,5]],[[.5,8],[.75,4]],[[.45,8],[.65,5],[.85,3]],[[.4,8],[.55,6],[.7,4],[.85,2]]][nw];
   for(let i=0;i<nw;i++){const v=wu[i]||{},[pc,rp]=WP[i];h+=row('wu',i,'W'+(i+1),{kg:v.kg??(base?kgRound(ex,base*pc):''),reps:v.reps??rp,done:v.done},'wu',true,f.includes('reps'),f.includes('sec')&&!f.includes('reps'))}
@@ -1335,7 +1335,7 @@ function exHTML(ex,date,w,s,g,ctx){
       else h+=row('xs',i,SY.x==='rp'?'+15 s':'Mini '+(i+1),{reps:v.reps,sec:v.sec,done:v.done},'xs',false,f.includes('reps'),f.includes('sec')&&!f.includes('reps'))}}
   h+=cmpLast(cur,last);
   if(cur.some(x=>x&&x.done)){const fl=(g&&g.feel&&g.feel[ex.id])||'';
-    h+=`<div class="feel"><span>How did it feel?</span><div class="seg">${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,lb])=>`<button class="${fl===v?'on':''}" data-a="feel" data-ex="${ex.id}" data-v="${v}">${lb}</button>`).join('')}</div></div>`}
+    h+=`<div class="feel"><span>How did it feel?</span><div class="seg">${[['easy','Easy'],['good','Good'],['hard','Hard']].map(([v,lb])=>`<button class="${fl===v?'on':''}" data-a="feel" data-ex="${esc(ex.id)}" data-v="${v}">${lb}</button>`).join('')}</div></div>`}
   h+='</div>';
   return h;
 }
@@ -1466,7 +1466,7 @@ function vWeek(){
     h+=`<button class="btn full" data-a="goto" data-d="${sel}">Open this day</button>`}
   h+='</div>';
   const w=Math.max(wk(sel),0),start=addD(c.start,7*w),W=o.weeks[w];
-  if(W){h+=`<div class="sec"><h2>Weekly quests</h2><em>+50 XP each</em></div><div class="card">${W.quests.map(q=>`<div class="qst"><div><span>${q.n}</span><b class="num">${Math.min(q.v,q.t)}/${q.t}</b></div><div class="track"><i style="width:${Math.min(q.v/q.t,1)*100}%"></i></div></div>`).join('')}</div>`}
+  if(W){h+=`<div class="sec"><h2>Weekly quests</h2><em>+50 XP each</em></div><div class="card">${W.quests.map(q=>`<div class="qst"><div><span>${esc(q.n)}</span><b class="num">${Math.min(q.v,q.t)}/${q.t}</b></div><div class="track"><i style="width:${Math.min(q.v/q.t,1)*100}%"></i></div></div>`).join('')}</div>`}
   h+=`<div class="sec"><h2>Block ${c.block} at a glance</h2><a href="#build">Edit</a></div><div class="card"><table><thead><tr><th>Week</th><th>Gym</th><th>Runs</th></tr></thead><tbody>${c.weeks.map((x,i)=>{const r=c.runs[Math.min(i,c.runs.length-1)];return`<tr${i===w?' style="font-weight:700"':''}><td>${i+1}</td><td>${x.deload?'Lighter, one set fewer':x.rir+' reps in reserve'}</td><td>${r.steady?r.min+' min steady':r.reps+' × '+mmss(r.run)+' / '+mmss(r.walk)}${c.boss&&c.boss.week===i+1?' + boss test':''}</td></tr>`}).join('')}</tbody></table>
   <a class="btn ghost sm full" style="margin-top:12px" href="#build">Edit program</a></div>`;
   app.innerHTML=h;
@@ -1686,7 +1686,7 @@ function vProgress(){
 function tog(k,def,label,sub){const on=!!ST(k,def);return`<div class="srow"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><button class="tog ${on?'on':''}" data-a="stog" data-k="${k}" data-d="${def?1:0}" role="switch" aria-checked="${on}" aria-label="${label}"></button></div>`}
 function stepper(k,lab,val,sub){return`<div class="srow"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div><div class="step"><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="-1" aria-label="Less">−</button><span class="num">${val} L</span><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`}
 const WHOOP_ROWS=`<div class="srow"><div><b>Whoop</b><small id="whoopst">Recovery, strain and sleep from your Whoop</small></div><button class="btn ghost sm" data-rs="whoop" id="whoopbtn">Connect</button></div><div class="srow" id="whooprow2" style="display:none"><div><small>Syncs every hour</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-rs="whoopsync">Sync now</button><button class="lnk" style="color:var(--red)" data-rs="whoopoff">Disconnect</button></div></div>`;
-function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
+function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Privacy policy</b><small>What Runset stores and why</small></div><a class="lnk" href="privacy/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Help and support</b><small>yassinelserafy314@gmail.com</small></div><a class="lnk" href="mailto:yassinelserafy314@gmail.com?subject=Runset%20support">Email</a></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
 function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>Let your own Claude read and edit your plan. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div>`}
 function vSettings(){
   if(!S.cfg){app.innerHTML=header('Settings','')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`;return}
@@ -1698,7 +1698,7 @@ function vSettings(){
   h+=`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}<div class="srow"><div><b>${SY.native?'Apple Health':'Apple Health runs'}</b><small>${esc(syncText())}</small></div>${SY.native&&!(S.set&&S.set.ahOn)?`<button class="btn acc sm" data-a="ahon">Connect</button>`:SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div></div>`;
   h+=acctHTML();
   h+=`<details class="sgrp"><summary><span>Training<small>Session times, sports, program, workout timer</small></span></summary>`;
-  h+=`<div class="sec"><h2>Session times</h2></div><div class="card">${[['run','Run'],['gym','Gym'],...sports().map(x=>[x.id,x.name])].map(([k,n])=>`<div class="srow"><div><b>${n}</b><small>Usual start time</small></div><input type="time" data-dt="${k}" value="${esc(baseT(k).v)}" aria-label="${n} usual time"></div>`).join('')}<p class="mute" style="font-size:13px;margin-top:8px">To move just one day, tap the time on that day’s card.</p></div>`;
+  h+=`<div class="sec"><h2>Session times</h2></div><div class="card">${[['run','Run'],['gym','Gym'],...sports().map(x=>[x.id,x.name])].map(([k,n])=>`<div class="srow"><div><b>${esc(n)}</b><small>Usual start time</small></div><input type="time" data-dt="${esc(k)}" value="${esc(baseT(k).v)}" aria-label="${esc(n)} usual time"></div>`).join('')}<p class="mute" style="font-size:13px;margin-top:8px">To move just one day, tap the time on that day’s card.</p></div>`;
   h+=`<div class="sec"><h2>Sports</h2><a href="#build">Edit</a></div><div class="card">${sports().length?sports().map(x=>`<div class="srow"><div><b>${esc((x.emoji||'')+' '+x.name)}</b><small>${(x.days||[]).length?(x.days||[]).map(i=>DOW[i].slice(0,3)).join(', '):'No usual days'}</small></div></div>`).join(''):'<p class="mute">No sports yet.</p>'}<a class="btn ghost sm full" style="margin-top:10px" href="#build">Add or edit sports</a></div>`;
   h+=`<div class="sec"><h2>Program</h2></div><div class="card"><div class="srow"><div><b>Block ${esc(c.block)}</b><small>Started ${pd(c.start).getDate()} ${MON[pd(c.start).getMonth()]} · ${c.weeks.length} weeks</small></div></div><a class="btn ghost sm full" style="margin-top:8px" href="#build">Edit program</a></div>`;
   h+=`<div class="sec"><h2>My weights</h2></div><div class="card"><div class="srow"><div><b>Default unit</b><small>Change one exercise by tapping kg or lb on its sets</small></div><div class="seg">${['kg','lb'].map(u=>`<button class="${(S.set&&S.set.lb?'lb':'kg')===u?'on':''}" data-a="unitdef" data-v="${u}">${u}</button>`).join('')}</div></div><p class="mute" style="font-size:13px;margin:0 0 6px">The weights you actually have, so the next weight is always one you can pick up. Separate with commas. Leave empty to use standard steps.</p>${[['db','Dumbbells (kg)','e.g. 5, 10, 12.5, 15, 17.5, 20'],['kb','Kettlebells (kg)','e.g. 8, 12, 16'],['bb','Barbell loads (kg)','leave empty for 2.5 kg steps']].map(([k,n,ph])=>`<div class="srow"><div><b>${n}</b></div><input type="text" inputmode="decimal" data-wt="${k}" value="${esc((((S.set&&S.set.weights)||{})[k]||[]).join(', '))}" placeholder="${ph}" aria-label="${n}"></div>`).join('')}</div>`;
@@ -1898,7 +1898,21 @@ const CH={with:null,msgs:[],loading:false,chan:null};
 const REACTS=['👏','🔥','💪','😂','🐶'];
 const sbx=()=>window.RS&&RS.sb;
 const myId=()=>window.RS&&RS.uid&&RS.uid();
-function friendPet(p,lv){p=p||{};const breed=BREEDS[p.breed]?p.breed:'golden';return{name:p.name||'Pup',breed,coat:coatOf(breed,p.coat).key,equip:p.equip||{neck:'collar'},stage:stageOf(lv||1)}}
+// A friend's shared workout is rebuilt from known fields only, with safe ids and in-range numbers.
+function cleanShared(p){p=p&&typeof p==='object'?p:{};const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,a,b,d)=>{const x=Number(v);return Number.isFinite(x)?Math.min(b,Math.max(a,x)):d},
+  strs=(v,n,m)=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,n).map(x=>x.slice(0,m)):typeof v==='string'?v.slice(0,m):undefined,
+  FL=['kg','reps','sec','km','min'],out={name:str(p.name,40),short:str(p.short,14),exercises:[]};
+  if(typeof p.focus==='string')out.focus=p.focus.slice(0,60);if(p.length!=null)out.length=num(p.length,5,180,45);
+  const ids={};(Array.isArray(p.exercises)?p.exercises:[]).slice(0,20).forEach((e,i)=>{if(!e||typeof e!=='object')return;
+    let id=String(e.id||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40)||('x'+i);while(ids[id])id+='-'+i;ids[id]=1;
+    const x={id,name:str(e.name,80)||'Exercise',sets:num(e.sets,1,12,3),rest:num(e.rest,0,600,90),fields:(Array.isArray(e.fields)?e.fields:['kg','reps']).filter(f=>FL.includes(f)).slice(0,3)};
+    if(!x.fields.length)x.fields=['reps'];['target','cue','video'].forEach(k=>{if(typeof e[k]==='string')x[k]=e[k].slice(0,k==='cue'?240:200)});
+    const t=strs(e.targets,8,80);if(t!==undefined)x.targets=t;const m=strs(e.muscles,8,30);if(Array.isArray(m))x.muscles=m;
+    if(typeof e.group==='string'&&/^[A-H]$/.test(e.group))x.group=e.group;if(typeof e.style==='string'&&Object.prototype.hasOwnProperty.call(STYLES,e.style))x.style=e.style;
+    if(typeof e.tempo==='string')x.tempo=e.tempo.replace(/[^0-9x-]/gi,'').slice(0,8);if(e.warm!=null)x.warm=num(e.warm,0,4,0);out.exercises.push(x)});
+  if(p.blocks&&typeof p.blocks==='object'){const b={};Object.keys(p.blocks).filter(k=>/^[A-H]$/.test(k)).forEach(k=>{const v=p.blocks[k]||{};if(Object.prototype.hasOwnProperty.call(BLOCKS,v.type))b[k]={type:v.type,rounds:num(v.rounds,1,30,3),rest:num(v.rest,0,600,90),min:num(v.min,1,90,10)}});if(Object.keys(b).length)out.blocks=b}
+  return out}
+function friendPet(p,lv){p=p||{};const breed=BREEDS[p.breed]?p.breed:'golden';return{name:p.name||'Pup',breed,coat:coatOf(breed,p.coat).key,equip:(()=>{const e=p.equip&&typeof p.equip==='object'?p.equip:{neck:'collar'},o={};Object.keys(e).forEach(k=>{if(typeof e[k]==='string'&&Object.prototype.hasOwnProperty.call(ACC,e[k]))o[k]=e[k]});return o})(),stage:stageOf(lv||1)}}
 const unreadCount=()=>FR.threads.reduce((a,t)=>a+(t.unread||0),0);
 const nameOf=id=>{if(id===myId())return'You';const r=(FR.board||[]).find(x=>x.user_id===id);return r?(r.name||'A friend'):'A friend'};
 const rowOf=id=>(FR.board||[]).find(x=>x.user_id===id);
@@ -1918,15 +1932,18 @@ async function loadFriends(force){
       sb.from('profiles').select('share').eq('id',me).maybeSingle(),
       sb.from('events').select('*').gte('day',addD(today(),-13)).order('created_at',{ascending:false}).limit(40),
       sb.rpc('chat_threads'),
-      sb.rpc('my_teams')]);
+      sb.rpc('my_teams'),
+      sb.from('blocks').select('blocked,blocked_name').order('created_at')]);
+    FR.blocked=(r[9]&&!r[9].error&&r[9].data||[]).filter(b=>/^[0-9a-f-]{36}$/i.test(b.blocked));
     const e=r.find(x=>x.error);if(e)throw e.error;
-    const [b,ri,ro,ch,inv,pr,ev,th,tm]=r;FR.teams=tm.data||[];
-    FR.board=b.data||[];FR.reqIn=ri.data||[];FR.reqOut=ro.data||[];
+    const [b,ri,ro,ch,inv,pr,ev,th,tm]=r;const N=v=>{const n=Number(v);return Number.isFinite(n)?n:0},numFix=(o,ks)=>{if(o&&typeof o==='object')ks.forEach(k=>{if(k in o)o[k]=N(o[k])});return o};
+    FR.teams=(tm.data||[]).map(t=>{numFix(t,['streak','best','unread']);(t.members||[]).forEach(m=>numFix(m,['done','planned']));return t});
+    FR.board=(b.data||[]).map(x=>numFix(x,['level','streak','done','planned','week_done','week_planned','xp']));FR.reqIn=ri.data||[];FR.reqOut=ro.data||[];
     FR.cheers=(ch.data||[]).filter(c=>c.to_user===me);
     FR.sent={};(ch.data||[]).filter(c=>c.from_user===me&&c.day===today()).forEach(c=>{FR.sent[c.to_user+(c.kind||'cheer')]=1});
     FR.share=(pr.data&&pr.data.share)||{prs:false,details:false};
     FR.invite=inv.data&&inv.data[0]?inv.data[0].code:null;
-    FR.feed=ev.data||[];FR.threads=th.data||[];
+    FR.feed=ev.data||[];FR.threads=(th.data||[]).map(t=>numFix(t,['unread'])).filter(t=>/^[0-9a-f-]{36}$/i.test(String(t.friend||'')));
     FR.reacts={};
     if(FR.feed.length){const rr=await sb.from('reactions').select('*').in('event_id',FR.feed.map(x=>x.id));(rr.data||[]).forEach(x=>{(FR.reacts[x.event_id]=FR.reacts[x.event_id]||[]).push(x)})}
     FR.at=Date.now();
@@ -1938,8 +1955,8 @@ function inviteURL(){return FR.invite?location.origin+location.pathname.replace(
 function feedHTML(){
   if(!FR.feed.length)return`<div class="card"><p class="mute">Nothing yet. Finished sessions from you and your friends show up here.</p></div>`;
   return`<div class="card"><ul class="feed">${FR.feed.map(ev=>{const rs=FR.reacts[ev.id]||[],mine=rs.find(x=>x.user_id===myId()),r=rowOf(ev.user_id);
-    const counts={};rs.forEach(x=>{counts[x.emoji]=(counts[x.emoji]||0)+1});
-    return`<li><span class="fav sm">${pupSVG(friendPet(r&&r.pet,r&&r.level),{mini:true,still:true})}</span><div class="fm"><p><b>${esc(nameOf(ev.user_id))}</b> ${esc(ev.text)}</p><small>${ago2(ev.created_at)}${rs.length?' · '+Object.entries(counts).map(([k,n])=>k+(n>1?' '+n:'')).join('  '):''}</small>
+    const counts={};rs.forEach(x=>{if(REACTS.includes(x.emoji))counts[x.emoji]=(counts[x.emoji]||0)+1});
+    return`<li><span class="fav sm">${pupSVG(friendPet(r&&r.pet,r&&r.level),{mini:true,still:true})}</span><div class="fm"><p><b>${esc(nameOf(ev.user_id))}</b> ${esc(ev.text)}</p><small>${ago2(ev.created_at)}${rs.length?' · '+Object.entries(counts).map(([k,n])=>esc(k)+(n>1?' '+n:'')).join('  '):''}</small>
       <div class="rx">${REACTS.map(em=>`<button class="${mine&&mine.emoji===em?'on':''}" data-fx="react" data-id="${ev.id}" data-e="${em}" aria-label="React ${em}">${em}</button>`).join('')}</div></div></li>`}).join('')}</ul></div>`}
 
 function chatsHTML(){
@@ -1973,7 +1990,7 @@ function vFriends(){
   if(!FR.board){app.innerHTML=h+'<p class="mute">Loading…</p>';return}
   const unseen=FR.cheers.filter(c=>!c.seen);
   if(unseen.length)h+=`<div class="card"><h3>For you</h3>${unseen.map(c=>`<div class="req"><div><b>${c.kind==='nudge'?'👋':esc(c.emoji)} ${esc(nameOf(c.from_user))}</b><small>${c.kind==='nudge'?'nudged you: time to train?':'cheered you on'} · ${c.day===today()?'today':shortDay(c.day)}</small></div>${c.kind==='nudge'?`<a class="btn ghost sm" href="#chat-${c.from_user}">Reply</a>`:''}</div>`).join('')}<button class="btn ghost sm full" style="margin-top:8px" data-fx="seen">Got it</button></div>`;
-  if(FR.reqIn.length)h+=`<div class="sec"><h2>Workout requests</h2></div><div class="card">${FR.reqIn.map(r=>`<div class="req"><div><b>${esc(nameOf(r.from_user))}</b><small>wants a copy of ${esc(r.session_name)}</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-fx="share" data-id="${r.id}">Share</button><button class="btn ghost sm" data-fx="decline" data-id="${r.id}">No</button></div></div>`).join('')}</div>`;
+  if(FR.reqIn.length)h+=`<div class="sec"><h2>Workout requests</h2></div><div class="card">${FR.reqIn.map(r=>`<div class="req"><div><b>${esc(nameOf(r.from_user))}</b><small>wants a copy of ${esc(((S.cfg&&S.cfg.sessions&&S.cfg.sessions[r.session_key])||{}).name||r.session_name)}</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-fx="share" data-id="${r.id}">Share</button><button class="btn ghost sm" data-fx="decline" data-id="${r.id}">No</button></div></div>`).join('')}</div>`;
   const acc=FR.reqOut.filter(r=>r.status==='accepted');
   if(acc.length)h+=`<div class="sec"><h2>Shared with you</h2></div><div class="card">${acc.map(r=>`<div class="req"><div><b>${esc(r.session_name)}</b><small>from ${esc(nameOf(r.to_user))}</small></div><button class="btn sm" data-fx="import" data-id="${r.id}">Add to my program</button></div>`).join('')}</div>`;
   h+=teamsHTML();
@@ -1999,7 +2016,8 @@ function vFriends(){
     <div class="srow"><div><b>Session details</b><small>Distances, times and sets in your posts</small></div><button class="tog ${FR.share.details?'on':''}" data-fx="sh" data-k="details" role="switch" aria-checked="${!!FR.share.details}" aria-label="Share session details"></button></div>
     <p class="mute" style="font-size:13px;margin-top:8px">Check-ins (sleep, energy, pain) are never shared. Chats are only between the two of you.</p></div>`;
   const fr=rows.filter(r=>!r.is_me);
-  if(fr.length)h+=`<details class="card" style="margin-top:16px"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></div>`).join('')}</details>`;
+  if(fr.length)h+=`<details class="card" style="margin-top:16px"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><span><button class="lnk" data-fx="report" data-id="${r.user_id}">Report</button> <button class="lnk" data-fx="block" data-id="${r.user_id}">Block</button> <button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></span></div>`).join('')}</details>`;
+  if((FR.blocked||[]).length)h+=`<details class="card" style="margin-top:12px"><summary>Blocked (${FR.blocked.length})</summary>${FR.blocked.map(b=>`<div class="req"><b>${esc(b.blocked_name||'Someone')}</b><button class="lnk" data-fx="unblock" data-id="${esc(b.blocked)}">Unblock</button></div>`).join('')}</details>`;
   app.innerHTML=h;
 }
 
@@ -2014,7 +2032,7 @@ async function loadChat(id){
 }
 function vChat(){
   const id=CH.with,r=rowOf(id);if(!FR.board)loadFriends(true);
-  let h=`<div class="chat"><header class="chh"><a class="icon-btn" href="#friends" aria-label="Back to friends">‹</a><span class="fav sm">${pupSVG(friendPet(r&&r.pet,r&&r.level),{mini:true,still:true})}</span><div><b>${esc(r?r.name:'Chat')}</b><small>${r?'Level '+r.level+(r.streak?' · '+r.streak+'-week streak':''):''}</small></div></header>
+  let h=`<div class="chat"><header class="chh"><a class="icon-btn" href="#friends" aria-label="Back to friends">‹</a><span class="fav sm">${pupSVG(friendPet(r&&r.pet,r&&r.level),{mini:true,still:true})}</span><div><b>${esc(r?r.name:'Chat')}</b><small>${r?'Level '+r.level+(r.streak?' · '+r.streak+'-week streak':''):''}</small></div>${r?`<span style="margin-left:auto"><button class="lnk" data-fx="report" data-id="${esc(id)}">Report</button> <button class="lnk" data-fx="block" data-id="${esc(id)}">Block</button></span>`:''}</header>
   <div class="msgs" id="msgs">${CH.loading&&!CH.msgs.length?'<p class="mute">Loading…</p>':''}</div>
   <form class="chin" id="chf"><div class="quick">${['💪 Let’s go!','🏃 Run tomorrow?','🔥 Nice session!','😴 Rest day today'].map(q=>`<button type="button" data-fx="quick" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chrow"><textarea id="chtxt" rows="1" maxlength="1000" placeholder="Message ${esc(r?r.name:'')}" aria-label="Message"></textarea><button class="btn" type="submit" aria-label="Send">Send</button></div></form></div>`;
@@ -2085,7 +2103,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(
     if(a==='import'){const rq=FR.reqOut.find(x=>String(x.id)===id);if(!rq||!rq.payload)return;
       const c=JSON.parse(JSON.stringify(S.cfg&&Object.keys(S.cfg).length?S.cfg:blankProgram()));c.sessions=c.sessions||{};
       let n=Object.keys(c.sessions).length+1,key;do{key='S'+n++}while(c.sessions[key]);
-      const p=rq.payload;c.sessions[key]={...p,name:(p.name||rq.session_name)+' ('+nameOf(rq.to_user)+')',short:(p.short||'Shared').slice(0,14)};
+      const p=cleanShared(rq.payload);if(!p.exercises.length){toast('That workout couldn’t be read');return}c.sessions[key]={...p,name:(p.name||'Shared workout').slice(0,40)+' ('+nameOf(rq.to_user)+')',short:(p.short||'Shared').slice(0,14)};
       await S.db.doc('config/program').set(c);S.cfg=c;S.bd=null;
       await sb.from('workout_requests').update({status:'imported'}).eq('id',rq.id);
       toast('Added. Pick a day for it in Program.');loadFriends(true);return}
@@ -2098,6 +2116,9 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(
     if(a==='cnote'){const d=(CO.rows||[]).find(x=>x.id===id),i=document.getElementById('cnote');if(!d||!i)return;const t=i.value.trim().slice(0,300);d.feedback_note=t||null;CO.note=null;render();const r=await sb.from('coach_decisions').update({feedback_note:t||null}).eq('id',id);if(r.error)throw r.error;toast('Sent to your coach');return}
     if(a==='cundo'){b.disabled=true;await coachUndo(id);return}
     if(a==='sh'){const k=b.dataset.k;FR.share={...FR.share,[k]:!FR.share[k]};render();const r=await sb.from('profiles').update({share:FR.share}).eq('id',myId());if(r.error)throw r.error;pushStats(true);return}
+    if(a==='block'){if(!confirm('Block '+nameOf(id)+'? They’re removed as a friend, can’t message you or add you again. They aren’t told.'))return;const r=await sb.rpc('block_user',{other:id});if(r.error)throw r.error;toast('Blocked');if(location.hash.startsWith('#chat'))location.hash='#friends';loadFriends(true);return}
+    if(a==='report'){const why=prompt('Report '+nameOf(id)+'. What happened? (Runset reviews reports within 24 hours. They will also be blocked.)');if(why==null)return;if(!why.trim()){toast('Add a few words about what happened');return}const r=await sb.rpc('report_user',{other:id,reason:why.trim().slice(0,500),also_block:true});if(r.error)throw r.error;toast('Reported and blocked. Thank you.');if(location.hash.startsWith('#chat'))location.hash='#friends';loadFriends(true);return}
+    if(a==='unblock'){const r=await sb.rpc('unblock_user',{other:id});if(r.error)throw r.error;toast('Unblocked. Send them an invite to be friends again.');loadFriends(true);return}
     if(a==='unfriend'){if(!confirm('Remove '+nameOf(id)+' as a friend?'))return;const r=await sb.rpc('remove_friend',{other:id});if(r.error)throw r.error;toast('Removed');loadFriends(true);return}
   }catch(x){toast((x&&x.message)||'Something went wrong. Try again.')}
 });
@@ -2126,24 +2147,28 @@ const CO={rows:null,at:0,note:null,busy:false};
 const AI={msgs:null,busy:false,loading:false};
 const IN={step:0,a:{},busy:false,after:false,loaded:false};
 const aiOn=()=>!!(S.set&&S.set.ai&&S.set.ai.on);
+const AI_V=2; // bump when the list of data sent to the AI changes; people who agreed to an older list are asked again
+function aiRecheck(){if(aiOn()&&(+S.set.ai.v||1)<AI_V&&!document.getElementById('aisheet')&&!aiRecheck.done){aiRecheck.done=true;setTimeout(aiSheet,800)}}
 async function callCoach(body){const sb=sbx();if(!sb)throw new Error('Not connected');
   const r=await sb.functions.invoke('coach',{body});
   if(r.error){let m='Your coach couldn’t answer right now. Try again in a minute.';try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}
   return r.data}
 function aiSheet(){if(document.getElementById('aisheet'))return;
   document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="aisheet" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="sh aish">
-  <h2 id="aiT">✨ Turn on your AI coach?</h2>
+  <h2 id="aiT">${aiOn()?'✨ Your AI coach: what it uses':'✨ Turn on your AI coach?'}</h2>${aiOn()?'<p><b>We updated this list.</b> Please check it and choose whether to keep the AI coach on.</p>':''}
   <p>Your coach reviews your training every evening, adjusts your plan when your recovery or sessions call for it, explains why, and learns from how its changes worked out. You can also chat with it.</p>
   <p><b>To do this, Runset sends this data to Anthropic</b>, the company that makes the Claude AI model, through Runset's own server:</p>
   <ul><li>Your training plan, and the workouts, sets, runs, sports, check-ins and habits you log</li>
   <li>Recovery, HRV, resting heart rate, sleep and strain from Whoop, and runs from Apple Health, if you connected them</li>
+  <li>Your answers to the plan questions: goals, experience, days, equipment, running, sports, and any injuries or areas you asked to protect</li>
+  <li>Your goals, body weight and body scan numbers (weight, body fat, muscle). If you choose to read a body scan with AI, the photo of that scan is sent too</li>
   <li>Your first name, your feedback on the coach's changes, and the messages you send the coach</li></ul>
   <p>It's used only to coach you. It isn't used for ads, and it isn't shared with anyone else. Your email and friends are never sent.</p>
   <p class="mute" style="font-size:13px">You can turn this off any time in Settings. Without it, Runset still adjusts lighter days from your recovery with simple rules. <a href="privacy/" target="_blank" rel="noopener">Privacy policy</a></p>
-  <div class="row"><button class="btn ghost" data-ai="no">Not now</button><button class="btn acc" data-ai="yes">Allow AI coach</button></div></div></div>`);
+  <div class="row"><button class="btn ghost" data-ai="no">${aiOn()?'Turn it off':'Not now'}</button><button class="btn acc" data-ai="yes">${aiOn()?'Keep it on':'Allow AI coach'}</button></div></div></div>`);
   setTimeout(()=>{const b=document.querySelector('#aisheet [data-ai=yes]');b&&b.focus()},50)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;const v=b.dataset.ai;const sh=document.getElementById('aisheet');if(sh)sh.remove();
-  if(v==='yes'){S.set={...S.set,ai:{on:true,at:new Date().toISOString(),v:1}};saveSet();toast('AI coach on. It checks your plan every evening');render();if(IN.after){IN.after=false;setTimeout(inBuild,60)}}else IN.after=false});
+  if(v==='yes'){S.set={...S.set,ai:{on:true,at:new Date().toISOString(),v:AI_V}};saveSet();toast('AI coach on. It checks your plan every evening');render();if(IN.after){IN.after=false;setTimeout(inBuild,60)}}else{IN.after=false;if(aiOn())aiOff()}});
 
 /* ---------- plan questions: the coach builds a first plan from short answers ---------- */
 const INQ=[
@@ -2359,6 +2384,7 @@ function pushStats(force){
 }
 async function acceptPendingInvite(){let code=null;try{code=localStorage.getItem('rs_invite')}catch(x){}if(!code||!sbx())return;
   try{localStorage.removeItem('rs_invite')}catch(x){}
+  if(!/^[0-9a-f]{6,32}$/i.test(code)||!confirm('You opened a friend invite link. Become friends with the person who sent it? Friends see your level, streak and the posts you share.'))return;
   const r=await sbx().rpc('accept_invite',{invite_code:code});
   if(r.error){toast(r.error.message||'Invite link didn’t work');return}
   if(r.data!=='self'){toast('You and '+r.data+' are now friends');FR.at=0;location.hash='friends'}}
@@ -2691,7 +2717,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261224112942';
+const RS_BUILD='20261225115151';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
@@ -2716,12 +2742,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
     if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){st.textContent=ios&&!standalone?'Add Runset to your Home Screen first (Share → Add to Home Screen), then open it from there and turn this on.':'This browser can’t show notifications.';return}
     try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
-      if(sub&&b.dataset.on==='1'){await RS.sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();b.dataset.on='0';bt.textContent='Turn on';st.textContent='Off on this phone';say('Notifications off');return}
+      if(sub&&b.dataset.on==='1'){await RS.sb.rpc('unregister_push',{p_endpoint:sub.endpoint});await sub.unsubscribe();b.dataset.on='0';bt.textContent='Turn on';st.textContent='Off on this phone';say('Notifications off');return}
       const perm=await Notification.requestPermission();if(perm!=='granted'){st.textContent='Notifications are blocked. Turn them on for Runset in your phone’s Settings → Notifications.';return}
       const k=await RS.sb.rpc('vapid_public_key');if(k.error||!k.data)throw new Error('Couldn’t reach Runset');
       const raw=atob(k.data.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.data.length%4)%4)),key=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
       if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-      const j=sub.toJSON(),r=await RS.sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(r.error)throw r.error;
+      const j=sub.toJSON(),r=await RS.sb.rpc('register_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error;
       b.dataset.on='1';bt.textContent='Turn off';st.textContent='On for this phone';say('Notifications on')}catch(x){st.textContent='Couldn’t turn on: '+(x&&x.message||x)}
     return}
   if(a==='whoop'){if(b.dataset.on==='1')return;b.disabled=true;const st=document.getElementById('whoopst');st.textContent='Opening Whoop…';
@@ -2742,11 +2768,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
 
 // iPhone app: Apple push through @capacitor/push-notifications. Tokens go to push_subscriptions as 'apns:<token>'.
 (function(){const NP=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications||null;
-  const save=async tok=>{const r=await RS.sb.from('push_subscriptions').upsert({endpoint:'apns:'+tok,p256dh:'apns',auth:'sandbox'},{onConflict:'endpoint',ignoreDuplicates:true});if(r.error)throw r.error;try{localStorage.setItem('rs_apns',tok)}catch(e){}};
+  const save=async tok=>{const r=await RS.sb.rpc('register_push',{p_endpoint:'apns:'+tok,p_p256dh:'apns',p_auth:'sandbox'});if(r.error)throw r.error;try{localStorage.setItem('rs_apns',tok)}catch(e){}};
   const reg=P=>new Promise((ok,no)=>{let done=false;const h1=P.addListener('registration',t=>{if(!done){done=true;ok(t.value)}}),h2=P.addListener('registrationError',e=>{if(!done){done=true;no(new Error(e&&e.error||'Apple didn’t accept the phone'))}});P.register();setTimeout(()=>{if(!done){done=true;no(new Error('No answer from Apple. Try again.'))}},15000)});
+  window.rsBeforeSignOut=async()=>{try{if(NP()){await window.RSPush.off();return}}catch(e){}try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub){await RS.sb.rpc('unregister_push',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}}catch(e){}};
   window.RSPush={native:()=>!!NP(),
     async on(){const P=NP();let s=await P.checkPermissions();if(s.receive!=='granted')s=await P.requestPermissions();if(s.receive!=='granted')return 'denied';await save(await reg(P));return 'on'},
-    async off(){let t=null;try{t=localStorage.getItem('rs_apns');localStorage.removeItem('rs_apns')}catch(e){}if(t)await RS.sb.from('push_subscriptions').delete().eq('endpoint','apns:'+t);try{await NP().unregister()}catch(e){}},
+    async off(){let t=null;try{t=localStorage.getItem('rs_apns');localStorage.removeItem('rs_apns')}catch(e){}if(t)await RS.sb.rpc('unregister_push',{p_endpoint:'apns:'+t});try{await NP().unregister()}catch(e){}},
     async state(){const P=NP();if(!P)return null;let t=null;try{t=localStorage.getItem('rs_apns')}catch(e){}const s=await P.checkPermissions();return t&&s.receive==='granted'?'on':'off'}};
   const P=NP();if(!P)return;
   P.addListener('pushNotificationActionPerformed',a=>{const u=a&&a.notification&&a.notification.data&&a.notification.data.url;if(u){const h=String(u).split('#')[1];location.hash='#'+(h||'today')}});
@@ -2762,8 +2789,13 @@ new MutationObserver(async()=>{const bt=document.getElementById('whoopbtn');if(!
     document.getElementById('whoopst').textContent=w.last_error?'Last sync had a problem: '+w.last_error.slice(0,80):w.last_sync?'Last synced '+new Date(w.last_sync).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'Connected, first sync pending'}}catch(x){}
 }).observe(document.getElementById('app'),{childList:true});
 (function(){const q=new URLSearchParams(location.search),w=q.get('whoop');if(!w)return;history.replaceState(null,'',location.pathname+location.hash);
-  const msg={connected:'Whoop connected 🎉 Recovery shows on Today.',cancelled:'Whoop connection cancelled.',expired:'That Whoop link expired. Try Connect again.',error:'Whoop connection failed. Try again.'}[w];
-  if(msg)setTimeout(()=>{const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.append(d);setTimeout(()=>d.remove(),3500)},1200)})();
+  const show=m=>setTimeout(()=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3500)},1200);
+  const M={connected:'Whoop connected 🎉 Recovery shows on Today.',cancelled:'Whoop connection cancelled.',expired:'That Whoop link expired. Try Connect again.',error:'Whoop connection failed. Try again.',mismatch:'That Whoop link was started from a different Runset account, so it wasn’t connected.'};
+  if(w==='confirm'){const c=q.get('c')||'';if(!/^[A-Za-z0-9]{16,64}$/.test(c))return show(M.error);
+    // The Whoop connection only finishes when the account that started it confirms it here.
+    const go=async(n)=>{try{if(!window.RS||!RS.sb||!RS.uid||!RS.uid()){if(n<20)return setTimeout(()=>go(n+1),500);return show('Sign in, then try Connect Whoop again.')}
+      const r=await RS.sb.functions.invoke('whoop/confirm',{body:{c}});const j=r.data||{};show(M[j.ok?'connected':(j.reason||'error')]||M.error)}catch(e){show(M.error)}};go(0);return}
+  if(M[w])show(M[w])})();
 </script>
 </body>
 </html>

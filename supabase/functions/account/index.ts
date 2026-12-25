@@ -10,14 +10,17 @@ const anon = createClient(SB_URL, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
-async function removeFolder(bucket: string, uid: string) {
+async function removeFolder(bucket: string, prefix: string, depth = 0) {
+  // Removes every file under prefix, including files inside sub-folders.
   for (let round = 0; round < 50; round++) {
-    const { data, error } = await admin.storage.from(bucket).list(uid, { limit: 100 })
+    const { data, error } = await admin.storage.from(bucket).list(prefix, { limit: 100 })
     if (error) throw new Error('storage list: ' + error.message)
     if (!data || !data.length) return
-    const r = await admin.storage.from(bucket).remove(data.map((f) => `${uid}/${f.name}`))
-    if (r.error) throw new Error('storage remove: ' + r.error.message)
-    if (data.length < 100) return
+    const files = data.filter((f) => f.id).map((f) => `${prefix}/${f.name}`)
+    const dirs = data.filter((f) => !f.id).map((f) => `${prefix}/${f.name}`)
+    if (depth < 5) for (const d of dirs) await removeFolder(bucket, d, depth + 1)
+    if (files.length) { const r = await admin.storage.from(bucket).remove(files); if (r.error) throw new Error('storage remove: ' + r.error.message) }
+    if (!files.length || data.length < 100) return
   }
 }
 
