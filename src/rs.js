@@ -91,7 +91,7 @@ function authScreen(mode){
         ${m==='up'?'<input name="name" autocomplete="given-name" placeholder="First name" maxlength="24" required>':''}
         ${m!=='newpw'?'<input name="email" type="email" autocomplete="email" placeholder="Email" required>':''}
         ${m!=='reset'?`<input name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="Password" minlength="8" required>`:''}
-        ${m==='up'?`<label class="agree"><input type="checkbox" name="agree"> <span>I agree to the <a href="${window.RS_BASE||''}terms/" target="_blank" rel="noopener">Terms of Use</a> (no tolerance for abusive content or users) and the <a href="${window.RS_BASE||''}privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>`:''}
+        ${m==='up'?`<label class="agree"><input type="checkbox" name="agree"> <span>I have read and agree to the <a href="${window.RS_BASE||''}terms/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="${window.RS_BASE||''}privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>`:''}
         <button class="go" type="submit">${t[2]}</button>
         <div class="msg ${isErr?'err':''}" role="status">${msg||''}</div>
         ${m==='in'?'<button type="button" class="link" data-m="up">New here? Create an account</button><button type="button" class="link" data-m="reset">Forgot password</button>':''}

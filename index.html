@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261225134230"></script>
-<script src="src/rs.js?v=20261225134230"></script>
-<script src="src/health.js?v=20261225134230"></script>
+<script src="vendor/supabase.js?v=20261225134712"></script>
+<script src="src/rs.js?v=20261225134712"></script>
+<script src="src/health.js?v=20261225134712"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2152,11 +2152,12 @@ const AI_V=2; // bump when the list of data sent to the AI changes; people who a
 function termsGate(){if(!window.RS||!RS.uid||!RS.uid()||!S.setReady||document.getElementById('termsgate'))return;const V=RS.TERMS_V||1;
   if(S.set&&S.set.terms&&+S.set.terms.v>=V)return;
   if(RS.termsV&&RS.termsV()>=V){S.set={...S.set,terms:{v:V,at:new Date().toISOString(),via:'signup'}};saveSet();return}
-  document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="termsgate" role="dialog" aria-modal="true" aria-labelledby="tgT" style="z-index:1000"><div class="sh"><h2 id="tgT">Before you continue</h2>
-  <p>Runset now has Terms of Use. The short version: be kind. There is <b>no tolerance for abusive content or users</b>. You can report or block anyone, every report reaches us, and we act within 24 hours.</p>
-  <p class="mute" style="font-size:13px">Runset gives general training guidance, not medical advice.</p>
-  <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input type="checkbox" id="tgok" style="width:22px;height:22px;flex:none;accent-color:#9bbf00"><span>I agree to the <a href="terms/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-  <div class="row"><button class="btn ghost" data-tg="out">Sign out</button><button class="btn acc" data-tg="ok" disabled>Continue</button></div></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="termsgate" role="dialog" aria-modal="true" aria-labelledby="tgT" style="z-index:1000"><div class="sh"><h2 id="tgT">Updated Terms of Use</h2>
+  <p>To continue using Runset, please review and accept our Terms of Use and Privacy Policy.</p>
+  <p>Runset does not tolerate objectionable content or abusive behaviour. Users can report or block others at any time. All reports are reviewed within 24 hours, and accounts that violate the Terms are removed.</p>
+  <p class="mute" style="font-size:13px">Runset provides general training guidance and is not a substitute for professional medical advice.</p>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input type="checkbox" id="tgok" style="width:22px;height:22px;flex:none;accent-color:#9bbf00"><span>I have read and agree to the <a href="terms/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+  <div class="row"><button class="btn ghost" data-tg="out">Sign out</button><button class="btn acc" data-tg="ok" disabled>Accept and continue</button></div></div></div>`);
   const ok=document.querySelector('[data-tg=ok]'),cb=document.getElementById('tgok');cb.onchange=()=>{ok.disabled=!cb.checked}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;
   if(b.dataset.tg==='out'){RS.signOut();return}
@@ -2730,7 +2731,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261225134230';
+const RS_BUILD='20261225134712';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
