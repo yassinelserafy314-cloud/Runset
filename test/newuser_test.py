@@ -1,6 +1,6 @@
 import re,sys
 exec(open('test/e2e.py').read().split('def run():')[0])
-state['programs']=None; state['settings']={}; state['logs']={}
+state['programs']=None; state['settings']={}; state['logs']={}; user['user_metadata']={'terms_v':1}  # agreed at sign-up
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);pg.add_init_script("try{localStorage.setItem('rs_seen','1')}catch(e){}")
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

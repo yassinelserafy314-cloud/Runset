@@ -74,7 +74,11 @@ const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:c
 #rsAuth .go:disabled{opacity:.5}
 #rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:14px}
 #rsAuth .msg{min-height:20px;font-size:14px;text-align:center;color:#66665f;background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
-#rsAuth .msg.err{color:#c8331f}`;
+#rsAuth .msg.err{color:#c8331f}
+#rsAuth .agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:#44443f;text-align:left}
+#rsAuth .agree input{width:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:#9bbf00}
+#rsAuth .agree a{color:#111}`;
+const TERMS_V=1;
 
 function authScreen(mode){
   return new Promise(resolve=>{
@@ -87,6 +91,7 @@ function authScreen(mode){
         ${m==='up'?'<input name="name" autocomplete="given-name" placeholder="First name" maxlength="24" required>':''}
         ${m!=='newpw'?'<input name="email" type="email" autocomplete="email" placeholder="Email" required>':''}
         ${m!=='reset'?`<input name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="Password" minlength="8" required>`:''}
+        ${m==='up'?`<label class="agree"><input type="checkbox" name="agree"> <span>I agree to the <a href="${window.RS_BASE||''}terms/" target="_blank" rel="noopener">Terms of Use</a> (no tolerance for abusive content or users) and the <a href="${window.RS_BASE||''}privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>`:''}
         <button class="go" type="submit">${t[2]}</button>
         <div class="msg ${isErr?'err':''}" role="status">${msg||''}</div>
         ${m==='in'?'<button type="button" class="link" data-m="up">New here? Create an account</button><button type="button" class="link" data-m="reset">Forgot password</button>':''}
@@ -97,8 +102,9 @@ function authScreen(mode){
         go.disabled=true;let r;
         try{
           if(m==='in')r=await sb.auth.signInWithPassword({email:v('email'),password:f.pw.value});
-          else if(m==='up'){if(f.pw.value.length<8){draw('Use at least 8 characters for the password.',true);return}
-            r=await sb.auth.signUp({email:v('email'),password:f.pw.value,options:{data:{name:v('name')},emailRedirectTo:location.origin+location.pathname}});
+          else if(m==='up'){if(!f.agree||!f.agree.checked){draw('Please agree to the Terms of Use to create an account.',true);return}
+            if(f.pw.value.length<8){draw('Use at least 8 characters for the password.',true);return}
+            r=await sb.auth.signUp({email:v('email'),password:f.pw.value,options:{data:{name:v('name'),terms_v:TERMS_V,terms_at:new Date().toISOString()},emailRedirectTo:location.origin+location.pathname}});
             if(!r.error&&!r.data.session){m='in';draw('Check your email and tap the link to confirm, then sign in here.');return}}
           else if(m==='reset'){r=await sb.auth.resetPasswordForEmail(v('email'),{redirectTo:location.origin+location.pathname});
             if(!r.error){m='in';draw('If that email has an account, a reset link is on its way.');return}}
@@ -141,6 +147,8 @@ window.RS={
   refresh(){return Promise.all(watchers.map(f=>f()))},
   email(){return user?user.email:''},
   uid(){return user?user.id:null},
+  termsV(){return user&&user.user_metadata&&+user.user_metadata.terms_v||0},
+  TERMS_V,
   async signOut(){try{if(window.rsBeforeSignOut)await Promise.race([window.rsBeforeSignOut(),new Promise(r=>setTimeout(r,4000))])}catch(e){}await sb.auth.signOut();cclear();location.hash='';location.reload()}
 };
 })();

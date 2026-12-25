@@ -8,7 +8,7 @@ ME = 'b95be02b-45a4-4dce-a1b5-edc0c98e88b2'
 FRIEND = '22222222-2222-2222-2222-222222222222'
 H = open('test/harness.js').read()
 writes = []
-state = {'programs': None, 'settings': {"name": "Yassin", "pet": {"breed": "golden", "coat": "golden", "name": "Zaatar", "equip": {"neck": "bandana"}, "seen": ["collar", "bandana"]}, "dayOv": {"2026-12-14": {"run": True, "tennis": False}}},
+state = {'programs': None, 'settings': {"name": "Yassin", "terms": {"v": 1},  "pet": {"breed": "golden", "coat": "golden", "name": "Zaatar", "equip": {"neck": "bandana"}, "seen": ["collar", "bandana"]}, "dayOv": {"2026-12-14": {"run": True, "tennis": False}}},
          'logs': {'2026-12-13': {"run": {"done": True, "km": 2.5, "min": 25}}}}
 
 def b64(o): return base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')

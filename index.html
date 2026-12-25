@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261225132357"></script>
-<script src="src/rs.js?v=20261225132357"></script>
-<script src="src/health.js?v=20261225132357"></script>
+<script src="vendor/supabase.js?v=20261225134230"></script>
+<script src="src/rs.js?v=20261225134230"></script>
+<script src="src/health.js?v=20261225134230"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1111,7 +1111,7 @@ function render(){fabUpdate();
   S.o=compute();
   checkUnlocks();
   if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
-  pushStats();aiRecheck();
+  pushStats();termsGate();if(!document.getElementById('termsgate'))aiRecheck();
   if(S.sheet)app.insertAdjacentHTML('beforeend',sheetHTML());
   const tab=document.querySelector('nav.tabs a[data-t="you"]');if(tab)tab.classList.toggle('badge',newIds().length>0);
   const ft=document.querySelector('nav.tabs a[data-t="friends"]');if(ft)ft.classList.toggle('badge',FR.cheers.some(x=>!x.seen)||FR.reqIn.length>0||unreadCount()>0);
@@ -1686,7 +1686,7 @@ function vProgress(){
 function tog(k,def,label,sub){const on=!!ST(k,def);return`<div class="srow"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><button class="tog ${on?'on':''}" data-a="stog" data-k="${k}" data-d="${def?1:0}" role="switch" aria-checked="${on}" aria-label="${label}"></button></div>`}
 function stepper(k,lab,val,sub){return`<div class="srow"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div><div class="step"><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="-1" aria-label="Less">−</button><span class="num">${val} L</span><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`}
 const WHOOP_ROWS=`<div class="srow"><div><b>Whoop</b><small id="whoopst">Recovery, strain and sleep from your Whoop</small></div><button class="btn ghost sm" data-rs="whoop" id="whoopbtn">Connect</button></div><div class="srow" id="whooprow2" style="display:none"><div><small>Syncs every hour</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-rs="whoopsync">Sync now</button><button class="lnk" style="color:var(--red)" data-rs="whoopoff">Disconnect</button></div></div>`;
-function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Privacy policy</b><small>What Runset stores and why</small></div><a class="lnk" href="privacy/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Help and support</b><small>yassinelserafy314@gmail.com</small></div><a class="lnk" href="mailto:yassinelserafy314@gmail.com?subject=Runset%20support">Email</a></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
+function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Privacy policy</b><small>What Runset stores and why</small></div><a class="lnk" href="privacy/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Terms of Use</b><small>Community rules and what Runset is for</small></div><a class="lnk" href="terms/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Help and support</b><small>yassinelserafy314@gmail.com</small></div><a class="lnk" href="mailto:yassinelserafy314@gmail.com?subject=Runset%20support">Email</a></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
 function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>Let your own Claude read and edit your plan. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div>`}
 function vSettings(){
   if(!S.cfg){app.innerHTML=header('Settings','')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`;return}
@@ -2148,6 +2148,19 @@ const AI={msgs:null,busy:false,loading:false};
 const IN={step:0,a:{},busy:false,after:false,loaded:false};
 const aiOn=()=>!!(S.set&&S.set.ai&&S.set.ai.on);
 const AI_V=2; // bump when the list of data sent to the AI changes; people who agreed to an older list are asked again
+// Terms of Use: everyone must agree (unticked box, their own tap) before using Runset. New accounts agree at sign-up.
+function termsGate(){if(!window.RS||!RS.uid||!RS.uid()||!S.setReady||document.getElementById('termsgate'))return;const V=RS.TERMS_V||1;
+  if(S.set&&S.set.terms&&+S.set.terms.v>=V)return;
+  if(RS.termsV&&RS.termsV()>=V){S.set={...S.set,terms:{v:V,at:new Date().toISOString(),via:'signup'}};saveSet();return}
+  document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="termsgate" role="dialog" aria-modal="true" aria-labelledby="tgT" style="z-index:1000"><div class="sh"><h2 id="tgT">Before you continue</h2>
+  <p>Runset now has Terms of Use. The short version: be kind. There is <b>no tolerance for abusive content or users</b>. You can report or block anyone, every report reaches us, and we act within 24 hours.</p>
+  <p class="mute" style="font-size:13px">Runset gives general training guidance, not medical advice.</p>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input type="checkbox" id="tgok" style="width:22px;height:22px;flex:none;accent-color:#9bbf00"><span>I agree to the <a href="terms/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+  <div class="row"><button class="btn ghost" data-tg="out">Sign out</button><button class="btn acc" data-tg="ok" disabled>Continue</button></div></div></div>`);
+  const ok=document.querySelector('[data-tg=ok]'),cb=document.getElementById('tgok');cb.onchange=()=>{ok.disabled=!cb.checked}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;
+  if(b.dataset.tg==='out'){RS.signOut();return}
+  if(!document.getElementById('tgok').checked)return;S.set={...S.set,terms:{v:RS.TERMS_V||1,at:new Date().toISOString(),via:'app'}};saveSet();document.getElementById('termsgate').remove()});
 function aiRecheck(){if(aiOn()&&(+S.set.ai.v||1)<AI_V&&!document.getElementById('aisheet')&&!aiRecheck.done){aiRecheck.done=true;setTimeout(aiSheet,800)}}
 async function callCoach(body){const sb=sbx();if(!sb)throw new Error('Not connected');
   const r=await sb.functions.invoke('coach',{body});
@@ -2717,7 +2730,7 @@ route();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261225132357';
+const RS_BUILD='20261225134230';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 13px Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

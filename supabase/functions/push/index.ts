@@ -61,6 +61,8 @@ async function sendTo(userId: string, payload: Record<string, unknown>) {
   return sent
 }
 
+const ADMIN_ID = 'b95be02b-45a4-4dce-a1b5-edc0c98e88b2' // Yassin, who reviews reports
+
 Deno.serve(async (req) => {
   const c = await config()
   if (!c.hook_secret || req.headers.get('x-hook-secret') !== c.hook_secret) return new Response('forbidden', { status: 403 })
@@ -81,6 +83,9 @@ Deno.serve(async (req) => {
     const [a, b] = [r.user_a, r.user_b]; const [na, nb] = await Promise.all([nameOf(a), nameOf(b)])
     await sendTo(a, { title: '🐶 You and ' + nb + ' are now friends', body: 'Say hi in Runset.', url: APP + '#chat-' + b, tag: 'friend-' + b })
     to = b; p = { title: '🐶 You and ' + na + ' are now friends', body: 'Say hi in Runset.', url: APP + '#chat-' + a, tag: 'friend-' + a }
+  } else if (table === 'reports') {
+    // Reports go to the developer so they can act within 24 hours. No reported text in the notification itself.
+    to = ADMIN_ID; p = { title: '🚩 New report in Runset', body: String(r.reason || '').startsWith('Blocked') ? 'Someone blocked a user. Check the reports table.' : 'Someone reported a user. Review it within 24 hours.', url: APP, tag: 'report-' + r.id }
   } else if (table === 'coach') {
     to = r.to_user; p = { title: String(r.title).slice(0, 80), body: String(r.body).slice(0, 200), url: APP, tag: r.tag || 'coach' }
   }
