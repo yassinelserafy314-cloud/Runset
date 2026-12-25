@@ -75,6 +75,8 @@ const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:c
 #rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:14px}
 #rsAuth .msg{min-height:20px;font-size:14px;text-align:center;color:#66665f;background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
 #rsAuth .msg.err{color:#c8331f}
+#rsAuth .fl{display:block;text-align:left;font-size:13px;font-weight:700;color:#2a2a26;margin:6px 2px -4px}
+#rsAuth .fl small{font-weight:400;color:#77776f;margin-left:4px}
 #rsAuth .agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:#44443f;text-align:left}
 #rsAuth .agree input{width:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:#9bbf00}
 #rsAuth .agree a{color:#111}`;
@@ -85,24 +87,29 @@ function authScreen(mode){
     let m=mode||'in';
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     const el=document.createElement('div');el.id='rsAuth';document.body.appendChild(el);
+    let keep={};
     const draw=(msg,isErr)=>{
       const t={in:['Sign in','Welcome back.','Sign in'],up:['Create your account','Train, level up your pup, and compare with friends.','Create account'],reset:['Reset password','We’ll email you a link to set a new one.','Send link'],newpw:['Set a new password','Choose a password with at least 8 characters.','Save password']}[m];
       el.innerHTML=`<form class="box" novalidate><img src="${window.RS_BASE||''}icon-wordmark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>
-        ${m==='up'?'<input name="name" autocomplete="given-name" placeholder="First name" maxlength="24" required>':''}
-        ${m!=='newpw'?'<input name="email" type="email" autocomplete="email" placeholder="Email" required>':''}
-        ${m!=='reset'?`<input name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="Password" minlength="8" required>`:''}
+        ${m==='up'?'<label class="fl" for="rsName">Your first name <small>shown to friends</small></label><input id="rsName" name="name" autocomplete="given-name" placeholder="e.g. Sara" maxlength="24" required>':''}
+        ${m!=='newpw'?`${m==='up'?'<label class="fl" for="rsEmail">Email</label>':''}<input id="rsEmail" name="email" type="email" autocomplete="email" placeholder="${m==='up'?'you@example.com':'Email'}" required>`:''}
+        ${m!=='reset'?`${m==='up'?'<label class="fl" for="rsPw">Password <small>at least 8 characters</small></label>':''}<input id="rsPw" name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="${m==='up'?'Choose a password':'Password'}" minlength="8" required>`:''}
         ${m==='up'?`<label class="agree"><input type="checkbox" name="agree"> <span>I have read and agree to the <a href="${window.RS_BASE||''}terms/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="${window.RS_BASE||''}privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>`:''}
         <button class="go" type="submit">${t[2]}</button>
         <div class="msg ${isErr?'err':''}" role="status">${msg||''}</div>
         ${m==='in'?'<button type="button" class="link" data-m="up">New here? Create an account</button><button type="button" class="link" data-m="reset">Forgot password</button>':''}
         ${m==='up'||m==='reset'?(m==='up'?'<button type="button" class="link" data-m="in">Already have an account? Sign in</button>':'<button type="button" class="link" data-m="in">Back to sign in</button>'):''}</form>`;
+      {const F=el.querySelector('form');if(keep.name&&F.name)F.name.value=keep.name;if(keep.email&&F.email)F.email.value=keep.email;if(keep.pw&&F.pw&&msg)F.pw.value=keep.pw;if(keep.agree&&F.agree)F.agree.checked=true}
       el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw()});
       el.querySelector('form').onsubmit=async e=>{
         e.preventDefault();const f=e.target,go=f.querySelector('.go'),v=n=>(f[n]&&f[n].value||'').trim();
+        keep={name:v('name'),email:v('email'),pw:f.pw?f.pw.value:'',agree:!!(f.agree&&f.agree.checked)};
         go.disabled=true;let r;
         try{
           if(m==='in')r=await sb.auth.signInWithPassword({email:v('email'),password:f.pw.value});
-          else if(m==='up'){if(!f.agree||!f.agree.checked){draw('Please agree to the Terms of Use to create an account.',true);return}
+          else if(m==='up'){if(!v('name')){draw('Please enter your first name. It’s what your friends will see.',true);const n=el.querySelector('[name=name]');if(n)n.focus();return}
+            if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))){draw('Please enter a valid email address.',true);return}
+            if(!f.agree||!f.agree.checked){draw('Please agree to the Terms of Use to create an account.',true);return}
             if(f.pw.value.length<8){draw('Use at least 8 characters for the password.',true);return}
             r=await sb.auth.signUp({email:v('email'),password:f.pw.value,options:{data:{name:v('name'),terms_v:TERMS_V,terms_at:new Date().toISOString()},emailRedirectTo:location.origin+location.pathname}});
             if(!r.error&&!r.data.session){m='in';draw('Check your email and tap the link to confirm, then sign in here.');return}}
