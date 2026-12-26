@@ -66,18 +66,18 @@ function collection(name){
 const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#eef0ea);font:16px/1.45 -apple-system,system-ui,sans-serif;color:#111}
 #rsAuth .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
 #rsAuth img{width:200px;margin:0 auto 8px;display:block}
-#rsAuth h1{font-size:24px;font-weight:700;text-align:center;margin:0}
-#rsAuth p{margin:0;text-align:center;color:#66665f;font-size:14px}
-#rsAuth input{font:inherit;font-size:16px;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
+#rsAuth h1{font-size:1.5rem;font-weight:700;text-align:center;margin:0}
+#rsAuth p{margin:0;text-align:center;color:#66665f;font-size:0.875rem}
+#rsAuth input{font:inherit;font-size:1rem;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
 #rsAuth button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px;cursor:pointer}
 #rsAuth .go{background:linear-gradient(180deg,#e2ff6a,#c8ee27);color:#111}
 #rsAuth .go:disabled{opacity:.5}
-#rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:14px}
-#rsAuth .msg{min-height:20px;font-size:14px;text-align:center;color:#66665f;background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
+#rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:0.875rem}
+#rsAuth .msg{min-height:20px;font-size:0.875rem;text-align:center;color:#66665f;background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
 #rsAuth .msg.err{color:#c8331f}
-#rsAuth .fl{display:block;text-align:left;font-size:13px;font-weight:700;color:#2a2a26;margin:6px 2px -4px}
+#rsAuth .fl{display:block;text-align:left;font-size:0.8125rem;font-weight:700;color:#2a2a26;margin:6px 2px -4px}
 #rsAuth .fl small{font-weight:400;color:#77776f;margin-left:4px}
-#rsAuth .agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:#44443f;text-align:left}
+#rsAuth .agree{display:flex;gap:10px;align-items:flex-start;font-size:0.8125rem;line-height:1.4;color:#44443f;text-align:left}
 #rsAuth .agree input{width:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:#9bbf00}
 #rsAuth .agree a{color:#111}`;
 const TERMS_V=1;
