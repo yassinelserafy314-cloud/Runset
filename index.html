@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261226155209"></script>
-<script src="src/rs.js?v=20261226155209"></script>
-<script src="src/health.js?v=20261226155209"></script>
+<script src="vendor/supabase.js?v=20261226165849"></script>
+<script src="src/rs.js?v=20261226165849"></script>
+<script src="src/health.js?v=20261226165849"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -325,7 +325,7 @@ details.pvd{margin-top:6px}
 .btl{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 2px}
 .btl svg{width:20px;height:36px}
 /* timer */
-#timer{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:6;display:none;padding:0 12px}
+#timer{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:8;display:none;padding:0 12px}
 #timer.show{display:block}
 #timer .box{max-width:596px;margin:0 auto;background:rgba(20,20,22,.9);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);color:#fff;border-radius:28px;padding:14px 16px 14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;box-shadow:0 18px 40px -14px rgba(0,0,0,.6);animation:sheetIn .5s var(--spring)}
 #timer .lab{font-size:0.875rem;opacity:.75}
@@ -1201,8 +1201,8 @@ let ac=null;
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(f=880,d=.18,n=1){if(!ac||!ST('sound',true))return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.25;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}}
 const T={phases:[],i:0,end:0,iv:null,onDone:null,lock:null};
-function startTimer(phases,onDone){
-  stopTimer(true);audio();T.phases=phases;T.i=0;T.onDone=onDone;T.end=Date.now()+phases[0].s*1000;
+function startTimer(phases,onDone,title){
+  stopTimer(true,true);T.live=false;audio();T.phases=phases;T.i=0;T.onDone=onDone;T.title=title||'Workout timer';T.end=Date.now()+phases[0].s*1000;liveSync(true);
   keepAwake(true);
   document.getElementById('timer').classList.add('show');
   document.getElementById('tCtl').innerHTML=phases.length>1?'<button data-a="tskip">Skip</button><button data-a="tstop">Stop</button>':'<button data-a="tadd">+15 s</button><button data-a="tstop">Done</button>';
@@ -1212,14 +1212,14 @@ function tick(){
   const p=T.phases[T.i];if(!p)return;
   let left=(T.end-Date.now())/1000;
   if(left<=0){T.i++;
-    if(T.i>=T.phases.length){beep(990,.25,3);const f=T.onDone;stopTimer();f&&f();return}
-    const np=T.phases[T.i];beep(np.hi?1040:660,.2,2);T.end=Date.now()+np.s*1000;left=np.s}
+    if(T.i>=T.phases.length){beep(990,.25,3);haptic('success');const f=T.onDone;stopTimer();f&&f();return}
+    const np=T.phases[T.i];beep(np.hi?1040:660,.2,2);haptic('heavy');T.end=Date.now()+np.s*1000;left=np.s;liveSync(true)}
   const q=T.phases[T.i],nx=T.phases[T.i+1];
   document.getElementById('tLab').textContent=q.l+(T.phases.length>1?' · '+(T.i+1)+'/'+T.phases.length:'');
   document.getElementById('tClock').textContent=mmss(left);
   document.getElementById('tNext').textContent=nx?'Next: '+nx.l+' '+mmss(nx.s):'';
 }
-function stopTimer(silent){clearInterval(T.iv);T.iv=null;document.getElementById('timer').classList.remove('show');keepAwake(false)}
+function stopTimer(silent,keepLive){clearInterval(T.iv);T.iv=null;if(!keepLive)liveEnd();document.getElementById('timer').classList.remove('show');keepAwake(false)}
 /* keep the screen on: Wake Lock where the browser allows it, plus a silent looping video, which iPhone treats as media playing */
 const NOSLEEP='data:video/mp4;base64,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AAAAGnNncGQBAAAAcm9sbAAAAAIAAAAB//8AAAAcc2JncAAAAAByb2xsAAAAAQAAABkAAAABAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAABBBtZGF0AAACuQYF//+13EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTEgZGVibG9jaz0xOi0zOi0zIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9Mi4wMDowLjcwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjIwAIAAAAATZYiEABnOf+x/wlV/0QKRHm1/8QAAAAlBmiQYgznP/vDeAgBMYXZjNjAuMzEuMTAyAAIwQA4AAAAJQZ5CQgtnP5yBARggBwEYIAcAAAAJAZ5hRBXOf6GAARggBwEYIAcAAAAJAZ5jRBXOf6GBARggBwAAAApBmmg0TEGc5/7xARggBwEYIAcAAAALQZ6GRREsFs5/nIEBGCAHAAAACQGepUQVzn+hgQEYIAcBGCAHAAAACQGep0QVzn+hgAEYIAcAAAAKQZqsNExBfOf+8AEYIAcBGCAHAAAAC0GeykUVLBbOf5yBARggBwEYIAcAAAAJAZ7pRBXOf6GAARggBwAAAAkBnutEFc5/oYABGCAHARggBwAAAAxBmu40TKJgrnP//uEBGCAHAAAACQGfDUQVzn+hgQEYIAcBGCAHARggBwEYIAcBGCAH';
 let nsv=null;
@@ -1235,10 +1235,32 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* Motion rule: things done often respond instantly; small motion marks rare wins. Reduce Motion turns it all off. */
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Haptics: a light tap for small confirmations, a success pattern for finished sessions, a firm tap when a timer phase ends.
+   iPhone app only (Capacitor Haptics); follows the iPhone's own haptics setting, and can be turned off in Settings. */
+function haptic(k){if(!ST('haptics',true))return;const H=native()&&window.Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+  try{if(H){if(k==='success'||k==='warning')H.notification({type:k.toUpperCase()});else if(k==='select')H.selectionChanged?H.selectionChanged():H.impact({style:'LIGHT'});else H.impact({style:k==='heavy'?'HEAVY':k==='medium'?'MEDIUM':'LIGHT'})}
+    else if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate(k==='success'?[18,60,18]:k==='heavy'?30:10)}catch(e){}}
 const ROLL={};
 function rollNums(){app.querySelectorAll('[data-roll]').forEach(el=>{const k=el.dataset.roll,v=+el.dataset.v,pv=ROLL[k];ROLL[k]=v;if(pv==null||pv===v||calm()||!isFinite(v))return;
   const t0=performance.now(),d=700,f=n=>Math.round(n).toLocaleString();el.textContent=f(pv);el.classList.add('rolling');
   const step=now=>{const q=Math.min(1,(now-t0)/d),e=1-Math.pow(1-q,3);el.textContent=f(pv+(v-pv)*e);if(q<1)requestAnimationFrame(step);else{el.textContent=f(v);el.classList.remove('rolling')}};requestAnimationFrame(step)})}
+/* ---------- iPhone: Live Activity timer and Home Screen widgets (RunsetNative plugin, build 1.1+) ---------- */
+function RN(){return native()&&window.Capacitor.Plugins&&Capacitor.Plugins.RunsetNative||null}
+function liveSync(alerts){const r=RN();if(!r||!T.phases||!T.phases[T.i])return;const q=T.phases[T.i],nx=T.phases[T.i+1],st=T.end-q.s*1000;
+  const o={title:T.title,label:q.l,startedAt:st,endsAt:T.end,next:nx?'Next: '+nx.l+' '+mmss(nx.s):'',step:T.phases.length>1?(T.i+1)+'/'+T.phases.length:''};
+  if(alerts){let at=T.end;o.alerts=[];for(let i=T.i;i<T.phases.length;i++){const n=T.phases[i+1];o.alerts.push({at,title:n?n.l:(T.phases.length>1?'Timer done':'Rest is over'),body:n?(n.hi?'Go: ':'')+mmss(n.s):'Next set when you’re ready.'});if(n)at+=n.s*1000}}
+  try{(T.live?r.liveUpdate(o):r.liveStart(o)).catch(()=>{});T.live=true}catch(e){}}
+function liveEnd(){const r=RN();if(!r||!T.live)return;T.live=false;try{r.liveEnd().catch(()=>{})}catch(e){}}
+let WSNAP='';
+function widgetSync(){const r=RN();if(!r||!S.cfg||!S.o)return;clearTimeout(widgetSync.t);widgetSync.t=setTimeout(()=>{try{
+  const d=today(),items=plan(d),l=L(d),mi=main(items),dn=mi.filter(p=>isDone(l,p.k)).length,nx=items.find(p=>!isDoneP(l,p)&&p.k!=='task');
+  const t=window.HD&&HD.find(x=>x.day===d),c=l.check||{};let ready=null;
+  if(t&&t.recovery!=null){const z=RZ(t.recovery);ready={score:t.recovery,zone:z.z,title:z.t}}else if(ckFull(d))ready={title:c.energy===1?'Take it lighter today':c.energy>=4?'Feeling good: train as planned':'Train as planned'};
+  const q=sessionStreak(),o=S.o,lv=o.level;
+  const snap={date:d,next:nx?{title:itemName(nx,d),kind:nx.k==='gym'||nx.k==='run'?nx.k:isRow(nx.k)?'row':'sport',time:itemTime(nx,d)||null,detail:nx.k==='gym'?S.cfg.sessions[nx.s].exercises.length+' exercises':isRow(nx.k)?rowPiece(rowPlan(sportOf(nx.k)))+' at '+rowPlan(sportOf(nx.k)).spm+' spm':null}:null,
+    done:dn,total:mi.length,ready,streak:q.ready&&q.cur?q.cur+' session'+(q.cur===1?'':'s')+' in a row':o.streak?o.streak+'-week streak':null,level:lv,xpLeft:lvlXP(lv+1)-o.total,allDone:mi.length>0&&dn===mi.length,rest:!items.length&&!pauseOn(d)};
+  const js=JSON.stringify(snap);if(js===WSNAP)return;WSNAP=js;r.setWidget({json:js}).catch(()=>{})}catch(e){}},800)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){WSNAP='';widgetSync()}});
 function render(){fabUpdate();
   S.o=compute();
   checkUnlocks();
@@ -1249,7 +1271,7 @@ function render(){fabUpdate();
   const ft=document.querySelector('nav.tabs a[data-t="friends"]');if(ft)ft.classList.toggle('badge',FR.cheers.some(x=>!x.seen)||FR.reqIn.length>0||unreadCount()>0);
   if(S.pop){S.pop.forEach(q=>{try{const el=app.querySelector(q);el&&el.classList.add('pop')}catch(e){}});S.pop=null}
   if(S.fresh){const el=app.querySelector('.item.done[data-k="'+S.fresh+'"]');if(el)el.classList.add('fresh');S.fresh=null}
-  rollNums();
+  rollNums();widgetSync();
 }
 function enter(){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');clearTimeout(S.et);S.et=setTimeout(()=>app.classList.remove('enter'),1200)}
 function safeRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&app.contains(a)){S.need=true;return}render()}
@@ -1523,7 +1545,33 @@ function cRun(date){
   <div class="grid3"><label>Distance<input inputmode="decimal" data-in="run.km" value="${esc(x.km??'')}" placeholder="km"></label><label>${r.boss?'Minutes run':'Minutes'}<input inputmode="numeric" data-in="run.min" value="${esc(x.min??'')}" placeholder="min"></label><label>Effort<select data-in="run.rpe">${['',1,2,3,4,5,6,7,8,9,10].map(v=>`<option ${String(x.rpe??'')===String(v)?'selected':''} value="${v}">${v===''?'–':v+'/10'}</option>`).join('')}</select></label></div>
   <button class="btn full" data-a="done" data-k="run">${x.done?'Save changes':'Mark run done'}</button></div>`;
 }
-function cSport(date,id){
+/* ---------- on-water rowing ----------
+   A sport with kind 'row' carries a piece plan: sp.row = {warm, reps, on, unit:'min'|'m', spm, rest, cool, note} (minutes, metres, strokes per minute).
+   Pieces run on the interval timer; distance pieces end when you tap Skip. Apple Health rowing workouts (e.g. from RowingCoach) log it automatically. */
+const ROW0={warm:10,reps:4,on:8,unit:'min',spm:22,rest:3,cool:5};
+const rowPlan=sp=>({...ROW0,...((sp&&sp.row)||{})});
+const isRow=k=>{const sp=isSp(k)&&sports().find(x=>x.id===k);return!!(sp&&sp.kind==='row')};
+const pieceS=r=>r.unit==='m'?Math.round(r.on/500*150):r.on*60;
+function rowPhases(r){const p=[{l:'Warm-up row',s:r.warm*60}];
+  for(let i=0;i<r.reps;i++){p.push({l:`Piece ${i+1} of ${r.reps} · ${r.spm} strokes/min${r.unit==='m'?' · '+r.on+' m, tap Skip at the finish':''}`,s:pieceS(r),hi:1});if(i<r.reps-1&&r.rest>0)p.push({l:'Easy paddle',s:r.rest*60})}
+  if(r.cool>0)p.push({l:'Cool-down row',s:r.cool*60});return p.filter(x=>x.s>0)}
+const rowMin=r=>Math.round(rowPhases(r).reduce((a,x)=>a+x.s,0)/60);
+const rowPiece=r=>`${r.reps>1?r.reps+' × ':''}${r.on} ${r.unit==='m'?'m':'min'}`;
+function rowDesc(r){return`${rowPiece(r)} at ${r.spm} strokes/min${r.reps>1&&r.rest?', '+r.rest+' min easy between':''}${r.warm?' · '+r.warm+' min warm-up':''}${r.cool?', '+r.cool+' min cool-down':''} · about ${rowMin(r)} min`}
+const split500=x=>{const km=+x.km,mn=+x.min;if(!(km>0&&mn>0))return'';const p=mn*60/(km*2);return Math.floor(p/60)+':'+pad(Math.round(p%60))+' /500 m'};
+function cRow(date,id){const sp=sportOf(id),r=rowPlan(sp),l=L(date),x=l[id]||{},open=S.open[date+id],nx=S.nextK===id,nm=esc(sp.name),fr=frOf(dayOv(date),id);
+  if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${[x.km&&esc(x.km)+' km',x.min&&esc(x.min)+' min',split500(x)&&esc(split500(x)),x.spm&&esc(x.spm)+' spm',x.rating&&'felt '+esc(x.rating)+'/5'].filter(Boolean).join(' · ')}</div>${x.src==='apple'?'<span class="srcl">From Apple Health</span>':''}</div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
+  const lf=lateFix(date,id);
+  return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<h3>${nm} · ${esc(rowPiece(r))}</h3><p class="mute" style="margin:6px 0 12px">${esc(rowDesc(r))}${sp.place?' · '+esc(sp.place):''}</p>
+  ${r.note?`<p class="shortn">${esc(r.note)}</p>`:''}
+  <button class="btn acc" data-a="rowtimer" data-s="${esc(id)}">Start piece timer</button>
+  <div class="grid3"><label>Distance<input inputmode="decimal" data-in="${esc(id)}.km" value="${esc(x.km??'')}" placeholder="km"></label><label>Minutes<input inputmode="numeric" data-in="${esc(id)}.min" value="${esc(x.min??'')}" placeholder="min"></label><label>Avg rate<input inputmode="numeric" data-in="${esc(id)}.spm" value="${esc(x.spm??'')}" placeholder="spm"></label></div>
+  <div class="q"><span>How it went</span><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${x.rating==v?'on':''}" data-a="seg" data-f="${esc(id)}.rating" data-v="${v}">${v}</button>`).join('')}</div></div>
+  <div class="q"><span>Notes</span><input data-in="${esc(id)}.focus" value="${esc(x.focus??'')}" placeholder="Water, wind, technique" aria-label="Notes"></div>
+  <p class="mute" style="font-size:0.8125rem;margin:4px 0 0">Rowing with RowingCoach or your watch? Distance and time fill in from Apple Health after you finish.</p>
+  <button class="btn full" data-a="done" data-k="${esc(id)}">${x.done?'Save changes':'Mark rowing done'}</button>
+  ${x.done?'':!lf.ok?`<p class="mute" style="font-size:0.8125rem;margin-top:8px">${esc(lf.why)}</p>`:`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(id)}" data-d="${date}">Cancelled</button><label class="btn ghost sm tmove" style="flex:1">Move day<input type="date" data-smove="${date}" data-s="${esc(id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>`}${fr?`<p class="mute" style="font-size:0.8125rem;margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`}
+function cSport(date,id){if(isRow(id))return cRow(date,id);
   const sp=sportOf(id),l=L(date),x=l[id]||{},open=S.open[date+id],nx=S.nextK===id,nm=esc(sp.name),dm=sp.min||60,fr=frOf(dayOv(date),id);
   if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${esc(x.min||dm)} min${x.rating?' · felt '+esc(x.rating)+'/5':''}${x.focus?' · '+esc(x.focus):''}</div></div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
   return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<h3>${nm}</h3>${sp.place?`<p class="mute" style="margin-top:2px">${esc(sp.place)}</p>`:''}
@@ -1799,6 +1847,9 @@ function progLines(o,c){const out=[],t=today();
   const km=(a,b)=>o.runs.filter(r=>r.date>addD(t,-a)&&r.date<=addD(t,-b)).reduce((x,r)=>x+(+r.km||0),0);
   const k1=km(28,0),k0=km(56,28);
   if(k1>0)out.push(k0>0?`${k1.toFixed(1)} km run in the last 4 weeks, ${k1>=k0?'up':'down'} from ${k0.toFixed(1)} km.`:`${k1.toFixed(1)} km run in the last 4 weeks.`);
+  const rows=sports().filter(x=>x.kind==='row').map(x=>x.id);
+  if(rows.length){const rk=(a,b)=>Object.keys(S.logs).filter(d=>d>addD(t,-a)&&d<=addD(t,-b)).reduce((n,d)=>n+rows.reduce((m,id)=>m+((S.logs[d][id]&&S.logs[d][id].done&&+S.logs[d][id].km)||0),0),0);const r1=rk(28,0),r0=rk(56,28);
+    if(r1>0)out.push(r0>0?`${r1.toFixed(1)} km rowed in the last 4 weeks, ${r1>=r0?'up':'down'} from ${r0.toFixed(1)} km.`:`${r1.toFixed(1)} km rowed in the last 4 weeks.`)}
   const pr=o.prs.filter(x=>x.date>addD(t,-30)).length;
   if(pr)out.push(`${pr} new personal record${pr>1?'s':''} in the last 30 days.`);
   return out.slice(0,4)}
@@ -1846,7 +1897,7 @@ function vSettings(){
   let h=header('Settings','Changes save straight away',false);
   h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b><small>Used in your greeting</small></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
   {let th='light';try{th=localStorage.getItem('rs_theme')||'light'}catch(e){}
-  h+=`<div class="sec"><h2>Appearance</h2></div><div class="card"><div class="srow" style="flex-wrap:wrap"><div><b>Theme</b><small>Automatic follows your iPhone’s light or dark setting</small></div><div class="seg" role="radiogroup" aria-label="Theme" style="width:100%">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([v,l])=>`<button class="${th===v?'on':''}" data-a="theme" data-v="${v}" role="radio" aria-checked="${th===v}">${l}</button>`).join('')}</div></div><p class="mute" style="font-size:0.8125rem;margin:2px 0 10px">Text size follows your iPhone: Settings → Display &amp; Brightness → Text Size.</p></div>`}
+  h+=`<div class="sec"><h2>Appearance</h2></div><div class="card"><div class="srow" style="flex-wrap:wrap"><div><b>Theme</b><small>Automatic follows your iPhone’s light or dark setting</small></div><div class="seg" role="radiogroup" aria-label="Theme" style="width:100%">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([v,l])=>`<button class="${th===v?'on':''}" data-a="theme" data-v="${v}" role="radio" aria-checked="${th===v}">${l}</button>`).join('')}</div></div>${native()?tog('haptics',true,'Haptics','A light tap when you tick a set, cheer or a timer ends'):''}<p class="mute" style="font-size:0.8125rem;margin:2px 0 10px">Text size follows your iPhone: Settings → Display &amp; Brightness → Text Size.</p></div>`}
   if(S.cfg)h+=pauseHTML();
   h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. Turn on to get an AI coach that adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div><div class="srow"><div><b>Plan questions</b><small>Your goals, days and equipment. Your coach can build a new plan from them</small></div><a class="btn ghost sm" href="#intake">${S.set&&S.set.profile?'Update':'Start'}</a></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
   h+=`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}<div class="srow"><div><b>${SY.native?'Apple Health':'Apple Health runs'}</b><small>${esc(syncText())}</small></div>${SY.native&&!(S.set&&S.set.ahOn)?`<button class="btn acc sm" data-a="ahon">Connect</button>`:SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div></div>`;
@@ -1871,7 +1922,7 @@ function vSettings(){
 }
 
 /* ---------- builder: everyone edits their own program ---------- */
-const LIM={sets:[1,12],reps:[1,100],rest:[0,600],warm:[0,1800],run:[5,14400],walk:[0,1800],rpt:[1,50],min:[1,240],smin:[5,600],weeks:[1,24],rir:[0,5],wu:[0,4],rounds:[1,30],bmin:[1,90]};
+const LIM={sets:[1,12],reps:[1,100],rest:[0,600],warm:[0,1800],run:[5,14400],walk:[0,1800],rpt:[1,50],min:[1,240],smin:[5,600],weeks:[1,24],rir:[0,5],wu:[0,4],rounds:[1,30],bmin:[1,90],rwarm:[0,30],rreps:[1,30],ron:[1,20000],rspm:[14,40],rrest:[0,15],rcool:[0,30]};
 const clamp=(k,v)=>{const r=LIM[k];if(!r||isNaN(v))return v;return Math.min(r[1],Math.max(r[0],v))};
 const MUS=[['chest','Chest'],['shoulders','Front shoulders'],['reardelts','Rear shoulders'],['triceps','Triceps'],['biceps','Biceps'],['forearms','Forearms'],['lats','Lats'],['upperback','Upper back'],['lowerback','Lower back'],['core','Core'],['obliques','Obliques'],['glutes','Glutes'],['quads','Quads'],['hamstrings','Hamstrings'],['calves','Calves']];
 const LIB=[
@@ -1961,9 +2012,11 @@ function vBuild(){
     <div class="srow"><div><b>Weeks in this block</b><small>1 to 24</small></div><div class="step"><button class="icon-btn" data-bx="wk" data-v="-1" aria-label="Fewer weeks">−</button><b class="num">${c.weeks.length}</b><button class="icon-btn" data-bx="wk" data-v="1" aria-label="More weeks">+</button></div></div>
     ${c.weeks.map((w,i)=>`<div class="bwk"><b>Week ${i+1}</b><div class="bgrid">${nIn(`weeks.${i}.rir`,w.rir,'rir','Reps in reserve')}<label class="bin"><span>Lighter week</span><button class="tog ${w.deload?'on':''}" data-bx="deload" data-i="${i}" role="switch" aria-checked="${!!w.deload}" aria-label="Lighter week ${i+1}"></button></label>${tIn(`weeks.${i}.note`,w.note,'Note','Shown on Today',140)}</div></div>`).join('')}</div>`;
   // sports
-  h+=`<div class="sec"><h2>Sports</h2><button class="lnk" data-bx="addsport">+ Add sport</button></div>`;
+  h+=`<div class="sec"><h2>Sports</h2><span class="row" style="gap:14px;flex-wrap:nowrap"><button class="lnk" data-bx="addrow">+ Rowing</button><button class="lnk" data-bx="addsport">+ Add sport</button></span></div>`;
   if(!c.sports.length)h+=`<div class="card"><p class="mute">Add any sport you play: tennis, padel, football, swimming, climbing…</p></div>`;
-  c.sports.forEach((x,i)=>{h+=`<div class="card bsport"><div class="bgrid">${tIn(`sports.${i}.emoji`,x.emoji,'Icon','🎾',8,1)}${tIn(`sports.${i}.name`,x.name,'Name','e.g. Padel',24,1)}<label class="bin"><span>Usual time</span><input type="time" data-bp="sports.${i}.time" data-txt="1" value="${esc(x.time||'')}"></label>${nIn(`sports.${i}.min`,x.min,'min','Length','min')}${tIn(`sports.${i}.place`,x.place,'Where / with','e.g. club, with coach',40)}</div>
+  c.sports.forEach((x,i)=>{h+=`<div class="card bsport"><div class="bgrid">${tIn(`sports.${i}.emoji`,x.emoji,'Icon','🎾',8,1)}${tIn(`sports.${i}.name`,x.name,'Name','e.g. Padel',24,1)}<label class="bin"><span>Usual time</span><input type="time" data-bp="sports.${i}.time" data-txt="1" value="${esc(x.time||'')}"></label>${x.kind==='row'?'':nIn(`sports.${i}.min`,x.min,'min','Length','min')}${tIn(`sports.${i}.place`,x.place,'Where / with','e.g. club, with coach',40)}</div>
+    <div class="seg sm" style="margin-top:10px" role="radiogroup" aria-label="Session type"><button class="${x.kind!=='row'?'on':''}" data-bx="skind" data-i="${i}" data-v="" role="radio" aria-checked="${x.kind!=='row'}">Simple session</button><button class="${x.kind==='row'?'on':''}" data-bx="skind" data-i="${i}" data-v="row" role="radio" aria-checked="${x.kind==='row'}">Rowing pieces</button></div>
+    ${x.kind==='row'?(()=>{const r=rowPlan(x);return`<div class="bgrid" style="margin-top:8px">${nIn(`sports.${i}.row.reps`,r.reps,'rreps','Pieces','')}${nIn(`sports.${i}.row.on`,r.on,'ron','Each piece',r.unit==='m'?'m':'min')}${nIn(`sports.${i}.row.spm`,r.spm,'rspm','Rate','spm')}${nIn(`sports.${i}.row.rest`,r.rest,'rrest','Rest','min')}${nIn(`sports.${i}.row.warm`,r.warm,'rwarm','Warm-up','min')}${nIn(`sports.${i}.row.cool`,r.cool,'rcool','Cool-down','min')}</div><div class="seg sm" style="margin-top:8px" role="radiogroup" aria-label="Piece length in"><button class="${r.unit!=='m'?'on':''}" data-bx="runit" data-i="${i}" data-v="min" role="radio" aria-checked="${r.unit!=='m'}">Pieces by time</button><button class="${r.unit==='m'?'on':''}" data-bx="runit" data-i="${i}" data-v="m" role="radio" aria-checked="${r.unit==='m'}">Pieces by distance</button></div><p class="mute" style="font-size:0.8125rem;margin:8px 0 0">${esc(rowDesc(r))}</p>`})():''}
     <div class="pills sm" style="margin-top:8px">${DOW.map((n,d)=>`<button class="pill ${(x.days||[]).includes(d)?'on':''}" data-bx="sday" data-s="${esc(x.id)}" data-d="${d}">${n.slice(0,3)}</button>`).join('')}</div>
     <button class="lnk" style="margin-top:10px;color:var(--red)" data-bx="delsport" data-i="${i}">Remove ${esc(x.name||'sport')}</button></div>`});
   // habits
@@ -1999,7 +2052,7 @@ async function bdSave(){
   for(const [k,x] of Object.entries(c.sessions)){if(estMin(x)>180){toast((x.name||'A session')+' is over 3 hours. Shorten it to save.');return}
     if(!x.name)x.name='Session '+k;if(!x.short)x.short=x.name.slice(0,14)}
   for(let i=0;i<c.runs.length;i++)if(runTotal(c.runs[i])>240){toast('Week '+(i+1)+' run is over 4 hours.');return}
-  c.sports=c.sports.filter(x=>x.name);c.sports.forEach(x=>{if(!x.emoji)x.emoji='🏅'});
+  c.sports=c.sports.filter(x=>x.name);c.sports.forEach(x=>{if(!x.emoji)x.emoji='🏅';if(x.kind==='row'){const r=x.row=rowPlan(x);if(r.unit==='m'&&r.on<100)r.on=100;if(r.unit!=='m'&&r.on>90)r.on=90;x.min=rowMin(r)}});
   delete c.tennisDays;if(c.times)delete c.times.tennis;
   try{await S.db.doc('config/program').set(c);S.cfg=clone(c);S.bdDirty=false;S.bd=null;S.bdOpen=null;S.bdPick=null;toast('Program saved');location.hash=S.bdFrom||'#week'}
   catch(e){toast('Couldn’t save. Check your connection and try again.')}
@@ -2037,6 +2090,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b||b.
   if(a==='wk'){const n=clamp('weeks',c.weeks.length+ +b.dataset.v);while(c.weeks.length<n)c.weeks.push({rir:3,note:''});c.weeks.length=n;if(c.runs.length>n)c.runs.length=n;bdMark();render();return}
   if(a==='deload'){c.weeks[i].deload=!c.weeks[i].deload;bdMark();render();return}
   if(a==='addsport'){c.sports.push({id:uid('s-'),name:'',emoji:'🏅',days:[],time:'18:00',min:60,place:''});bdMark();render();return}
+  if(a==='addrow'){c.sports.push({id:uid('s-'),name:'Rowing',emoji:'🚣',kind:'row',row:{...ROW0},days:[],time:'06:30',min:rowMin(ROW0),place:''});bdMark();render();return}
+  if(a==='skind'){const x=c.sports[i];if(!x)return;if(b.dataset.v==='row'){x.kind='row';x.row={...ROW0,...(x.row||{})};x.min=rowMin(x.row)}else delete x.kind;bdMark();render();return}
+  if(a==='runit'){const x=c.sports[i];if(!x)return;const r=x.row=rowPlan(x);if(r.unit!==b.dataset.v){r.unit=b.dataset.v;r.on=r.unit==='m'?(r.on>=100?r.on:1000):(r.on>90?Math.max(1,Math.round(r.on/500*2.5)):r.on)}x.min=rowMin(r);bdMark();render();return}
   if(a==='delsport'){const x=c.sports[i],snap=clone(S.bd);c.sports.splice(i,1);bdMark();render();toast((x.name||'Sport')+' removed · past logs stay',{undo:()=>{S.bd=snap;bdMark();render()}});return}
   if(a==='addhab'){c.habits.push({id:uid('h-'),name:''});bdMark();render();return}
   if(a==='delhab'){c.habits.splice(i,1);bdMark();render();return}
@@ -2104,7 +2160,7 @@ async function loadFriends(force){
   }catch(x){FR.err='Couldn’t load friends. Check your connection.'}
   FR.loading=false;if(['friends','today','chat'].includes(S.view))safeRender();
 }
-function inviteURL(){return FR.invite?location.origin+location.pathname.replace(/index\.html$/,'')+'start/?invite='+FR.invite:''}
+function inviteURL(){return FR.invite?(/^https?:/.test(location.origin)?location.origin+location.pathname.replace(/index\.html$/,''):'https://runset.fit/')+'start/?invite='+FR.invite:''}
 
 function feedHTML(){
   if(!FR.feed.length)return`<div class="card"><p class="mute">Nothing yet. Finished sessions from you and your friends show up here.</p></div>`;
@@ -2242,7 +2298,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(
     if(a==='tleave'){if(!confirm('Leave '+(b.dataset.n||'this group')+'? The streak carries on for the others.'))return;const r=await sb.rpc('team_leave',{t:id});if(r.error)throw r.error;toast('Left the group');loadFriends(true);return}
     if(a==='tab'){FR.tab=b.dataset.v;render();return}
     if(a==='quick'){sendMsg(b.dataset.v);return}
-    if(a==='cheer'||a==='nudge'){const k=id+a;if(FR.sent[k]){toast(a==='cheer'?'Already cheered today':'Already nudged today');return}FR.sent[k]=1;render();
+    if(a==='cheer'||a==='nudge'){const k=id+a;if(FR.sent[k]){toast(a==='cheer'?'Already cheered today':'Already nudged today');return}FR.sent[k]=1;haptic('medium');render();
       const r=await sb.from('cheers').insert({to_user:id,emoji:a==='cheer'?'👏':'👋',kind:a});if(r.error&&r.error.code!=='23505'){delete FR.sent[k];render();throw r.error}toast(a==='cheer'?'Cheer sent':'Nudge sent to '+nameOf(id));return}
     if(a==='react'){const eid=+id,em=b.dataset.e,list=FR.reacts[eid]=FR.reacts[eid]||[],mine=list.find(x=>x.user_id===myId());
       if(mine&&mine.emoji===em){list.splice(list.indexOf(mine),1);render();await sb.from('reactions').delete().eq('event_id',eid).eq('user_id',myId());return}
@@ -2623,16 +2679,17 @@ function progStrip(o,W,w,isToday){
 
 /* ---------- share card ----------
    A clean story-sized image of a finished session: what you did, the muscles it worked, and your pup.
-   Hidden inside the iPhone app until its build can save images to Photos (needs NSPhotoLibraryAddUsageDescription). */
-const native=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const canCard=()=>!native();
+   In the iPhone app (build 1.1+) it opens the native share sheet; older builds hide it (they can't save images to Photos). */
+function native(){return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
+const canCard=()=>!native()||!!RN();
 function cardData(date,k){const l=L(date),d=pd(date),when=DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
   if(k==='gym'){const p=plan(date).find(x=>x.k==='gym');if(!p||!l.gym)return null;const sess=effSess(date,p.s);let n=0,vol=0;
     Object.entries(l.gym.sets||{}).forEach(([id,a])=>(a||[]).forEach(x=>{if(x&&x.done){n++;if(x.kg&&x.reps)vol+=x.kg*x.reps}}));
     const ex=Object.values(l.gym.sets||{}).filter(a=>(a||[]).some(x=>x&&x.done)).length;
     return{when,title:sess.name,stats:[[n,'sets'],[ex,'exercises'],...(vol?[[Math.round(vol).toLocaleString(),'kg lifted']]:[])],mus:sessMus(sess)}}
   if(k==='run'){const x=l.run||{};return{when,title:x.km?x.km+' km run':'Run',stats:[...(x.km?[[x.km,'km']]:[]),...(x.min?[[x.min,'min']]:[]),...(paceOf(x)?[[paceOf(x).replace(/\s*\/km/,''),'min/km']]:[])],mus:['quads','hamstrings','glutes','calves']}}
-  const sp=sportOf(k),x=l[k]||{};return{when,title:sp.name||'Session',stats:[[x.min||sp.min||60,'min'],...(x.rating?[[x.rating+'/5','felt']]:[])],mus:[]}}
+  const sp=sportOf(k),x=l[k]||{};if(sp.kind==='row')return{when,title:sp.name||'Rowing',stats:[...(x.km?[[x.km,'km']]:[]),[x.min||rowMin(rowPlan(sp)),'min'],...(split500(x)?[[split500(x).replace(' /500 m',''),'per 500 m']]:x.spm?[[x.spm,'strokes/min']]:[])],mus:['lats','upperback','quads','glutes','hamstrings','biceps','core']};
+  return{when,title:sp.name||'Session',stats:[[x.min||sp.min||60,'min'],...(x.rating?[[x.rating+'/5','felt']]:[])],mus:[]}}
 function svgImg(svg,css){return new Promise(r=>{const im=new Image();const src=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/(<svg[^>]*>)/,'$1<style>'+css+'</style>');im.onload=()=>r(im);im.onerror=()=>r(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
 async function makeCard(date,k){const D=cardData(date,k);if(!D)return null;const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   try{await Promise.all([document.fonts.load('800 120px Archivo'),document.fonts.load('600 40px Inter')])}catch(e){}
@@ -2656,6 +2713,7 @@ async function makeCard(date,k){const D=cardData(date,k);if(!D)return null;const
   x.textAlign='left';x.fillStyle='#55554f';x.font=F('600',34,'Inter, -apple-system, sans-serif');x.fillText('runset.fit',80,H-130);
   return new Promise(r=>cv.toBlob(b=>r(b),'image/png'))}
 async function shareCard(date,k){toast('Making your card…');const b=await makeCard(date,k);if(!b){toast('Couldn’t make the card');return}
+  const r=RN();if(r){const fr=new FileReader();fr.onload=()=>{r.shareImage({data:String(fr.result).split(',')[1]}).catch(()=>toast('Couldn’t open sharing'))};fr.readAsDataURL(b);return}
   const f=new File([b],'runset-'+date+'.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My Runset session'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(b);document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="cardsh" role="dialog" aria-modal="true" aria-label="Your session card"><div class="sh"><h2>Your session card</h2><img src="${u}" alt="Session card" style="width:100%;border-radius:18px;margin:12px 0;box-shadow:var(--sh)"><div class="row"><a class="btn acc" href="${u}" download="runset-${date}.png" style="flex:1">Download image</a><button class="btn ghost" data-cardx="1">Close</button></div></div></div>`)}
@@ -2696,14 +2754,14 @@ app.addEventListener('click',e=>{
   if(a==='pv'){S.open[date+'gympv']=!S.open[date+'gympv'];render();return}
   if(a==='set'){
     const p=plan(date).find(x=>x.k==='gym');ensureGym(date,p.s);
-    const s=readRow(b.closest('.set'),date,b.dataset.ex,+b.dataset.i);s.done=!s.done;touch(date);const bin=b.dataset.bin||'sets';
+    const s=readRow(b.closest('.set'),date,b.dataset.ex,+b.dataset.i);s.done=!s.done;touch(date);haptic(s.done?'light':'select');const bin=b.dataset.bin||'sets';
     if(s.done&&bin!=='sets'){const ex=effSess(date,p.s).exercises.find(x=>x.id===b.dataset.ex),sy=STYLES[ex.style]||{};if(bin==='xs'&&sy.x!=='drop')startTimer([{l:(sy.x==='myo'?'5 breaths':'Pause')+' · '+ex.name,s:15}]);render();return}
     if(s.done){const sess=effSess(date,p.s),ex=sess.exercises.find(x=>x.id===b.dataset.ex),bk=blockOfEx(sess,ex.id),c=bk&&bk.cfg;
       if(c&&BLOCKS[c.type].timed){}
       else if(c&&bk.items[bk.items.length-1].id!==ex.id){const nx=bk.items[bk.items.indexOf(ex)+1];toast('Next: '+bk.g+(bk.items.indexOf(ex)+2)+' · '+nx.name)}
-      else if(c)startTimer([{l:'Rest · end of round',s:+c.rest||90}]);
+      else if(c)startTimer([{l:'Rest · end of round',s:+c.rest||90}],null,sess.name);
       else if(STYLES[ex.style]&&STYLES[ex.style].x&&!weekCfg(bwk(date),date).deload&&+b.dataset.i===setsFor(ex,bwk(date),date)-1){toast(STYLES[ex.style].x==='drop'?'Now lower the weight and keep going':'Now the extra reps below')}
-      else startTimer([{l:'Rest · '+ex.name,s:ex.rest||60}]);
+      else startTimer([{l:'Rest · '+ex.name,s:ex.rest||60}],null,sess.name);
       const prev=bestBefore(ex.id,date);if(prev>0&&s.kg>0&&s.reps>0&&s.kg*(1+s.reps/30)>prev+0.01){const k='pr'+date+ex.id;if(!S[k]){S[k]=1;toast('New best · '+ex.name)}}}
     render();return}
   if(a==='unitdef'){S.set={...(S.set||{}),lb:b.dataset.v==='lb'};saveSet();render();return}
@@ -2724,25 +2782,25 @@ app.addEventListener('click',e=>{
     else if(c.type==='tabata')it.forEach(e=>{for(let k=0;k<8;k++){ph.push({l:e.name+' · '+(k+1)+'/8',s:20,hi:1});if(k<7)ph.push({l:'Rest',s:10})}ph.push({l:'Rest before next',s:60})});
     else if(c.type==='amrap')ph=[{l:'AMRAP · '+(c.min||10)+' min',s:(c.min||10)*60,hi:1}];
     else ph=[{l:'For time · go',s:(c.min||30)*60,hi:1}];
-    if(ph.length&&ph[ph.length-1].l==='Rest before next')ph.pop();startTimer(ph);return}
+    if(ph.length&&ph[ph.length-1].l==='Rest before next')ph.pop();startTimer(ph,null,effSess(date,p.s).name);return}
   if(a==='feel'){const p=plan(date).find(x=>x.k==='gym');if(!p)return;const g=ensureGym(date,p.s);g.feel=g.feel||{};g.feel[b.dataset.ex]=g.feel[b.dataset.ex]===b.dataset.v?null:b.dataset.v;touch(date);render();return}
   if(a==='logall'){const p=plan(date).find(x=>x.k==='gym');if(!p)return;ensureGym(date,p.s);const did=[];
     app.querySelectorAll('.set[data-bin="sets"]:not(.on)').forEach(r=>{const c=r.querySelector('.chk');if(!c)return;const ins=[...r.querySelectorAll('input')];if(!ins.length||ins.every(x=>!x.value.trim()))return;const x=readRow(r,date,c.dataset.ex,+c.dataset.i);x.done=true;did.push(x)});
-    if(!did.length){toast('Fill in the sets first');return}stopTimer(true);touch(date);render();
+    if(!did.length){toast('Fill in the sets first');return}stopTimer(true);touch(date);haptic('success');render();
     toast(did.length+' sets logged as planned',{undo:()=>{did.forEach(x=>x.done=false);touch(date);render()}});return}
   if(a==='finish'){const p=plan(date).find(x=>x.k==='gym'),g=ensureGym(date,p.s);
     app.querySelectorAll('.set').forEach(r=>{const i=r.querySelector('input');if(i&&i.dataset.ex)readRow(r,date,i.dataset.ex,+i.dataset.i)});
     const first=!g.done;g.done=true;g.ts=g.ts||Date.now();S.open[date+'gym']=false;touch(date);stopTimer();
-    if(first){toast('+100 XP · session complete');S.fresh='gym'}render();window.scrollTo(0,0);return}
+    if(first){toast('+100 XP · session complete');S.fresh='gym';haptic('success')}render();window.scrollTo(0,0);return}
   if(a==='done'){const k=b.dataset.k,l=M(date);l[k]=l[k]||{};
-    if(isSp(k)&&l[k].min==null)l[k].min=sportOf(k).min||60;
+    if(isSp(k)&&l[k].min==null)l[k].min=isRow(k)?rowMin(rowPlan(sportOf(k))):(sportOf(k).min||60);
     if(k==='run'&&runFor(date).boss)l.run.boss=true;
     const first=!l[k].done;l[k].done=true;l[k].ts=l[k].ts||Date.now();S.open[date+k]=false;touch(date);
-    if(first){toast('+80 XP');S.fresh=k}render();return}
-  if(a==='seg'){const l=M(date),v=+b.dataset.v;if(/^check\./.test(b.dataset.f))S.chkEdit=date;setPath(l,b.dataset.f,getPath(l,b.dataset.f)===v?null:v);touch(date);render();return}
+    if(first){toast('+80 XP');S.fresh=k;haptic('success')}render();return}
+  if(a==='seg'){haptic('select');const l=M(date),v=+b.dataset.v;if(/^check\./.test(b.dataset.f))S.chkEdit=date;setPath(l,b.dataset.f,getPath(l,b.dataset.f)===v?null:v);touch(date);render();return}
   if(a==='sleep'){const l=M(date);l.check=l.check||{};const v=l.check.sleep==null?7:Math.min(12,Math.max(0,l.check.sleep+ +b.dataset.v));l.check.sleep=v;touch(date);render();return}
-  if(a==='habit'){const l=M(date);l.habits=l.habits||{};l.habits[b.dataset.h]=!l.habits[b.dataset.h];touch(date);render();return}
-  if(a==='water'){const l=M(date),n=Math.max(0,Math.min(20,(l.water||0)+ +b.dataset.v));if(n===(l.water||0))return;l.water=n;l.habits=l.habits||{};l.habits.water=n>=goalB();touch(date);if(n===goalB()&&+b.dataset.v>0)toast(goalL()+' L reached · +10 XP');render();return}
+  if(a==='habit'){haptic('select');const l=M(date);l.habits=l.habits||{};l.habits[b.dataset.h]=!l.habits[b.dataset.h];touch(date);render();return}
+  if(a==='water'){haptic('select');const l=M(date),n=Math.max(0,Math.min(20,(l.water||0)+ +b.dataset.v));if(n===(l.water||0))return;l.water=n;l.habits=l.habits||{};l.habits.water=n>=goalB();touch(date);if(n===goalB()&&+b.dataset.v>0)toast(goalL()+' L reached · +10 XP');render();return}
   if(a==='task'){const l=M(date);l.tasks=l.tasks||{};l.tasks[b.dataset.id]=!l.tasks[b.dataset.id];touch(date);if(l.tasks[b.dataset.id])toast('+20 XP');render();return}
   if(a==='sel'){S.sel=b.dataset.d;render();return}
   if(a==='mon'){const [y,m]=S.month.split('-').map(Number);const d=new Date(y,m-1+ +b.dataset.v,1);S.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render();enter();return}
@@ -2803,7 +2861,8 @@ app.addEventListener('click',e=>{
   if(a==='pzdel'){const before=pauses();S.set={...(S.set||{}),pauses:before.filter(p=>p.id!==b.dataset.id)};saveSet();render();toast('Pause cancelled',{undo:()=>{S.set={...(S.set||{}),pauses:before};saveSet();render()}});return}
   if(a==='tripdone'){const d0=b.dataset.d||date,l=M(d0);if(l.trip&&l.trip.done)delete l.trip;else l.trip={done:true,ts:Date.now()};touch(d0);render();return}
   if(a==='runfull'||a==='runfull0'){const d0=b.dataset.d||date,ws=weekStartOf(d0),m={...((S.set&&S.set.runFull)||{})};if(a==='runfull')m[ws]=d0;else delete m[ws];S.set={...(S.set||{}),runFull:m};saveSet();toast(a==='runfull'?'This is your full run this week':'Back to a short run');render();return}
-  if(a==='runtimer'){const r=runFor(date);startTimer(runPhases(r),()=>{const l=M(date);l.run=l.run||{};if(l.run.min==null){l.run.min=Math.round(runPhases(r).reduce((x,p)=>x+p.s,0)/60);touch(date);render()}toast('Intervals done. Log your distance.')});return}
+  if(a==='rowtimer'){const id=b.dataset.s,r=rowPlan(sportOf(id));startTimer(rowPhases(r),()=>{const l=M(date);l[id]=l[id]||{};if(l[id].min==null){l[id].min=rowMin(r);touch(date);render()}toast('Pieces done. Add your distance.')},sportOf(id).name);return}
+  if(a==='runtimer'){const r=runFor(date);startTimer(runPhases(r),()=>{const l=M(date);l.run=l.run||{};if(l.run.min==null){l.run.min=Math.round(runPhases(r).reduce((x,p)=>x+p.s,0)/60);touch(date);render()}toast('Intervals done. Log your distance.')},itemName({k:'run'},date));return}
   if(a==='ahon'){(async()=>{const ok=await RSHealth.connect();if(ok){S.set={...(S.set||{}),ahOn:true};saveSet();toast('Apple Health connected');syncRuns(true)}else toast('Apple Health wasn’t connected. Try again from Settings.');render()})();return}
   if(a==='stog'){const k=b.dataset.k;S.set={...(S.set||{}),[k]:!ST(k,b.dataset.d==='1')};render();saveSet();return}
   if(a==='shab'){const id=b.dataset.h,hd=ST('hideHabits',[]);S.set={...(S.set||{}),hideHabits:hd.includes(id)?hd.filter(x=>x!==id):[...hd,id]};render();saveSet();return}
@@ -2826,7 +2885,7 @@ app.addEventListener('click',e=>{
 });
 document.getElementById('timer').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='tstop')stopTimer();
-  if(b.dataset.a==='tadd')T.end+=15000;
+  if(b.dataset.a==='tadd'){T.end+=15000;liveSync(true)}
   if(b.dataset.a==='tskip')T.end=Date.now();});
 
 /* ---------- routing ---------- */
@@ -2881,7 +2940,7 @@ function applySports(list){let fresh=0;const by={};
   Object.keys(by).forEach(d=>{if(diff(S.cfg.start,d)<0||d>today())return;
     plan(d).forEach(p=>{const sp=sports().find(x=>x.id===p.k);if(!sp)return;const nm=String(sp.name).toLowerCase(),w=by[d].find(x=>nm.includes(x.sport)||x.sport.includes(nm));if(!w)return;
       const l=M(d),r=l[sp.id]=l[sp.id]||{};const id=String(w.uuid);if(r.ah&&r.ah.id===id)return;const mn=Math.max(1,Math.round(w.durationSec/60));
-      r.ah={id,min:mn};if(!r.done){r.done=true;r.src='apple';r.min=mn;const t=Date.parse(w.startDate);r.ts=isNaN(t)?Date.now():t;fresh++}else if(r.src==='apple')r.min=mn;touch(d)})});
+      r.ah={id,min:mn};const km=sp.kind==='row'&&w.distanceMeters>0?Math.round(w.distanceMeters/10)/100:null;if(!r.done){r.done=true;r.src='apple';r.min=mn;if(km)r.km=km;const t=Date.parse(w.startDate);r.ts=isNaN(t)?Date.now():t;fresh++}else if(r.src==='apple'){r.min=mn;if(km)r.km=km}touch(d)})});
   if(fresh)toast(fresh>1?fresh+' sessions synced from Apple Health':'Synced from Apple Health · nice work')}
 async function applyAppleSleep(){try{const d=today(),l=M(d);if(l.check&&l.check.sleep!=null)return;const h=await RSHealth.sleepHours(d);if(h==null)return;l.check=l.check||{};l.check.sleep=h;l.check.sleepSrc='apple';touch(d);safeRender()}catch(e){}}
 async function syncNative(force){
@@ -2981,7 +3040,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261226155209';
+const RS_BUILD='20261226165849';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 0.8125rem Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

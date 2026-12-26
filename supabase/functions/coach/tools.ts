@@ -36,6 +36,10 @@ function pausedBefore(set: Json, date: string, from: string) { let n = 0; const 
   pausesOf(set).forEach(p => { const a = p.from > from ? p.from : from, e = pauseEnd(p) < e0 ? pauseEnd(p) : e0; if (a <= e) n += diff(a, e) + 1 }); return n }
 export const bwk = (c: Json, set: Json, date: string) => Math.floor((diff(c.start, date) - pausedBefore(set, date, c.start)) / 7)
 export const runBack = (c: Json, set: Json, date: string) => pausesOf(set).reduce((b: number, p: Json) => p.to && p.to < date && p.from >= c.start ? b + Math.min(3, Math.floor((diff(p.from, p.to) + 1) / 7)) : b, 0)
+// On-water rowing plan: {warm, reps, on, unit:'min'|'m', spm, rest, cool, note}; minutes, metres, strokes per minute.
+const ROW0 = { warm: 10, reps: 4, on: 8, unit: 'min', spm: 22, rest: 3, cool: 5 }
+function rowMinOf(r: Json): number { const piece = r.unit === 'm' ? r.on / 500 * 2.5 : r.on; return Math.round(r.warm + r.reps * piece + Math.max(0, r.reps - 1) * r.rest + r.cool) }
+function rowText(r0: Json): string { const r = { ...ROW0, ...(r0 || {}) }; return `${r.reps > 1 ? r.reps + ' × ' : ''}${r.on} ${r.unit === 'm' ? 'm' : 'min'} at ${r.spm} strokes/min, ${r.rest} min rest, ${r.warm} min warm-up, ${r.cool} min cool-down (about ${rowMinOf(r)} min)${r.note ? '. Note: ' + r.note : ''}` }
 function sportsOf(c: Json): Json[] {
   if (Array.isArray(c.sports)) return c.sports
   const d = c.tennisDays
@@ -103,7 +107,7 @@ function summarizeLog(l: Json, c: Json) {
   const out: string[] = []
   if (l.gym) { let n = 0; Object.values(l.gym.sets || {}).forEach((a: Json) => (a || []).forEach((x: Json) => { if (x && x.done) n++ })); out.push(`gym ${c.sessions?.[l.gym.session]?.name || l.gym.session}: ${n} sets${l.gym.done ? ', finished' : ''}`) }
   if (l.run && l.run.done) out.push(`run ${l.run.km ? l.run.km + ' km' : ''} ${l.run.min ? l.run.min + ' min' : ''}${l.run.rpe ? ' effort ' + l.run.rpe + '/10' : ''}`.trim())
-  for (const k in l) if (!NONSP.includes(k) && l[k] && l[k].done) out.push(`${sportsOf(c).find(x => x.id === k)?.name || k} ${l[k].min || ''} min${l[k].rating ? ' rated ' + l[k].rating + '/5' : ''}`)
+  for (const k in l) if (!NONSP.includes(k) && l[k] && l[k].done) out.push(`${sportsOf(c).find(x => x.id === k)?.name || k} ${l[k].km ? l[k].km + ' km ' : ''}${l[k].spm ? 'at ' + l[k].spm + ' spm ' : ''}${l[k].min || ''} min${l[k].rating ? ' rated ' + l[k].rating + '/5' : ''}`)
   if (l.check && Object.keys(l.check).length) out.push('check-in ' + JSON.stringify(l.check))
   return out.join('; ')
 }
@@ -328,7 +332,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       weekly_pattern: DOW.map((n, d) => ({ day: n, gym: c.gymDays?.[d] || null, run: (c.runDays || []).includes(d), sports: sp.filter(x => (x.days || []).includes(d)).map(x => x.name) })),
       gym_sessions: Object.fromEntries(Object.entries(c.sessions || {}).map(([k, s]: [string, Json]) => [k, { name: s.name, focus: s.focus, about_min: estMin(s), exercises: (s.exercises || []).map((e: Json) => exLine(s, e)) }])),
       runs_by_week: (c.runs || []).map((r: Json, i: number) => ({ week: i + 1, plan: runText(r), total_min: runTotal(r) })),
-      sports: sp.map(x => ({ id: x.id, name: x.name, days: (x.days || []).map((d: number) => DOW[d]), time: x.time, minutes: x.min })),
+      sports: sp.map(x => ({ id: x.id, name: x.name, days: (x.days || []).map((d: number) => DOW[d]), time: x.time, minutes: x.min, ...(x.kind === 'row' ? { rowing: rowText(x.row) } : {}) })),
       this_week: week,
       last_14_days: Object.entries(logs).filter(([d]) => d <= today).map(([d, l]) => ({ date: d, summary: summarizeLog(l, c) })).filter(x => x.summary),
       coach_note: c.coach || '',
@@ -460,19 +464,26 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('manage_sport', {
     title: 'Add, edit or remove a sport',
-    description: 'Each person adds their own sports (tennis, padel, football…). Removing a sport keeps its past logs.',
+    description: 'Each person adds their own sports (tennis, padel, football…). Removing a sport keeps its past logs. For on-water rowing, pass rowing to give the sport a piece plan (the app shows it with a piece timer); progress it gradually: add a piece, a minute or 2 strokes/min at a time, not all at once.',
     inputSchema: { action: z.enum(['add', 'update', 'remove']), sport_id: z.string().max(40).optional(),
       name: z.string().min(1).max(24).regex(/^[^<>"'&`]+$/, 'Plain text only').optional(), emoji: z.string().max(8).regex(/^[^<>"'&`]*$/).optional(), days: z.array(z.number().int().min(0).max(6)).max(7).optional(),
-      time: z.string().regex(/^\d{2}:\d{2}$/).optional(), minutes: z.number().int().min(5).max(600).optional(), place: z.string().max(40).optional() },
+      time: z.string().regex(/^\d{2}:\d{2}$/).optional(), minutes: z.number().int().min(5).max(600).optional(), place: z.string().max(40).optional(),
+      rowing: z.object({ pieces: z.number().int().min(1).max(30), piece_length: z.number().min(1).max(20000).describe('Minutes, or metres when piece_unit is m'), piece_unit: z.enum(['min', 'm']).default('min'),
+        rate_spm: z.number().int().min(14).max(40), rest_min: z.number().min(0).max(15).default(3), warmup_min: z.number().min(0).max(30).default(10), cooldown_min: z.number().min(0).max(30).default(5), note: z.string().max(140).regex(/^[^<>"'&`]*$/).default('') }).optional()
+        .describe('On-water rowing piece plan, e.g. 4 pieces of 8 min at 22 spm with 3 min rest') },
   }, async (a) => {
     const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
     materialize(c)
     if (a.action === 'add') { if (!a.name) return fail('name is required.'); let id = slug(a.name) || 'sport'; if (RESERVED.includes(id) || c.sports.some((x: Json) => x.id === id)) id = 's-' + id + '-' + Math.random().toString(36).slice(2, 5)
-      c.sports.push({ id, name: a.name, emoji: a.emoji || '🏅', days: a.days || [], time: a.time || '18:00', min: a.minutes || 60, place: a.place || '' }) }
+      c.sports.push({ id, name: a.name, emoji: a.emoji || (a.rowing ? '🚣' : '🏅'), days: a.days || [], time: a.time || '18:00', min: a.minutes || 60, place: a.place || '' }) }
     else { const x = c.sports.find((s: Json) => s.id === a.sport_id); if (!x) return fail('Unknown sport_id.')
       if (a.action === 'remove') c.sports = c.sports.filter((s: Json) => s !== x)
       else Object.assign(x, { ...(a.name ? { name: a.name } : {}), ...(a.emoji ? { emoji: a.emoji } : {}), ...(a.days ? { days: a.days } : {}), ...(a.time ? { time: a.time } : {}), ...(a.minutes ? { min: a.minutes } : {}), ...(a.place != null ? { place: a.place } : {}) }) }
-    await saveProgram(sb, uid, c); return ok(`Sport ${a.action} saved.`)
+    if (a.rowing && a.action !== 'remove') { const x = a.action === 'add' ? c.sports[c.sports.length - 1] : c.sports.find((s: Json) => s.id === a.sport_id)
+      const R = a.rowing; if (R.piece_unit === 'm' && R.piece_length < 100) return fail('Distance pieces are in metres: use 100 or more.'); if (R.piece_unit === 'min' && R.piece_length > 90) return fail('Time pieces are in minutes: use 90 or less.')
+      x.kind = 'row'; x.row = { warm: R.warmup_min, reps: R.pieces, on: R.piece_length, unit: R.piece_unit, spm: R.rate_spm, rest: R.rest_min, cool: R.cooldown_min, ...(R.note ? { note: R.note } : {}) }
+      x.min = rowMinOf(x.row); if (x.min > 600) return fail('That rowing session would be over 10 hours.') }
+    await saveProgram(sb, uid, c); return ok(`Sport ${a.action} saved.${a.rowing ? ' Rowing plan: ' + rowText(c.sports.find((s: Json) => s.kind === 'row' && (a.action === 'add' ? s === c.sports[c.sports.length - 1] : s.id === a.sport_id))?.row) : ''}`)
   })
 
   server.registerTool('write_block', {

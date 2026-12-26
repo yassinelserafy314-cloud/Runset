@@ -111,9 +111,9 @@ function authScreen(mode){
             if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))){draw('Please enter a valid email address.',true);return}
             if(!f.agree||!f.agree.checked){draw('Please agree to the Terms of Use to create an account.',true);return}
             if(f.pw.value.length<8){draw('Use at least 8 characters for the password.',true);return}
-            r=await sb.auth.signUp({email:v('email'),password:f.pw.value,options:{data:{name:v('name'),terms_v:TERMS_V,terms_at:new Date().toISOString()},emailRedirectTo:location.origin+location.pathname}});
+            r=await sb.auth.signUp({email:v('email'),password:f.pw.value,options:{data:{name:v('name'),terms_v:TERMS_V,terms_at:new Date().toISOString()},emailRedirectTo:(/^https?:/.test(location.origin)?location.origin+location.pathname:'https://runset.fit/')}});
             if(!r.error&&!r.data.session){m='in';draw('Check your email and tap the link to confirm, then sign in here.');return}}
-          else if(m==='reset'){r=await sb.auth.resetPasswordForEmail(v('email'),{redirectTo:location.origin+location.pathname});
+          else if(m==='reset'){r=await sb.auth.resetPasswordForEmail(v('email'),{redirectTo:(/^https?:/.test(location.origin)?location.origin+location.pathname:'https://runset.fit/')});
             if(!r.error){m='in';draw('If that email has an account, a reset link is on its way.');return}}
           else if(m==='newpw'){if(f.pw.value.length<8){draw('Use at least 8 characters.',true);return}
             r=await sb.auth.updateUser({password:f.pw.value})}

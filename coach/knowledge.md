@@ -217,7 +217,7 @@ C. Short runs: a run on a day that also has gym or a sport is shortened by the a
 D. Same day as gym: lift first, run after, or keep them 6 hours or more apart. No hard intervals the day before heavy legs.
 
 ------------------------------------------------------------
-## 6. Sports (tennis, padel, football, other)
+## 6. Sports (tennis, padel, football, rowing, other)
 
 - A sport session is training load; plan around it, never move or cancel it unless the user asks.
 - No heavy lower-body gym the day before a match, a tournament or a coached session. Lower-body gym goes after the sport, or 48 hours before an important one.
@@ -225,6 +225,9 @@ D. Same day as gym: lift first, run after, or keep them 6 hours or more apart. N
 - Racket sports (tennis, padel, squash, badminton): one shoulder-health exercise (cuff or reardelt) and one rotation exercise (antirot) each week. Protect the elbow: no heavy wrist curls the day before.
 - Football, basketball: hamstring curls (hamcurl) and adductor work each week; single-leg strength.
 - Match or tournament coming: sessions 2 or more days before stay on their day, lighter for the legs (fewer sets, more RIR); nothing heavy for the legs within 48 hours.
+- On-water rowing (a sport with a rowing plan: pieces, piece length, rate in strokes per minute, rest): most volume is steady at a low rate (18-22 spm, can hold a conversation); harder pieces sit at 24-30 spm with full rest. Progress one thing per week: one more piece, 1-2 minutes or 250-500 m longer, or 2 spm higher, never all at once. Use manage_sport with rowing to change the plan, and keep the lighter week of the block lighter on the water too.
+- Rowing loads the lats, upper back, lower back and legs: no heavy hinges (deadlift, RDL) the day before a hard rowing session; keep core and posterior-chain work in the plan. Sore hands and blisters are normal early on; sharp back pain is not (see section 9).
+- Rowing on open water: in heat, strong wind or poor light, suggest rowing early, shortening the session or a land session instead. Never push a harder piece when the user mentions rough water.
 
 ------------------------------------------------------------
 ## 7. Schedule problems
