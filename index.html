@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261226185857"></script>
-<script src="src/rs.js?v=20261226185857"></script>
-<script src="src/health.js?v=20261226185857"></script>
+<script src="vendor/supabase.js?v=20261227002556"></script>
+<script src="src/rs.js?v=20261227002556"></script>
+<script src="src/health.js?v=20261227002556"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -465,7 +465,6 @@ nav.tabs a.badge .dot{display:block}
 .burst{position:fixed;z-index:70;pointer-events:none;font-size:1.25rem;transform:translate(-50%,-50%);animation:burst .8s var(--out) forwards}
 @keyframes burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15)}}
 .cheerbtn.pop{animation:pop .45s var(--spring)}
-.cf{color:#9bbf00;font-size:0.875rem}
 .chk{display:grid;place-items:center}.chk .tick{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:0}
 .set.on .chk .tick{color:#111}.set.on .chk.pop .tick{animation:draw .32s var(--out) both}
 @keyframes draw{from{stroke-dashoffset:22}}
@@ -2183,7 +2182,6 @@ async function loadFriends(force){
     FR.share=(pr.data&&pr.data.share)||{prs:false,details:false};
     FR.invite=inv.data&&inv.data[0]?inv.data[0].code:null;
     FR.feed=ev.data||[];FR.threads=(th.data||[]).map(t=>numFix(t,['unread'])).filter(t=>/^[0-9a-f-]{36}$/i.test(String(t.friend||'')));
-    {const cf=await sb.from('close_friends').select('friend_id');FR.close=cf.error?null:(cf.data||[]).map(x=>x.friend_id)}
     FR.reacts={};
     if(FR.feed.length){const rr=await sb.from('reactions').select('*').in('event_id',FR.feed.map(x=>x.id));(rr.data||[]).forEach(x=>{(FR.reacts[x.event_id]=FR.reacts[x.event_id]||[]).push(x)})}
     FR.at=Date.now();
@@ -2238,7 +2236,7 @@ function vFriends(){
   const rows=[...FR.board].map(r=>{const fresh=r.week_start===weekStartOf(today());return{...r,done:fresh?r.week_done:0,planned:fresh?r.week_planned:0}})
     .sort((a,b)=>(b.planned?b.done/b.planned:0)-(a.planned?a.done/a.planned:0)||b.done-a.done||b.xp-a.xp);
   h+=`<div class="sec"><h2>This week</h2><em>${rows.length} ${rows.length===1?'person':'people'}</em></div><div class="card"><ul class="fb">${rows.map((r,i)=>{const pct=r.planned?Math.min(1,r.done/r.planned):0,id=r.user_id;
-    return`<li class="${r.is_me?'me':''}"><span class="rk">${i+1}</span><span class="fav">${pupSVG(friendPet(r.pet,r.level),{mini:true,still:true})}</span><div class="fm"><b>${esc(r.is_me?'You':r.name||'Friend')}${!r.is_me&&FR.share.close&&Array.isArray(FR.close)&&FR.close.includes(id)?' <span class="cf" title="Close friend" aria-label="close friend">★</span>':''}</b><small>Level ${r.level} · ${r.streak?r.streak+'-week streak':'no streak yet'} · ${r.done}/${r.planned||0} sessions</small><div class="fbar"><i style="width:${(pct*100).toFixed(0)}%"></i></div>${r.last_session&&!r.is_me?`<small>Last: ${esc(r.last_session.text)}</small>`:''}${r.prs&&r.prs.length&&!r.is_me?`<small>Best: ${esc(r.prs[0].text)}</small>`:''}
+    return`<li class="${r.is_me?'me':''}"><span class="rk">${i+1}</span><span class="fav">${pupSVG(friendPet(r.pet,r.level),{mini:true,still:true})}</span><div class="fm"><b>${esc(r.is_me?'You':r.name||'Friend')}</b><small>Level ${r.level} · ${r.streak?r.streak+'-week streak':'no streak yet'} · ${r.done}/${r.planned||0} sessions</small><div class="fbar"><i style="width:${(pct*100).toFixed(0)}%"></i></div>${r.last_session&&!r.is_me?`<small>Last: ${esc(r.last_session.text)}</small>`:''}${r.prs&&r.prs.length&&!r.is_me?`<small>Best: ${esc(r.prs[0].text)}</small>`:''}
       ${r.is_me?'':`<div class="facts"><button class="cheerbtn ${FR.sent[id+'cheer']?'on':''}" data-fx="cheer" data-id="${id}" aria-label="Cheer ${esc(r.name)}">👏<small>Cheer</small></button><button class="cheerbtn ${FR.sent[id+'nudge']?'on':''}" data-fx="nudge" data-id="${id}" aria-label="Nudge ${esc(r.name)}">👋<small>Nudge</small></button><button class="cheerbtn" data-fx="team" data-id="${id}" data-n="${esc(r.name)}" aria-label="Start a streak with ${esc(r.name)}">🔥<small>Streak</small></button><a class="cheerbtn" href="#chat-${id}" aria-label="Chat with ${esc(r.name)}">💬<small>Chat</small></a>${(r.sessions||[]).length?`<button class="cheerbtn" data-fx="ask" data-id="${id}" aria-label="Ask ${esc(r.name)} for a workout">📋<small>Ask workout</small></button>`:''}</div>`}</div></li>
     ${S.ask===id?`<li><div class="fm"><small>Ask ${esc(r.name)} for a copy of:</small><div class="pills sm" style="margin-top:6px">${r.sessions.map(s=>`<button class="pill" data-fx="askgo" data-id="${id}" data-k="${esc(s.key)}" data-n="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div></div></li>`:''}`}).join('')}</ul>
     ${rows.length<2?'<p class="mute" style="margin-top:8px">Invite a friend below to start comparing.</p>':''}</div>`;
@@ -2254,8 +2252,7 @@ function vFriends(){
     <div class="srow"><div><b>Session names</b><small>Show “Upper + posture” instead of just “Gym”</small></div><button class="tog ${FR.share.names?'on':''}" data-fx="sh" data-k="names" role="switch" aria-checked="${!!FR.share.names}" aria-label="Share session names"></button></div>
     <div class="srow"><div><b>Personal records</b><small>Your best lifts</small></div><button class="tog ${FR.share.prs?'on':''}" data-fx="sh" data-k="prs" role="switch" aria-checked="${!!FR.share.prs}" aria-label="Share personal records"></button></div>
     <div class="srow"><div><b>Session details</b><small>Distances, times and sets in your posts</small></div><button class="tog ${FR.share.details?'on':''}" data-fx="sh" data-k="details" role="switch" aria-checked="${!!FR.share.details}" aria-label="Share session details"></button></div>
-    ${Array.isArray(FR.close)?`<div class="srow"><div><b>Close friends only</b><small>Your posts, records and session details go only to friends you pick. Everyone still sees your pup, level and streak</small></div><button class="tog ${FR.share.close?'on':''}" data-fx="sh" data-k="close" role="switch" aria-checked="${!!FR.share.close}" aria-label="Close friends only"></button></div>
-    ${FR.share.close?(()=>{const fr=(FR.board||[]).filter(x=>!x.is_me);return fr.length?`<div class="pills sm" style="margin:4px 0 8px" role="group" aria-label="Close friends">${fr.map(r=>`<button class="pill ${FR.close.includes(r.user_id)?'on':''}" data-fx="cfr" data-id="${r.user_id}" aria-pressed="${FR.close.includes(r.user_id)}">${esc(r.name||'Friend')}</button>`).join('')}</div><p class="mute" style="font-size:0.8125rem;margin:0 0 6px">${FR.close.length?FR.close.length+' close friend'+(FR.close.length>1?'s':''):'Pick at least one friend, or nobody sees your posts'}</p>`:'<p class="mute" style="font-size:0.8125rem;margin:0 0 6px">Add friends first, then pick your close ones here.</p>'})():''}`:''}
+
     <p class="mute" style="font-size:0.8125rem;margin-top:8px">Check-ins (sleep, energy, pain) are never shared. Chats are only between the two of you.</p></div>`;
   const fr=rows.filter(r=>!r.is_me);
   if(fr.length)h+=`<details class="card" style="margin-top:16px"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><span><button class="lnk" data-fx="report" data-id="${r.user_id}">Report</button> <button class="lnk" data-fx="block" data-id="${r.user_id}">Block</button> <button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></span></div>`).join('')}</details>`;
@@ -2357,9 +2354,6 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(
     if(a==='cfb'){const d=(CO.rows||[]).find(x=>x.id===id);if(!d)return;const v=d.feedback===b.dataset.v?null:b.dataset.v;d.feedback=v;CO.note=v==='down'?id:null;render();if(v==='down')setTimeout(()=>{const i=document.getElementById('cnote');if(i)i.focus()},50);const r=await sb.from('coach_decisions').update({feedback:v}).eq('id',id);if(r.error)throw r.error;return}
     if(a==='cnote'){const d=(CO.rows||[]).find(x=>x.id===id),i=document.getElementById('cnote');if(!d||!i)return;const t=i.value.trim().slice(0,300);d.feedback_note=t||null;CO.note=null;render();const r=await sb.from('coach_decisions').update({feedback_note:t||null}).eq('id',id);if(r.error)throw r.error;toast('Sent to your coach');return}
     if(a==='cundo'){b.disabled=true;await coachUndo(id);return}
-    if(a==='cfr'){if(!Array.isArray(FR.close))return;const on=FR.close.includes(id);FR.close=on?FR.close.filter(x=>x!==id):[...FR.close,id];haptic('select');render();
-      const r=on?await sb.from('close_friends').delete().eq('user_id',myId()).eq('friend_id',id):await sb.from('close_friends').insert({user_id:myId(),friend_id:id});
-      if(r.error){FR.close=on?[...FR.close,id]:FR.close.filter(x=>x!==id);render();throw r.error}return}
     if(a==='sh'){const k=b.dataset.k;FR.share={...FR.share,[k]:!FR.share[k]};render();const r=await sb.from('profiles').update({share:FR.share}).eq('id',myId());if(r.error)throw r.error;pushStats(true);return}
     if(a==='block'){if(!confirm('Block '+nameOf(id)+'? They’re removed as a friend, can’t message you or add you again. They aren’t told.'))return;const r=await sb.rpc('block_user',{other:id});if(r.error)throw r.error;toast('Blocked');if(location.hash.startsWith('#chat'))location.hash='#friends';loadFriends(true);return}
     if(a==='report'){const why=prompt('Report '+nameOf(id)+'. What happened? (Runset reviews reports within 24 hours. They will also be blocked.)');if(why==null)return;if(!why.trim()){toast('Add a few words about what happened');return}const r=await sb.rpc('report_user',{other:id,reason:why.trim().slice(0,500),also_block:true});if(r.error)throw r.error;toast('Reported and blocked. Thank you.');if(location.hash.startsWith('#chat'))location.hash='#friends';loadFriends(true);return}
@@ -3075,7 +3069,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261226185857';
+const RS_BUILD='20261227002556';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 0.8125rem Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
