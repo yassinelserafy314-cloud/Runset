@@ -4,26 +4,29 @@
 import { McpServer } from 'npm:@modelcontextprotocol/sdk@1.25.3/server/mcp.js'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { z } from 'npm:zod@3.25.76'
+import { registerCoachTools } from './coach_tools.ts'
 
 const APP_URL = 'https://runset.fit/'
 
 // ---------- limits (same as the app's builder) ----------
 const LIM = { sets: [1, 12], reps: 100, rest: [0, 600], sessionMin: 180, runMin: 240, weeks: [1, 24] } as const
-const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+export const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const CORE = ['run', 'gym', 'task']
-const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times', 'trip']
+export const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times', 'trip']
+const KEEP = 'The user turned on "Keep my plan" in Settings: their exercises stay the same. Adjust weights, sets, reps, rest or the weekly pattern instead. If a swap is really needed (for example an exercise hurts), tell the user why; they can swap it themselves in the app or turn the setting off.'
+const sameNames = (a: Json, b: Json) => { const n = (s: Json) => ((s && s.exercises) || []).map((e: Json) => String(e.name || '').toLowerCase()).sort().join('|'); return n(a) === n(b) }
 const RESERVED = ['run', 'gym', 'task', 'tasks', 'times', 'check', 'habits', 'water', 'date', 'desk', 'sports', 'mv', 'fr', 'moved', 'from']
 const MUSCLES = ['chest', 'shoulders', 'reardelts', 'triceps', 'biceps', 'forearms', 'lats', 'upperback', 'lowerback', 'core', 'obliques', 'glutes', 'quads', 'hamstrings', 'calves'] as const
 
-type Json = any
-const pd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
+export type Json = any
+export const pd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)) }
 const ds = (d: Date) => d.toISOString().slice(0, 10)
-const addD = (s: string, n: number) => { const d = pd(s); d.setUTCDate(d.getUTCDate() + n); return ds(d) }
-const diff = (a: string, b: string) => Math.round((pd(b).getTime() - pd(a).getTime()) / 864e5)
+export const addD = (s: string, n: number) => { const d = pd(s); d.setUTCDate(d.getUTCDate() + n); return ds(d) }
+export const diff = (a: string, b: string) => Math.round((pd(b).getTime() - pd(a).getTime()) / 864e5)
 const slug = (t: string) => String(t || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30)
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
-const ok = (o: unknown) => ({ content: [{ type: 'text' as const, text: typeof o === 'string' ? o : JSON.stringify(o, null, 1) }] })
-const fail = (msg: string) => ({ isError: true, content: [{ type: 'text' as const, text: msg }] })
+export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+export const ok = (o: unknown) => ({ content: [{ type: 'text' as const, text: typeof o === 'string' ? o : JSON.stringify(o, null, 1) }] })
+export const fail = (msg: string) => ({ isError: true, content: [{ type: 'text' as const, text: msg }] })
 
 // ---------- program helpers (mirror the app) ----------
 // Pause (sick or trip), set by the user in the app: settings.pauses = [{id, type, from, to|null}] (to null = until they tap I'm back).
@@ -36,7 +39,11 @@ function pausedBefore(set: Json, date: string, from: string) { let n = 0; const 
   pausesOf(set).forEach(p => { const a = p.from > from ? p.from : from, e = pauseEnd(p) < e0 ? pauseEnd(p) : e0; if (a <= e) n += diff(a, e) + 1 }); return n }
 export const bwk = (c: Json, set: Json, date: string) => Math.floor((diff(c.start, date) - pausedBefore(set, date, c.start)) / 7)
 export const runBack = (c: Json, set: Json, date: string) => pausesOf(set).reduce((b: number, p: Json) => p.to && p.to < date && p.from >= c.start ? b + Math.min(3, Math.floor((diff(p.from, p.to) + 1) / 7)) : b, 0)
-function sportsOf(c: Json): Json[] {
+// On-water rowing plan: {warm, reps, on, unit:'min'|'m', spm, rest, cool, note}; minutes, metres, strokes per minute.
+const ROW0 = { warm: 10, reps: 4, on: 8, unit: 'min', spm: 22, rest: 3, cool: 5 }
+function rowMinOf(r: Json): number { const piece = r.unit === 'm' ? r.on / 500 * 2.5 : r.on; return Math.round(r.warm + r.reps * piece + Math.max(0, r.reps - 1) * r.rest + r.cool) }
+function rowText(r0: Json): string { const r = { ...ROW0, ...(r0 || {}) }; return `${r.reps > 1 ? r.reps + ' × ' : ''}${r.on} ${r.unit === 'm' ? 'm' : 'min'} at ${r.spm} strokes/min, ${r.rest} min rest, ${r.warm} min warm-up, ${r.cool} min cool-down (about ${rowMinOf(r)} min)${r.note ? '. Note: ' + r.note : ''}` }
+export function sportsOf(c: Json): Json[] {
   if (Array.isArray(c.sports)) return c.sports
   const d = c.tennisDays
   return d && d.length ? [{ id: 'tennis', name: 'Tennis', emoji: '🎾', days: d, time: '07:00', min: 90 }] : []
@@ -75,7 +82,7 @@ function runIsShort(c: Json, set: Json, date: string) {
   for (let i = 0; i < 7; i++) { const it = planRaw(c, set, addD(ws, i)); if (it.some(p => p.kind === 'run') && !hasOther(it)) { solo = true; break } }
   return solo || !(set && set.runFull && set.runFull[ws] === date)
 }
-function planFor(c: Json, set: Json, date: string) {
+export function planFor(c: Json, set: Json, date: string) {
   const it = planRaw(c, set, date), r = it.find(p => p.kind === 'run')
   if (r && hasOther(it) && runIsShort(c, set, date)) r.name += ' (short run: shares the day with another session)'
   return it
@@ -103,13 +110,13 @@ function summarizeLog(l: Json, c: Json) {
   const out: string[] = []
   if (l.gym) { let n = 0; Object.values(l.gym.sets || {}).forEach((a: Json) => (a || []).forEach((x: Json) => { if (x && x.done) n++ })); out.push(`gym ${c.sessions?.[l.gym.session]?.name || l.gym.session}: ${n} sets${l.gym.done ? ', finished' : ''}`) }
   if (l.run && l.run.done) out.push(`run ${l.run.km ? l.run.km + ' km' : ''} ${l.run.min ? l.run.min + ' min' : ''}${l.run.rpe ? ' effort ' + l.run.rpe + '/10' : ''}`.trim())
-  for (const k in l) if (!NONSP.includes(k) && l[k] && l[k].done) out.push(`${sportsOf(c).find(x => x.id === k)?.name || k} ${l[k].min || ''} min${l[k].rating ? ' rated ' + l[k].rating + '/5' : ''}`)
+  for (const k in l) if (!NONSP.includes(k) && l[k] && l[k].done) out.push(`${sportsOf(c).find(x => x.id === k)?.name || k} ${l[k].km ? l[k].km + ' km ' : ''}${l[k].spm ? 'at ' + l[k].spm + ' spm ' : ''}${l[k].min || ''} min${l[k].rating ? ' rated ' + l[k].rating + '/5' : ''}`)
   if (l.check && Object.keys(l.check).length) out.push('check-in ' + JSON.stringify(l.check))
   return out.join('; ')
 }
 
 // ---------- data access as the user ----------
-async function load(sb: SupabaseClient, uid: string) {
+export async function load(sb: SupabaseClient, uid: string) {
   const [p, s] = await Promise.all([
     sb.from('programs').select('data,version').eq('user_id', uid).maybeSingle(),
     sb.from('settings').select('data,version').eq('user_id', uid).maybeSingle()])
@@ -117,7 +124,7 @@ async function load(sb: SupabaseClient, uid: string) {
   if (s.error) throw new Error(s.error.message)
   return { c: (p.data && p.data.data) || {}, set: (s.data && s.data.data) || {} }
 }
-async function saveProgram(sb: SupabaseClient, uid: string, c: Json) {
+export async function saveProgram(sb: SupabaseClient, uid: string, c: Json) {
   const r = await sb.from('programs').upsert({ user_id: uid, data: c }, { onConflict: 'user_id' }); if (r.error) throw new Error(r.error.message)
 }
 async function saveSettings(sb: SupabaseClient, uid: string, set: Json) {
@@ -126,7 +133,7 @@ async function saveSettings(sb: SupabaseClient, uid: string, set: Json) {
 function blankProgram(start: string) {
   return { block: 1, start, coach: '', sessions: {}, gymDays: {}, runDays: [], runs: [{ reps: 6, run: 60, walk: 90, warm: 300 }], weeks: [{ rir: 3, note: '' }, { rir: 3, note: '' }, { rir: 2, note: '' }, { rir: 3, deload: true, note: 'Lighter week.' }], sports: [], habits: [{ id: 'water', name: 'Water goal' }, { id: 'sleep', name: '7+ h sleep' }], desk: [], warmup: [], overrides: {} }
 }
-function materialize(c: Json) { if (!Array.isArray(c.sports)) { c.sports = sportsOf(c); delete c.tennisDays; if (c.times) delete c.times.tennis } return c }
+export function materialize(c: Json) { if (!Array.isArray(c.sports)) { c.sports = sportsOf(c); delete c.tennisDays; if (c.times) delete c.times.tennis } return c }
 
 // ---------- schemas ----------
 const exerciseIn = z.object({
@@ -256,7 +263,7 @@ export function readinessFrom(rows: Json[], date: string) {
     data: { recovery: t.recovery ?? null, hrv: t.hrv ?? null, hrv_7d_avg: hrvB && Math.round(hrvB), rhr: t.rhr ?? null, rhr_7d_avg: rhrB && Math.round(rhrB), sleep_hours: t.sleep_hours ?? null } }
 }
 let KNOW: string | null = null, KNOW_AT = 0
-async function knowledge(): Promise<string> {
+export async function knowledge(): Promise<string> {
   if (KNOW && Date.now() - KNOW_AT < 6 * 3600e3) return KNOW
   try { const r = await fetch(APP_URL + 'coach/knowledge.md'); if (r.ok) { KNOW = await r.text(); KNOW_AT = Date.now() } } catch (_) { /* keep the last copy */ }
   return KNOW || ''
@@ -323,12 +330,12 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const week = Array.from({ length: 7 }, (_, i) => { const d = addD(ws, i); return { date: d, day: DOW[pd(d).getUTCDay()], items: planFor(c, set, d).map(p => ({ ...p, done: isDone(logs[d], p) })), ...(pauseOn(set, d) ? { paused: pauseOn(set, d).type } : {}) } })
     const w = bwk(c, set, today), pz = pausesOf(set).filter(p => pauseEnd(p) >= addD(today, -28))
     return ok({
-      name: set.name || null, today, block: c.block, block_start: c.start, block_week: w + 1, weeks_in_block: (c.weeks || []).length,
+      name: set.name || null, today, ...(set.keepPlan ? { keep_plan: 'On: do not swap or replace exercises; adjust weights, sets, reps and rest only.' } : {}), block: c.block, block_start: c.start, block_week: w + 1, weeks_in_block: (c.weeks || []).length,
       this_week_settings: (c.weeks || [])[Math.min(Math.max(w, 0), (c.weeks || []).length - 1)] || null,
       weekly_pattern: DOW.map((n, d) => ({ day: n, gym: c.gymDays?.[d] || null, run: (c.runDays || []).includes(d), sports: sp.filter(x => (x.days || []).includes(d)).map(x => x.name) })),
       gym_sessions: Object.fromEntries(Object.entries(c.sessions || {}).map(([k, s]: [string, Json]) => [k, { name: s.name, focus: s.focus, about_min: estMin(s), exercises: (s.exercises || []).map((e: Json) => exLine(s, e)) }])),
       runs_by_week: (c.runs || []).map((r: Json, i: number) => ({ week: i + 1, plan: runText(r), total_min: runTotal(r) })),
-      sports: sp.map(x => ({ id: x.id, name: x.name, days: (x.days || []).map((d: number) => DOW[d]), time: x.time, minutes: x.min })),
+      sports: sp.map(x => ({ id: x.id, name: x.name, days: (x.days || []).map((d: number) => DOW[d]), time: x.time, minutes: x.min, ...(x.kind === 'row' ? { rowing: rowText(x.row) } : {}) })),
       this_week: week,
       last_14_days: Object.entries(logs).filter(([d]) => d <= today).map(([d, l]) => ({ date: d, summary: summarizeLog(l, c) })).filter(x => x.summary),
       coach_note: c.coach || '',
@@ -409,8 +416,9 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     inputSchema: { key: z.string().regex(/^[A-Za-z0-9]{1,8}$/).optional().describe('Existing key to replace, e.g. "A". Omit to create.'),
       name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20), blocks: blocksIn },
   }, async (a) => {
-    const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
+    const { c, set } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
     materialize(c); c.sessions = c.sessions || {}
+    if (set.keepPlan && a.key && c.sessions[a.key] && !sameNames(c.sessions[a.key], { exercises: a.exercises })) return fail(KEEP)
     let key = a.key; if (!key) { let n = Object.keys(c.sessions).length + 1; do { key = 'S' + n++ } while (c.sessions[key]) }
     const s = buildSession(c, a.name, a.focus, a.exercises, await libMap(), a.blocks)
     if (estMin(s) > LIM.sessionMin) return fail(`That session would take about ${estMin(s)} minutes. Keep it under 3 hours.`)
@@ -423,7 +431,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     description: 'Replace one exercise in a gym session with another, keeping sets, target and rest unless given.',
     inputSchema: { session_key: z.string().max(8), old_name: z.string().max(40), new_exercise: exerciseIn.partial().extend({ name: z.string().min(1).max(40) }) },
   }, async (a) => {
-    const { c } = await load(sb, uid); const s = c.sessions?.[a.session_key]; if (!s) return fail('Unknown session_key.')
+    const { c, set } = await load(sb, uid); if (set.keepPlan) return fail(KEEP); const s = c.sessions?.[a.session_key]; if (!s) return fail('Unknown session_key.')
     const i = (s.exercises || []).findIndex((e: Json) => e.name.toLowerCase() === a.old_name.toLowerCase()); if (i < 0) return fail('That exercise is not in the session.')
     const old = s.exercises[i]
     const merged = { group: old.group, style: a.new_exercise.style ?? old.style ?? 'straight', ...(old.tempo || a.new_exercise.tempo ? { tempo: a.new_exercise.tempo ?? old.tempo } : {}), warmup_sets: a.new_exercise.warmup_sets ?? old.warm ?? 0, name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '', ...(a.new_exercise.video ? { video: a.new_exercise.video } : {}) }
@@ -460,19 +468,26 @@ export function makeServer(sb: SupabaseClient, uid: string) {
 
   server.registerTool('manage_sport', {
     title: 'Add, edit or remove a sport',
-    description: 'Each person adds their own sports (tennis, padel, football…). Removing a sport keeps its past logs.',
+    description: 'Each person adds their own sports (tennis, padel, football…). Removing a sport keeps its past logs. For on-water rowing, pass rowing to give the sport a piece plan (the app shows it with a piece timer); progress it gradually: add a piece, a minute or 2 strokes/min at a time, not all at once.',
     inputSchema: { action: z.enum(['add', 'update', 'remove']), sport_id: z.string().max(40).optional(),
       name: z.string().min(1).max(24).regex(/^[^<>"'&`]+$/, 'Plain text only').optional(), emoji: z.string().max(8).regex(/^[^<>"'&`]*$/).optional(), days: z.array(z.number().int().min(0).max(6)).max(7).optional(),
-      time: z.string().regex(/^\d{2}:\d{2}$/).optional(), minutes: z.number().int().min(5).max(600).optional(), place: z.string().max(40).optional() },
+      time: z.string().regex(/^\d{2}:\d{2}$/).optional(), minutes: z.number().int().min(5).max(600).optional(), place: z.string().max(40).optional(),
+      rowing: z.object({ pieces: z.number().int().min(1).max(30), piece_length: z.number().min(1).max(20000).describe('Minutes, or metres when piece_unit is m'), piece_unit: z.enum(['min', 'm']).default('min'),
+        rate_spm: z.number().int().min(14).max(40), rest_min: z.number().min(0).max(15).default(3), warmup_min: z.number().min(0).max(30).default(10), cooldown_min: z.number().min(0).max(30).default(5), note: z.string().max(140).regex(/^[^<>"'&`]*$/).default('') }).optional()
+        .describe('On-water rowing piece plan, e.g. 4 pieces of 8 min at 22 spm with 3 min rest') },
   }, async (a) => {
     const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
     materialize(c)
     if (a.action === 'add') { if (!a.name) return fail('name is required.'); let id = slug(a.name) || 'sport'; if (RESERVED.includes(id) || c.sports.some((x: Json) => x.id === id)) id = 's-' + id + '-' + Math.random().toString(36).slice(2, 5)
-      c.sports.push({ id, name: a.name, emoji: a.emoji || '🏅', days: a.days || [], time: a.time || '18:00', min: a.minutes || 60, place: a.place || '' }) }
+      c.sports.push({ id, name: a.name, emoji: a.emoji || (a.rowing ? '🚣' : '🏅'), days: a.days || [], time: a.time || '18:00', min: a.minutes || 60, place: a.place || '' }) }
     else { const x = c.sports.find((s: Json) => s.id === a.sport_id); if (!x) return fail('Unknown sport_id.')
       if (a.action === 'remove') c.sports = c.sports.filter((s: Json) => s !== x)
       else Object.assign(x, { ...(a.name ? { name: a.name } : {}), ...(a.emoji ? { emoji: a.emoji } : {}), ...(a.days ? { days: a.days } : {}), ...(a.time ? { time: a.time } : {}), ...(a.minutes ? { min: a.minutes } : {}), ...(a.place != null ? { place: a.place } : {}) }) }
-    await saveProgram(sb, uid, c); return ok(`Sport ${a.action} saved.`)
+    if (a.rowing && a.action !== 'remove') { const x = a.action === 'add' ? c.sports[c.sports.length - 1] : c.sports.find((s: Json) => s.id === a.sport_id)
+      const R = a.rowing; if (R.piece_unit === 'm' && R.piece_length < 100) return fail('Distance pieces are in metres: use 100 or more.'); if (R.piece_unit === 'min' && R.piece_length > 90) return fail('Time pieces are in minutes: use 90 or less.')
+      x.kind = 'row'; x.row = { warm: R.warmup_min, reps: R.pieces, on: R.piece_length, unit: R.piece_unit, spm: R.rate_spm, rest: R.rest_min, cool: R.cooldown_min, ...(R.note ? { note: R.note } : {}) }
+      x.min = rowMinOf(x.row); if (x.min > 600) return fail('That rowing session would be over 10 hours.') }
+    await saveProgram(sb, uid, c); return ok(`Sport ${a.action} saved.${a.rowing ? ' Rowing plan: ' + rowText(c.sports.find((s: Json) => s.kind === 'row' && (a.action === 'add' ? s === c.sports[c.sports.length - 1] : s.id === a.sport_id))?.row) : ''}`)
   })
 
   server.registerTool('write_block', {
@@ -486,7 +501,8 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       gym_days: z.record(z.enum(['0', '1', '2', '3', '4', '5', '6']), z.string().max(8)).default({}),
     },
   }, async (a) => {
-    const cur = (await load(sb, uid)).c
+    const L0 = await load(sb, uid), cur = L0.c
+    if (L0.set.keepPlan && a.gym_sessions) for (const [k, s] of Object.entries(a.gym_sessions)) if (cur.sessions?.[k] && !sameNames(cur.sessions[k], s)) return fail(KEEP)
     const c = cur.start ? materialize(cur) : blankProgram(a.start)
     const runs = a.runs.map(toRun); const err = checkRunRamp(runs, a.run_days.length); if (err) return fail(err)
     if (a.gym_sessions) { const ns: Json = {}, LX = await libMap(); for (const [k, s] of Object.entries(a.gym_sessions)) { const b = buildSession(c, s.name, s.focus, s.exercises, LX, s.blocks); if (estMin(b) > LIM.sessionMin) return fail(`${s.name} would take about ${estMin(b)} min; keep it under 3 hours.`); ns[k] = b } c.sessions = ns }
@@ -569,156 +585,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
   })
 
 
-  server.registerTool('get_readiness', {
-    title: 'Read readiness',
-    description: 'How ready the body is to train on a date, as a score 1-5 worked out in code from watch data (recovery, HRV and resting HR against the user\'s own 7-day average, sleep, yesterday\'s strain), with the action to take. score is null when there is no watch data: then there is no readiness score and the check-in is information only. Also returns that day\'s check-in and the last 7 days of scores. Do not recompute or override the score.',
-    inputSchema: { date: isoDate }, annotations: { readOnlyHint: true },
-  }, async (a) => {
-    const [h, l] = await Promise.all([
-      sb.from('health_daily').select('day,recovery,hrv,rhr,strain,sleep_hours,calibrating').eq('user_id', uid).gte('day', addD(a.date, -15)).lte('day', a.date).order('day'),
-      sb.from('logs').select('data').eq('user_id', uid).eq('day', a.date).maybeSingle()])
-    if (h.error) throw new Error(h.error.message)
-    const rows = h.data || [], today = readinessFrom(rows, a.date)
-    const week = Array.from({ length: 7 }, (_, i) => addD(a.date, -i)).map(d => ({ date: d, score: (readinessFrom(rows, d) as Json).score }))
-    return ok({ ...today, last_7_days: week, check_in: l.data?.data?.check || null })
-  })
-
-  server.registerTool('coach_knowledge', {
-    title: 'Read the coaching knowledge file',
-    description: 'Runset\'s coaching rules as lookup tables: readiness actions, gym progression, plan templates, running ladder, schedule problems (missed sessions, travel, illness), sports, pain and safety, answer shapes and what never to do. Read it before coaching and follow it.',
-    inputSchema: {}, annotations: { readOnlyHint: true },
-  }, async () => { const k = await knowledge(); return k ? ok(k) : fail('The knowledge file is not reachable right now.') })
-
-  server.registerTool('get_recovery', {
-    title: 'Read recovery, strain and sleep',
-    description: 'Daily Whoop data synced into Runset: recovery % (green 67+, yellow 34-66, red under 34), HRV (ms), resting HR, sleep hours and performance, day strain, and Whoop workouts. Use it to adjust today\'s session intensity or spot trends. Empty if the user has not connected Whoop in Runset Settings.',
-    inputSchema: { start: isoDate, end: isoDate },
-    annotations: { readOnlyHint: true },
-  }, async (a) => {
-    const r = await sb.from('health_daily').select('day,recovery,hrv,rhr,spo2,skin_temp,strain,sleep_hours,sleep_perf,sleep_need_hours,resp_rate,workouts,calibrating').eq('user_id', uid).gte('day', a.start).lte('day', a.end).order('day')
-    if (r.error) throw new Error(r.error.message)
-    if (!r.data?.length) return ok('No Whoop data for those dates. The user can connect Whoop in Runset: Settings → Account → Whoop.')
-    return ok(r.data)
-  })
-
-  // ---------- AI coach: detail, journal, decisions, reviews, lessons ----------
-  server.registerTool('get_training_detail', {
-    title: 'Read training detail',
-    description: 'Day by day: every gym set (kg × reps), how each exercise felt (easy/good/hard), runs (km, minutes, effort), sports, the morning check-in, habits, and what was planned vs done. Use for coaching decisions; get_overview only has summaries.',
-    inputSchema: { start: isoDate, end: isoDate }, annotations: { readOnlyHint: true },
-  }, async (a) => {
-    if (diff(a.start, a.end) > 62 || diff(a.start, a.end) < 0) return fail('Use a range of up to 62 days, start before end.')
-    const { c, set } = await load(sb, uid)
-    const r = await sb.from('logs').select('day,data').eq('user_id', uid).gte('day', a.start).lte('day', a.end).order('day'); if (r.error) throw new Error(r.error.message)
-    const logs: Record<string, Json> = {}; (r.data || []).forEach((x: Json) => { logs[x.day] = x.data })
-    const exName = (id: string) => { for (const s of Object.values(c.sessions || {}) as Json[]) for (const e of s.exercises || []) if (e.id === id) return e.name; return id }
-    const out: Json[] = []
-    for (let d = a.start; d <= a.end; d = addD(d, 1)) {
-      const l = logs[d] || {}, row: Json = { date: d, day: DOW[pd(d).getUTCDay()], planned: planFor(c, set, d).map((p: Json) => p.name + (p.kind === 'gym' ? ' (gym)' : '')) }
-      if ((c.overrides || {})[d]?.light) row.light_day = true
-      if (pauseOn(set, d)) row.paused = pauseOn(set, d).type
-      if (l.trip?.done) row.hotel_workout_done = true
-      if (l.gym) row.gym = { session: c.sessions?.[l.gym.session]?.name || l.gym.session, finished: !!l.gym.done, exercises: Object.entries(l.gym.sets || {}).map(([id, arr]: [string, Json]) => ({ name: exName(id), sets: (arr || []).filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')), feel: l.gym.feel?.[id] || null, ...(l.gym.wu?.[id]?.some((x: Json) => x && x.done) ? { warm_up_sets: l.gym.wu[id].filter((x: Json) => x && x.done).length } : {}), ...(l.gym.xs?.[id]?.some((x: Json) => x && x.done) ? { extra_sets: l.gym.xs[id].filter((x: Json) => x && x.done).map((x: Json) => [x.kg ? x.kg + 'kg' : '', x.reps ? x.reps + ' reps' : '', x.sec ? x.sec + 's' : ''].filter(Boolean).join(' × ')) } : {}) })).filter((e: Json) => e.sets.length), ...(l.gym.blk ? { blocks: l.gym.blk } : {}), ...(l.gym.edits ? { changed_during_workout: Object.entries(l.gym.edits).map(([id, d]: [string, Json]) => ({ exercise: exName(id), change: d.act === 'swap' ? 'swapped for ' + (d.to?.name || '?') : d.act === 'skip' ? 'skipped' : 'moved to the end', reason: ({ busy: 'machine or space taken', tired: 'too tired', pain: 'pain or discomfort', time: 'short on time', equip: 'missing equipment', other: 'other' } as Json)[d.why] || d.why })) } : {}) }
-      if (l.run) row.run = { done: !!l.run.done, km: l.run.km ?? null, min: l.run.min ?? null, effort: l.run.rpe ?? null, source: l.run.src || null }
-      const sp: Json[] = []; for (const k in l) if (!NONSP.includes(k) && l[k] && typeof l[k] === 'object') sp.push({ sport: sportsOf(c).find(x => x.id === k)?.name || k, done: !!l[k].done, min: l[k].min ?? null, rating: l[k].rating ?? null, notes: l[k].focus || l[k].notes || null })
-      if (sp.length) row.sports = sp
-      if (l.check && Object.keys(l.check).length) row.check_in = l.check
-      if (l.habits) row.habits = l.habits
-      if (Object.keys(row).length > 3 || row.planned.length) out.push(row)
-    }
-    return ok(out)
-  })
-
-  server.registerTool('coach_journal', {
-    title: 'Read the coach journal',
-    description: 'Your memory as this user\'s coach: active lessons you learned about them, your recent decisions with reasoning, expected effect, outcome reviews, the user\'s feedback (👍/👎, notes, undone), decisions now due for review, and recent automatic recovery adjustments. Read this before deciding anything.',
-    inputSchema: { today: isoDate }, annotations: { readOnlyHint: true },
-  }, async ({ today }) => {
-    const [ls, ds, ra] = await Promise.all([
-      sb.from('coach_lessons').select('id,lesson,created_at').eq('user_id', uid).eq('active', true).order('created_at'),
-      sb.from('coach_decisions').select('id,created_at,title,summary,reasoning,evidence,expected,review_on,changed,outcome,outcome_score,reviewed_at,feedback,feedback_note,undone_at').eq('user_id', uid).gte('created_at', addD(today, -60)).order('created_at', { ascending: false }).limit(40),
-      sb.from('recovery_actions').select('*').eq('user_id', uid).gte('day', addD(today, -14)).order('day')])
-    if (ls.error) throw new Error(ls.error.message); if (ds.error) throw new Error(ds.error.message)
-    const dec = ds.data || []
-    return ok({
-      lessons: ls.data || [],
-      due_for_review: dec.filter((d: Json) => !d.reviewed_at && d.review_on && d.review_on <= today).map((d: Json) => ({ id: d.id, title: d.title, expected: d.expected, made: d.created_at.slice(0, 10), feedback: d.feedback, undone: !!d.undone_at })),
-      decisions: dec,
-      automatic_recovery_adjustments: ra.data || [],
-      score_so_far: { reviewed: dec.filter((d: Json) => d.reviewed_at).length, worked: dec.filter((d: Json) => d.outcome_score === 1).length, didnt: dec.filter((d: Json) => d.outcome_score === -1).length, thumbs_up: dec.filter((d: Json) => d.feedback === 'up').length, thumbs_down: dec.filter((d: Json) => d.feedback === 'down').length, undone: dec.filter((d: Json) => d.undone_at).length },
-    })
-  })
-
-  server.registerTool('coach_start', {
-    title: 'Start a coaching change',
-    description: 'Call right before you change the plan. It saves the current plan so record_decision can show the user exactly what changed and let them undo it.',
-    inputSchema: {},
-  }, async () => {
-    const { c, set } = await load(sb, uid)
-    const r = await sb.from('coach_state').upsert({ user_id: uid, snapshot: { program: c, dayOv: set.dayOv || {} }, snap_at: new Date().toISOString() }, { onConflict: 'user_id' }); if (r.error) throw new Error(r.error.message)
-    return ok('Plan saved. Make your changes, then call record_decision.')
-  })
-
-  server.registerTool('record_decision', {
-    title: 'Record a coaching decision',
-    description: 'Log what you decided and why, after changing the plan (or after deciding to keep it). If the plan changed since coach_start, the user gets a notification and can undo it in the app. Write title and summary for the user in plain words; reasoning and evidence are for you to check later. Always set expected and review_on so you can grade the decision.',
-    inputSchema: {
-      title: z.string().min(3).max(120).describe('Short, for the notification, e.g. "Thursday gym moved to Friday"'),
-      summary: z.string().max(600).describe('What changed and why, in 1–3 plain sentences for the user'),
-      reasoning: z.string().max(2500).describe('Your full reasoning, including lessons applied'),
-      evidence: z.record(z.any()).default({}).describe('The numbers you used, e.g. {"recovery": 31, "hrv_vs_avg": "-22%", "feel": "hard"}'),
-      expected: z.string().max(600).describe('What should happen if this was right, measurable, e.g. "Recovery back above 50% by Saturday; hits 10 reps on goblet squat"'),
-      review_on: isoDate.describe('When to judge it, usually 2–10 days later'),
-    },
-  }, async (a) => {
-    const { c, set } = await load(sb, uid), now = { program: c, dayOv: set.dayOv || {} }
-    const st = await sb.from('coach_state').select('snapshot,snap_at').eq('user_id', uid).maybeSingle()
-    const fresh = st.data?.snap_at && Date.now() - new Date(st.data.snap_at).getTime() < 3 * 3600e3
-    const before = fresh ? st.data!.snapshot : null
-    const changed = !!before && JSON.stringify(before) !== JSON.stringify(now)
-    const r = await sb.from('coach_decisions').insert({ user_id: uid, title: a.title, summary: a.summary, reasoning: a.reasoning, evidence: a.evidence, expected: a.expected, review_on: a.review_on, changed, before: changed ? before : null, after: changed ? now : null }).select('id').single()
-    if (r.error) throw new Error(r.error.message)
-    await sb.from('coach_state').upsert({ user_id: uid, snapshot: now, snap_at: new Date().toISOString() }, { onConflict: 'user_id' })
-    return ok(changed ? `Recorded (${r.data.id}). The user was notified and can undo it in the app.` : `Recorded as a decision without plan changes (${r.data.id}).${before ? '' : ' Call coach_start before changing the plan next time so the user can undo.'}`)
-  })
-
-  server.registerTool('review_decision', {
-    title: 'Grade a past decision',
-    description: 'Judge a decision once its review date has passed: compare what happened with what you expected, using the data and the user\'s feedback. Add a lesson when it teaches you something about this user.',
-    inputSchema: { id: z.string().uuid(), outcome: z.string().min(3).max(1200).describe('What actually happened vs expected'), score: z.union([z.literal(1), z.literal(0), z.literal(-1)]).describe('1 worked, 0 unclear, -1 did not work'), lesson: z.string().max(400).optional() },
-  }, async (a) => {
-    const r = await sb.from('coach_decisions').update({ outcome: a.outcome, outcome_score: a.score, reviewed_at: new Date().toISOString() }).eq('id', a.id).eq('user_id', uid).select('id'); if (r.error) throw new Error(r.error.message)
-    if (!r.data?.length) return fail('No such decision.')
-    if (a.lesson) { const l = await sb.from('coach_lessons').insert({ user_id: uid, lesson: a.lesson, from_decision: a.id }); if (l.error) throw new Error(l.error.message) }
-    return ok('Reviewed.' + (a.lesson ? ' Lesson saved.' : ''))
-  })
-
-  server.registerTool('manage_lessons', {
-    title: 'Add or retire coaching lessons',
-    description: 'Keep the lesson list short and true. Retire lessons that later evidence contradicts or that a newer lesson replaces. At most 25 active lessons.',
-    inputSchema: { add: z.array(z.string().min(3).max(400)).max(5).default([]), retire: z.array(z.string().uuid()).max(10).default([]) },
-  }, async (a) => {
-    if (a.retire.length) { const r = await sb.from('coach_lessons').update({ active: false }).eq('user_id', uid).in('id', a.retire); if (r.error) throw new Error(r.error.message) }
-    if (a.add.length) {
-      const n = await sb.from('coach_lessons').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('active', true)
-      if ((n.count || 0) + a.add.length > 25) return fail('Too many active lessons. Retire some first.')
-      const r = await sb.from('coach_lessons').insert(a.add.map(lesson => ({ user_id: uid, lesson }))); if (r.error) throw new Error(r.error.message)
-    }
-    return ok(`Added ${a.add.length}, retired ${a.retire.length}.`)
-  })
-
-  server.registerTool('set_day_intensity', {
-    title: 'Make a day lighter',
-    description: 'light: every gym exercise that day has one set fewer and one more rep in reserve (use for low recovery, poor sleep, soreness). normal: removes that. Today or later.',
-    inputSchema: { date: isoDate, today: isoDate, level: z.enum(['light', 'normal']) },
-  }, async (a) => {
-    if (a.date < a.today) return fail('Only today or later.')
-    const { c } = await load(sb, uid); if (!c.start) return fail('No program yet.')
-    materialize(c); c.overrides = c.overrides || {}; const ov = { ...(c.overrides[a.date] || {}) }
-    if (a.level === 'light') ov.light = true; else delete ov.light
-    if (Object.keys(ov).length) c.overrides[a.date] = ov; else delete c.overrides[a.date]
-    await saveProgram(sb, uid, c); return ok(`${a.date} set to ${a.level}.`)
-  })
+  registerCoachTools(server, sb, uid)
 
   return server
 }
