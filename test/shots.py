@@ -12,6 +12,8 @@ days = [(datetime.date.today() - datetime.timedelta(days=i)).isoformat() for i i
 HDR = [{"day": d, "recovery": v, "hrv": 50 + i, "rhr": 58, "sleep_hours": 7.2, "sleep_perf": 88, "strain": 11.3 + i / 3, "calibrating": False}
        for i, (d, v) in enumerate(zip(days, [71, 55, 30, 64, 82, 45, 74]))]
 NOWHOOP = os.environ.get('NOWHOOP')
+if os.environ.get('RS_NAME'):
+    state['settings']['name'] = os.environ['RS_NAME']; board[0]['name'] = os.environ['RS_NAME']
 def h4(route):
     u = route.request.url
     if '/rest/v1/health_daily' in u: return route.fulfill(json=[] if NOWHOOP else HDR)

@@ -12,6 +12,8 @@ const LIM = { sets: [1, 12], reps: 100, rest: [0, 600], sessionMin: 180, runMin:
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const CORE = ['run', 'gym', 'task']
 const NONSP = ['gym', 'run', 'desk', 'tasks', 'check', 'habits', 'water', 'date', 'times', 'trip']
+const KEEP = 'The user turned on "Keep my plan" in Settings: their exercises stay the same. Adjust weights, sets, reps, rest or the weekly pattern instead. If a swap is really needed (for example an exercise hurts), tell the user why; they can swap it themselves in the app or turn the setting off.'
+const sameNames = (a: Json, b: Json) => { const n = (s: Json) => ((s && s.exercises) || []).map((e: Json) => String(e.name || '').toLowerCase()).sort().join('|'); return n(a) === n(b) }
 const RESERVED = ['run', 'gym', 'task', 'tasks', 'times', 'check', 'habits', 'water', 'date', 'desk', 'sports', 'mv', 'fr', 'moved', 'from']
 const MUSCLES = ['chest', 'shoulders', 'reardelts', 'triceps', 'biceps', 'forearms', 'lats', 'upperback', 'lowerback', 'core', 'obliques', 'glutes', 'quads', 'hamstrings', 'calves'] as const
 
@@ -327,7 +329,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     const week = Array.from({ length: 7 }, (_, i) => { const d = addD(ws, i); return { date: d, day: DOW[pd(d).getUTCDay()], items: planFor(c, set, d).map(p => ({ ...p, done: isDone(logs[d], p) })), ...(pauseOn(set, d) ? { paused: pauseOn(set, d).type } : {}) } })
     const w = bwk(c, set, today), pz = pausesOf(set).filter(p => pauseEnd(p) >= addD(today, -28))
     return ok({
-      name: set.name || null, today, block: c.block, block_start: c.start, block_week: w + 1, weeks_in_block: (c.weeks || []).length,
+      name: set.name || null, today, ...(set.keepPlan ? { keep_plan: 'On: do not swap or replace exercises; adjust weights, sets, reps and rest only.' } : {}), block: c.block, block_start: c.start, block_week: w + 1, weeks_in_block: (c.weeks || []).length,
       this_week_settings: (c.weeks || [])[Math.min(Math.max(w, 0), (c.weeks || []).length - 1)] || null,
       weekly_pattern: DOW.map((n, d) => ({ day: n, gym: c.gymDays?.[d] || null, run: (c.runDays || []).includes(d), sports: sp.filter(x => (x.days || []).includes(d)).map(x => x.name) })),
       gym_sessions: Object.fromEntries(Object.entries(c.sessions || {}).map(([k, s]: [string, Json]) => [k, { name: s.name, focus: s.focus, about_min: estMin(s), exercises: (s.exercises || []).map((e: Json) => exLine(s, e)) }])),
@@ -413,8 +415,9 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     inputSchema: { key: z.string().regex(/^[A-Za-z0-9]{1,8}$/).optional().describe('Existing key to replace, e.g. "A". Omit to create.'),
       name: z.string().min(1).max(40), focus: z.string().max(80).default(''), exercises: z.array(exerciseIn).min(1).max(20), blocks: blocksIn },
   }, async (a) => {
-    const { c } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
+    const { c, set } = await load(sb, uid); if (!c.start) return fail('No program yet. Use write_block first.')
     materialize(c); c.sessions = c.sessions || {}
+    if (set.keepPlan && a.key && c.sessions[a.key] && !sameNames(c.sessions[a.key], { exercises: a.exercises })) return fail(KEEP)
     let key = a.key; if (!key) { let n = Object.keys(c.sessions).length + 1; do { key = 'S' + n++ } while (c.sessions[key]) }
     const s = buildSession(c, a.name, a.focus, a.exercises, await libMap(), a.blocks)
     if (estMin(s) > LIM.sessionMin) return fail(`That session would take about ${estMin(s)} minutes. Keep it under 3 hours.`)
@@ -427,7 +430,7 @@ export function makeServer(sb: SupabaseClient, uid: string) {
     description: 'Replace one exercise in a gym session with another, keeping sets, target and rest unless given.',
     inputSchema: { session_key: z.string().max(8), old_name: z.string().max(40), new_exercise: exerciseIn.partial().extend({ name: z.string().min(1).max(40) }) },
   }, async (a) => {
-    const { c } = await load(sb, uid); const s = c.sessions?.[a.session_key]; if (!s) return fail('Unknown session_key.')
+    const { c, set } = await load(sb, uid); if (set.keepPlan) return fail(KEEP); const s = c.sessions?.[a.session_key]; if (!s) return fail('Unknown session_key.')
     const i = (s.exercises || []).findIndex((e: Json) => e.name.toLowerCase() === a.old_name.toLowerCase()); if (i < 0) return fail('That exercise is not in the session.')
     const old = s.exercises[i]
     const merged = { group: old.group, style: a.new_exercise.style ?? old.style ?? 'straight', ...(old.tempo || a.new_exercise.tempo ? { tempo: a.new_exercise.tempo ?? old.tempo } : {}), warmup_sets: a.new_exercise.warmup_sets ?? old.warm ?? 0, name: a.new_exercise.name, sets: a.new_exercise.sets ?? old.sets, target: a.new_exercise.target ?? old.target, rest_sec: a.new_exercise.rest_sec ?? old.rest, track: a.new_exercise.track ?? (old.fields || ['kg', 'reps']).join(','), muscles: a.new_exercise.muscles ?? old.muscles ?? [], cue: a.new_exercise.cue ?? '', ...(a.new_exercise.video ? { video: a.new_exercise.video } : {}) }
@@ -497,7 +500,8 @@ export function makeServer(sb: SupabaseClient, uid: string) {
       gym_days: z.record(z.enum(['0', '1', '2', '3', '4', '5', '6']), z.string().max(8)).default({}),
     },
   }, async (a) => {
-    const cur = (await load(sb, uid)).c
+    const L0 = await load(sb, uid), cur = L0.c
+    if (L0.set.keepPlan && a.gym_sessions) for (const [k, s] of Object.entries(a.gym_sessions)) if (cur.sessions?.[k] && !sameNames(cur.sessions[k], s)) return fail(KEEP)
     const c = cur.start ? materialize(cur) : blankProgram(a.start)
     const runs = a.runs.map(toRun); const err = checkRunRamp(runs, a.run_days.length); if (err) return fail(err)
     if (a.gym_sessions) { const ns: Json = {}, LX = await libMap(); for (const [k, s] of Object.entries(a.gym_sessions)) { const b = buildSession(c, s.name, s.focus, s.exercises, LX, s.blocks); if (estMin(b) > LIM.sessionMin) return fail(`${s.name} would take about ${estMin(b)} min; keep it under 3 hours.`); ns[k] = b } c.sessions = ns }
