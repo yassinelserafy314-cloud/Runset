@@ -68,12 +68,18 @@ def run():
         pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(600)
         pg.fill('input[name=email]', 'yassin@example.com'); pg.fill('input[name=pw]', 'goodpass1'); pg.click('.go'); pg.wait_for_timeout(1500)
         out = {}
-        out['today_has_tennis_offcard'] = 'tennis' in pg.inner_text('#app').lower()
+        prog0 = state['programs'] or {}
+        tdays = set((prog0.get('tennisDays') or []) + [d for sp in (prog0.get('sports') or []) if sp.get('id') == 'tennis' for d in sp.get('days', [])])
+        import datetime as _dt
+        _w = (_dt.date.today().weekday() + 1) % 7  # 0 = Sunday, like the app
+        # tennis shows on Today exactly when today is a tennis day
+        out['today_tennis_matches_plan'] = (pg.query_selector('[data-k="tennis"]') is not None) == (_w in tdays)
         pg.screenshot(path='test/s_today.png', full_page=True)
-        # Wednesday: tennis card
+        # next tennis day (any weekday): tennis card shows
         pg.evaluate("location.hash='today'"); pg.wait_for_timeout(300)
-        for _ in range(3): pg.click('[data-a=day][data-v="1"]'); pg.wait_for_timeout(150)
-        out['wed_tennis_card'] = pg.query_selector('[data-k="tennis"]') is not None
+        ahead = next((i for i in range(1, 8) if (_w + i) % 7 in tdays), None)
+        for _ in range(ahead or 0): pg.click('[data-a=day][data-v="1"]'); pg.wait_for_timeout(150)
+        out['next_tennis_day_card'] = ahead is not None and pg.query_selector('[data-k="tennis"]') is not None
         pg.screenshot(path='test/s_wed.png', full_page=True)
         # builder
         pg.goto('http://localhost:8765/index.html#build'); pg.wait_for_timeout(1500)

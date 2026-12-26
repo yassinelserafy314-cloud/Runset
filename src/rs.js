@@ -63,23 +63,25 @@ function collection(name){
 }
 
 /* ---------- sign-in screen ---------- */
-const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#eef0ea);font:16px/1.45 -apple-system,system-ui,sans-serif;color:#111}
+const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#eef0ea);font:16px/1.45 -apple-system,system-ui,sans-serif;color:var(--ink,#111)}
 #rsAuth .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
 #rsAuth img{width:200px;margin:0 auto 8px;display:block}
+#rsAuth img.dk,[data-theme=dark] #rsAuth img.lt{display:none}
+[data-theme=dark] #rsAuth img.dk{display:block}
 #rsAuth h1{font-size:1.5rem;font-weight:700;text-align:center;margin:0}
-#rsAuth p{margin:0;text-align:center;color:#66665f;font-size:0.875rem}
-#rsAuth input{font:inherit;font-size:1rem;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
+#rsAuth p{margin:0;text-align:center;color:var(--mute,#66665f);font-size:0.875rem}
+#rsAuth input{font:inherit;font-size:1rem;color:inherit;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
 #rsAuth button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px;cursor:pointer}
 #rsAuth .go{background:linear-gradient(180deg,#e2ff6a,#c8ee27);color:#111}
 #rsAuth .go:disabled{opacity:.5}
-#rsAuth .link{background:none;color:#111;text-decoration:underline;padding:6px;font-weight:500;font-size:0.875rem}
-#rsAuth .msg{min-height:20px;font-size:0.875rem;text-align:center;color:#66665f;background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
+#rsAuth .link{background:none;color:inherit;text-decoration:underline;padding:6px;font-weight:500;font-size:0.875rem}
+#rsAuth .msg{min-height:20px;font-size:0.875rem;text-align:center;color:var(--mute,#66665f);background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
 #rsAuth .msg.err{color:#c8331f}
-#rsAuth .fl{display:block;text-align:left;font-size:0.8125rem;font-weight:700;color:#2a2a26;margin:6px 2px -4px}
-#rsAuth .fl small{font-weight:400;color:#77776f;margin-left:4px}
-#rsAuth .agree{display:flex;gap:10px;align-items:flex-start;font-size:0.8125rem;line-height:1.4;color:#44443f;text-align:left}
+#rsAuth .fl{display:block;text-align:left;font-size:0.8125rem;font-weight:700;color:var(--ink2,#2a2a26);margin:6px 2px -4px}
+#rsAuth .fl small{font-weight:400;color:var(--mute,#77776f);margin-left:4px}
+#rsAuth .agree{display:flex;gap:10px;align-items:flex-start;font-size:0.8125rem;line-height:1.4;color:var(--ink2,#44443f);text-align:left}
 #rsAuth .agree input{width:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:#9bbf00}
-#rsAuth .agree a{color:#111}`;
+#rsAuth .agree a{color:inherit}`;
 const TERMS_V=1;
 
 function authScreen(mode){
@@ -90,7 +92,7 @@ function authScreen(mode){
     let keep={};
     const draw=(msg,isErr)=>{
       const t={in:['Sign in','Welcome back.','Sign in'],up:['Create your account','Train, level up your pup, and compare with friends.','Create account'],reset:['Reset password','We’ll email you a link to set a new one.','Send link'],newpw:['Set a new password','Choose a password with at least 8 characters.','Save password']}[m];
-      el.innerHTML=`<form class="box" novalidate><img src="${window.RS_BASE||''}icon-wordmark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>
+      el.innerHTML=`<form class="box" novalidate><img class="lt" src="${window.RS_BASE||''}icon-wordmark.png" alt="Runset"><img class="dk" src="${window.RS_BASE||''}icon-wordmark-dark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>
         ${m==='up'?'<label class="fl" for="rsName">Your first name <small>shown to friends</small></label><input id="rsName" name="name" autocomplete="given-name" placeholder="e.g. Sara" maxlength="24" required>':''}
         ${m!=='newpw'?`${m==='up'?'<label class="fl" for="rsEmail">Email</label>':''}<input id="rsEmail" name="email" type="email" autocomplete="email" placeholder="${m==='up'?'you@example.com':'Email'}" required>`:''}
         ${m!=='reset'?`${m==='up'?'<label class="fl" for="rsPw">Password <small>at least 8 characters</small></label>':''}<input id="rsPw" name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="${m==='up'?'Choose a password':'Password'}" minlength="8" required>`:''}
