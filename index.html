@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261227020242"></script>
-<script src="src/rs.js?v=20261227020242"></script>
-<script src="src/health.js?v=20261227020242"></script>
+<script src="vendor/supabase.js?v=20261227021343"></script>
+<script src="src/rs.js?v=20261227021343"></script>
+<script src="src/health.js?v=20261227021343"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,6 +168,7 @@ details.sgrp:not([open]){padding-bottom:4px}details.sgrp .sec:first-child{margin
 #intro .rsi-g svg{display:block;width:100%;height:100%;overflow:visible}
 #intro .rsi-t{opacity:0}
 #intro.gone{display:none}
+html.rsi-hide #app .bar .brand,html.rsi-hide #rsAuth img{visibility:hidden}
 </style>
 <div id="intro" aria-hidden="true">
 <svg class="rsi-bg"><defs><mask id="rsimask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="#fff"/><circle id="rsihole" cx="0" cy="0" r="0" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="#111" mask="url(#rsimask)"/></svg>
@@ -177,8 +178,8 @@ details.sgrp:not([open]){padding-bottom:4px}details.sgrp .sec:first-child{margin
 <div class="rsi-t"><svg viewBox="47 -683 2318 695"><path fill="#f1f3ea" d="M47 0V-527H168L177 -453H182Q192 -480 205 -499Q219 -518 238 -529Q257 -540 280 -540Q291 -540 302 -538Q312 -535 320 -532V-389H272Q250 -389 234 -380Q218 -372 209 -355Q200 -339 195 -314Q191 -289 191 -257V0Z M462 12Q395 12 363 -27Q332 -66 332 -143V-527H477V-178Q477 -163 480 -152Q483 -141 489 -133Q494 -125 503 -121Q512 -117 524 -117Q546 -117 560 -130Q574 -143 581 -167Q588 -190 588 -221V-527H733V0H609L601 -67H596Q582 -41 562 -23Q542 -6 517 3Q493 12 462 12Z M797 0V-527H920L929 -461H934Q949 -487 968 -505Q987 -522 1011 -531Q1036 -539 1066 -539Q1112 -539 1141 -522Q1169 -504 1183 -470Q1197 -436 1197 -384V0H1052V-349Q1052 -364 1050 -375Q1047 -386 1041 -394Q1035 -402 1026 -407Q1017 -411 1004 -411Q984 -411 970 -398Q956 -385 948 -361Q941 -338 941 -306V0Z M1430 12Q1380 12 1343 1Q1307 -10 1283 -31Q1260 -52 1248 -81Q1237 -110 1237 -145Q1237 -150 1237 -156Q1238 -163 1238 -169H1370Q1369 -163 1369 -158Q1369 -154 1369 -149Q1369 -132 1376 -119Q1383 -105 1397 -98Q1411 -91 1430 -91Q1447 -91 1460 -96Q1473 -101 1481 -113Q1489 -124 1489 -142Q1489 -165 1474 -178Q1459 -190 1435 -199Q1411 -208 1384 -217Q1359 -225 1335 -236Q1310 -247 1289 -265Q1269 -283 1256 -310Q1244 -337 1244 -378Q1244 -421 1259 -452Q1274 -482 1301 -502Q1327 -521 1362 -530Q1397 -539 1436 -539Q1474 -539 1507 -531Q1540 -522 1565 -504Q1590 -487 1603 -461Q1617 -435 1617 -401Q1617 -394 1617 -386Q1616 -377 1615 -372H1485V-388Q1485 -404 1478 -415Q1472 -425 1460 -431Q1448 -436 1432 -436Q1422 -436 1412 -433Q1402 -431 1395 -425Q1388 -420 1384 -412Q1380 -404 1380 -392Q1380 -374 1393 -363Q1405 -351 1426 -343Q1448 -336 1472 -327Q1498 -319 1526 -309Q1554 -298 1578 -282Q1601 -265 1616 -237Q1631 -210 1631 -167Q1631 -118 1616 -84Q1600 -50 1573 -29Q1546 -8 1510 2Q1473 12 1430 12Z M1872 12Q1799 12 1751 -16Q1703 -44 1680 -105Q1656 -166 1656 -264Q1656 -363 1681 -423Q1706 -484 1754 -512Q1803 -539 1874 -539Q1945 -539 1991 -514Q2037 -488 2060 -430Q2082 -371 2082 -271V-237H1804Q1804 -189 1811 -158Q1817 -126 1832 -111Q1847 -96 1873 -96Q1890 -96 1902 -102Q1914 -107 1922 -118Q1930 -129 1934 -147Q1937 -164 1938 -188H2081Q2081 -137 2067 -100Q2054 -62 2028 -37Q2002 -13 1963 0Q1924 12 1872 12ZM1805 -314H1933Q1933 -346 1930 -369Q1927 -391 1920 -405Q1913 -419 1902 -425Q1890 -431 1873 -431Q1849 -431 1834 -418Q1820 -406 1813 -380Q1806 -354 1805 -314Z M2268 12Q2227 12 2200 -2Q2173 -16 2160 -44Q2147 -72 2147 -112V-413H2096V-527H2152L2178 -683H2292V-527H2365V-413H2292V-149Q2292 -126 2299 -115Q2306 -104 2326 -104H2365V-4Q2349 0 2332 4Q2315 8 2299 10Q2282 12 2268 12Z"/></svg></div>
 </div></div>
 <script>
-(function(){var el=document.getElementById('intro');if(!el)return;var over=false,hidden=[];
-function done(){if(over)return;over=true;hidden.forEach(function(n){n.style.visibility=''});el.classList.add('gone');try{el.remove()}catch(e){}}
+(function(){var el=document.getElementById('intro');if(!el)return;var over=false,R0=document.documentElement;
+function done(){if(over)return;over=true;R0.classList.remove('rsi-hide');el.classList.add('gone');try{el.remove()}catch(e){}}
 try{
   var native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
   var seen=null;try{seen=localStorage.getItem('rs_intro')}catch(e){}
@@ -210,6 +211,8 @@ try{
       it.animate([{opacity:0,clipPath:'inset(0 100% 0 0)',transform:'translateX('+(-.18*B)+'px)'},{opacity:1,clipPath:'inset(0 0 0 0)',transform:'translateX(0)'}],{duration:520,delay:720,easing:O,fill:'forwards'});
     }else{
       bs.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:900,easing:E,fill:'forwards'});
+      /* still loading: keep the ball turning gently until the app is ready */
+      bs.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1400,delay:900,iterations:Infinity});
     }
   }
   /* where the logo sits on the screen the app opens to */
@@ -219,25 +222,30 @@ try{
       if(img){var r=img.getBoundingClientRect();if(r.width>0){var hh=r.height||r.width/2,sx=r.width/600,sy=hh/300,ink=dk?'#f1f3ea':'#111111';
         return{hide:[img],ball:[r.left+187*sx,r.top+115*sy,70*sx],lines:[r.left+153*sx,r.top+135*sy,31*sx],text:[r.left+276*sx,r.top+123*sy,171*sx,53*sy],ink:ink,lineInk:ink,
           rise:[].slice.call(a.querySelectorAll('.box > *')).filter(function(n){return n.tagName!=='IMG'})}}}}
+    if(window.rsReady&&!rsReady()&&performance.now()-t0<4200)return null;
     var br=document.querySelector('#app .bar .brand');
     if(br&&br.offsetWidth){var sv=br.querySelector('svg'),tb=br.querySelector('b'),g=sv&&sv.querySelector('g[stroke]');
       if(sv&&tb){var r2=sv.getBoundingClientRect(),sc=r2.height/100,fs=parseFloat(getComputedStyle(tb).fontSize),rb=tb.getBoundingClientRect(),rise=[];
-        [].slice.call(document.querySelectorAll('#app > *')).forEach(function(n){if(!n.contains(br))rise.push(n)});
         var nav=document.querySelector('nav.tabs');if(nav)rise.push(nav);
-        return{hide:[br],ball:[r2.left+44*sc,r2.top+4*sc,92*sc],lines:[r2.left,r2.top+32*sc,40*sc],text:[rb.left+.047*fs,rb.top+.151*fs,2.318*fs,.695*fs],
+        return{app:true,hide:[br],ball:[r2.left+44*sc,r2.top+4*sc,92*sc],lines:[r2.left,r2.top+32*sc,40*sc],text:[rb.left+.047*fs,rb.top+.151*fs,2.318*fs,.695*fs],
           ink:getComputedStyle(tb).color,lineInk:g?getComputedStyle(g).stroke:'#111111',rise:rise}}}
     return null}
   function fallback(){if(started)return;started=true;el.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).onfinish=done}
-  function handoff(tg){started=true;hidden=tg.hide;hidden.forEach(function(n){n.style.visibility='hidden'});
+  function handoff(tg){started=true;R0.classList.add('rsi-hide');
     if(calm){el.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}).onfinish=done;return}
     var D=720,cur=function(n){var t=getComputedStyle(n).transform;return t&&t!=='none'?t:'translate(0,0) scale(1,1)'};
     ib.animate([{transform:cur(ib)},{transform:tr(bx,by,B,tg.ball[0],tg.ball[1],tg.ball[2])}],{duration:D,easing:F,fill:'forwards'});
+    /* finish the turn so the ball lands upright, matching the real logo */
+    var m=getComputedStyle(bs).transform,ang=0;if(m&&m!=='none'){var v=m.match(/matrix\(([^)]+)\)/);if(v){var q=v[1].split(',').map(Number);ang=Math.atan2(q[1],q[0])*180/Math.PI;if(ang<0)ang+=360}}
+    bs.getAnimations().forEach(function(x){x.cancel()});
+    bs.animate([{transform:'rotate('+ang+'deg)'},{transform:'rotate('+(ang>1?360:0)+'deg)'}],{duration:D,easing:F,fill:'forwards'});
     il.animate([{transform:cur(il),opacity:getComputedStyle(il).opacity},{transform:tr(lx,ly,lw,tg.lines[0],tg.lines[1],tg.lines[2]),opacity:1}],{duration:D,easing:F,fill:'forwards'});
     lineG.animate([{stroke:'#c8ee27'},{stroke:'#c8ee27',offset:.12},{stroke:tg.lineInk,offset:.45},{stroke:tg.lineInk}],{duration:D,fill:'forwards'});
     var tt=tr(tx,ty,T,tg.text[0],tg.text[1],tg.text[2],(tg.text[3]/tg.text[2])/(TH/T));
     if(mode==='full'&&getComputedStyle(it).opacity>.5){it.animate([{transform:cur(it),opacity:1},{transform:tt,opacity:1}],{duration:D,easing:F,fill:'forwards'})}
     else{it.animate([{transform:tt,opacity:0},{transform:tt,opacity:0,offset:.55},{transform:tt,opacity:1}],{duration:D,fill:'forwards'})}
     textP.animate([{fill:'#f1f3ea'},{fill:'#f1f3ea',offset:.12},{fill:tg.ink,offset:.42},{fill:tg.ink}],{duration:D,fill:'forwards'});
+    if(tg.app&&window.rsEnter)rsEnter(Math.round(D*.6));
     tg.rise.forEach(function(n,i){try{n.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:500,delay:D*.6+Math.min(i,7)*50,easing:O,fill:'backwards'})}catch(e){}});
     /* the dark curtain opens as a circle around the ball, following it as it flies */
     el.style.background='transparent';var R=Math.hypot(W,H)*1.05,ts=performance.now();
@@ -581,9 +589,9 @@ nav.tabs a.badge .dot{display:block}
 @keyframes fade{from{opacity:0}}
 @keyframes toastIn{from{opacity:0;transform:translateY(-20px) scale(.92)}}
 @keyframes float{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.15)}}
-#app.enter>*{animation:rise .55s var(--out) both}
+#app.enter>*{animation:rise .55s var(--out) both;animation-delay:var(--ed,0ms)}
 .enter>.bdbar,.enter>.ckrow,.enter>.cksheet{animation:none}
-#app.enter>*:nth-child(2){animation-delay:30ms}#app.enter>*:nth-child(3){animation-delay:60ms}#app.enter>*:nth-child(4){animation-delay:90ms}#app.enter>*:nth-child(5){animation-delay:120ms}#app.enter>*:nth-child(6){animation-delay:150ms}#app.enter>*:nth-child(7){animation-delay:180ms}#app.enter>*:nth-child(8){animation-delay:210ms}#app.enter>*:nth-child(9){animation-delay:240ms}#app.enter>*:nth-child(n+10){animation-delay:270ms}
+#app.enter>*:nth-child(2){animation-delay:calc(var(--ed,0ms) + 30ms)}#app.enter>*:nth-child(3){animation-delay:calc(var(--ed,0ms) + 60ms)}#app.enter>*:nth-child(4){animation-delay:calc(var(--ed,0ms) + 90ms)}#app.enter>*:nth-child(5){animation-delay:calc(var(--ed,0ms) + 120ms)}#app.enter>*:nth-child(6){animation-delay:calc(var(--ed,0ms) + 150ms)}#app.enter>*:nth-child(7){animation-delay:calc(var(--ed,0ms) + 180ms)}#app.enter>*:nth-child(8){animation-delay:calc(var(--ed,0ms) + 210ms)}#app.enter>*:nth-child(9){animation-delay:calc(var(--ed,0ms) + 240ms)}#app.enter>*:nth-child(n+10){animation-delay:calc(var(--ed,0ms) + 270ms)}
 #app.enter .track i{animation:grow 1s .2s var(--out) both}
 .pop{animation:pop .45s var(--spring)}
 /* pup animation */
@@ -1382,7 +1390,11 @@ function render(){fabUpdate();
   if(S.fresh){const el=app.querySelector('.item.done[data-k="'+S.fresh+'"]');if(el)el.classList.add('fresh');S.fresh=null}
   rollNums();widgetSync();
 }
-function enter(){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');clearTimeout(S.et);S.et=setTimeout(()=>app.classList.remove('enter'),1200)}
+function enter(force,delay){if(!force&&document.getElementById('intro'))return;delay=delay||0;app.style.setProperty('--ed',delay+'ms');app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');clearTimeout(S.et);S.et=setTimeout(()=>{app.classList.remove('enter');app.style.removeProperty('--ed')},1200+delay)}
+window.rsEnter=d=>enter(true,d);
+/* The startup intro waits for this before revealing Today, so the first thing people see is the settled screen
+   (plan, settings and the Whoop check loaded), not a screen that redraws a moment later. */
+window.rsReady=()=>S.cfgState!=='loading'&&S.setReady&&(S.view!=='today'||!S.cfg||hdDone);
 function safeRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&app.contains(a)){S.need=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(S.need&&!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&app.contains(a))){S.need=false;render()}},50));
 
@@ -2743,9 +2755,9 @@ async function acceptPendingInvite(){let code=null;try{code=localStorage.getItem
   if(r.data!=='self'){toast('You and '+r.data+' are now friends');FR.at=0;location.hash='friends'}}
 
 /* ---------- health (Whoop) ---------- */
-window.HD=null;let hdLoading=false,hdAt=0;
+window.HD=null;let hdLoading=false,hdAt=0,hdDone=false;
 async function loadHealth(force){if(hdLoading||!window.RS||!RS.uid())return;if(!force&&HD&&Date.now()-hdAt<300000)return;hdLoading=true;
-  try{const r=await RS.sb.from('health_daily').select('*').gte('day',addD(today(),-13)).order('day');if(!r.error){HD=r.data||[];hdAt=Date.now();applyWhoopSleep();if(S.view==='today')safeRender()}}catch(x){}hdLoading=false}
+  try{const r=await RS.sb.from('health_daily').select('*').gte('day',addD(today(),-13)).order('day');if(!r.error){HD=r.data||[];hdAt=Date.now();applyWhoopSleep();if(S.view==='today')safeRender()}}catch(x){}hdLoading=false;hdDone=true}
 window.loadHealth=loadHealth;
 async function refreshRecentLogs(){try{if(!window.RS||!RS.uid()||!S.logsReady)return;const r=await RS.sb.from('logs').select('day,data').eq('user_id',RS.uid()).gte('day',addD(today(),-2));if(r.error)return;let ch=false;(r.data||[]).forEach(x=>{if(S.dirty[x.day])return;if(JSON.stringify(S.logs[x.day]||{})!==JSON.stringify(x.data)){S.logs[x.day]=x.data;ch=true}});if(ch)safeRender()}catch(e){}}
 window.addEventListener('rs:log',e=>{const{day,data}=e.detail||{};if(!day||S.dirty[day]||!S.logsReady)return;if(JSON.stringify(S.logs[day]||{})!==JSON.stringify(data)){S.logs[day]=data;safeRender()}});
@@ -3169,7 +3181,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261227020242';
+const RS_BUILD='20261227021343';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 0.8125rem Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
