@@ -12,6 +12,8 @@ import ActivityKit
 /// - shareImage: the iPhone share sheet for a session card (Instagram, Messages, Save Image).
 /// - liveStart / liveUpdate / liveEnd: the workout timer as a Live Activity on the Lock Screen and Dynamic Island,
 ///   plus local alerts at each phase end so the phone still tells you when rest is over while it is locked.
+///   The activity asks Apple for a push token and hands it to the web app ("liveToken" event), so the server can move
+///   the Lock Screen to the next interval while the app is asleep (an app can't update a Live Activity on a schedule itself).
 @objc(RunsetNativePlugin)
 public class RunsetNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "RunsetNativePlugin"
@@ -25,6 +27,7 @@ public class RunsetNativePlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     static let appGroup = "group.fit.runset.app"
+    private var tokenTask: Task<Void, Never>? = nil
     static let alertPrefix = "rs-timer-"
 
     @objc func setWidget(_ call: CAPPluginCall) {
@@ -88,7 +91,10 @@ public class RunsetNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 do {
                     let attrs = RunsetTimerAttributes(title: call.getString("title") ?? "Workout")
                     let content = ActivityContent(state: state, staleDate: state.endsAt.addingTimeInterval(120))
-                    _ = try Activity.request(attributes: attrs, content: content, pushType: nil)
+                    let act: Activity<RunsetTimerAttributes>
+                    do { act = try Activity.request(attributes: attrs, content: content, pushType: .token) }
+                    catch { act = try Activity.request(attributes: attrs, content: content, pushType: nil) }
+                    self.watchToken(act)
                     call.resolve(["live": true])
                 } catch {
                     call.resolve(["live": false, "error": error.localizedDescription])
@@ -122,8 +128,22 @@ public class RunsetNativePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
+    #if canImport(ActivityKit)
+    @available(iOS 16.2, *)
+    private func watchToken(_ act: Activity<RunsetTimerAttributes>) {
+        tokenTask?.cancel()
+        tokenTask = Task { [weak self] in
+            for await data in act.pushTokenUpdates {
+                let hex = data.map { String(format: "%02x", $0) }.joined()
+                self?.notifyListeners("liveToken", data: ["token": hex])
+            }
+        }
+    }
+    #endif
+
     @objc func liveEnd(_ call: CAPPluginCall) {
         clearAlerts()
+        tokenTask?.cancel(); tokenTask = nil
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
             Task {

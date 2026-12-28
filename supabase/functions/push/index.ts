@@ -41,6 +41,35 @@ async function sendApns(s: any, p: Record<string, unknown>) {
   if (r === -1 || r === -2) { await sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint); return 0 }
   return r
 }
+// ---------- Live Activity interval timer. The database's cron job calls this (table 'live') when an interval change is due;
+// live_due() hands over the due rows and deletes them, so each is sent once. Tokens are Live Activity push tokens.
+// TestFlight and the App Store use production; an app run from Xcode uses sandbox, so a BadDeviceToken is retried there.
+async function liveSend(token: string, env: string, state: Record<string, unknown>, final: boolean): Promise<number> {
+  const host = env === 'sandbox' ? 'api.sandbox.push.apple.com' : 'api.push.apple.com'
+  const now = Math.floor(Date.now() / 1000), ends = Number(state.endsAt) + 978307200 // seconds since 2001 → since 1970
+  const aps: Record<string, unknown> = final
+    ? { timestamp: now, event: 'end', 'content-state': state, 'dismissal-date': Math.floor(ends) + 60 }
+    : { timestamp: now, event: 'update', 'content-state': state, 'stale-date': Math.floor(ends) + 120 }
+  const r = await fetch(`https://${host}/3/device/${token}`, { method: 'POST', headers: { authorization: 'bearer ' + await apnsToken(), 'apns-topic': APNS_TOPIC + '.push-type.liveactivity', 'apns-push-type': 'liveactivity', 'apns-priority': '10', 'apns-expiration': String(now + 60) },
+    body: JSON.stringify({ aps }) })
+  if (r.status === 200) return 1
+  const t = await r.text(); console.error('live apns', env, r.status, t.slice(0, 200))
+  return r.status === 400 && /BadDeviceToken/.test(t) ? -1 : 0
+}
+async function liveTick() {
+  if (!APNS_KEY || !APNS_KEY_ID || !APNS_TEAM) return 0
+  const due = await sb.rpc('live_due'); if (due.error) { console.error('live_due', due.error.message); return 0 }
+  let sent = 0
+  for (const d of due.data || []) {
+    try {
+      let r = await liveSend(d.token, 'production', d.state, d.final)
+      if (r === -1) r = await liveSend(d.token, 'sandbox', d.state, d.final)
+      if (r === 1) sent++
+    } catch (e: any) { console.error('live failed', String(e?.message || e)) }
+  }
+  return sent
+}
+
 async function nameOf(id: string) { const r = await sb.from('profiles').select('name').eq('id', id).maybeSingle(); return (r.data?.name || 'A friend') as string }
 
 const WEB_PUSH_OK = /^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)\//
@@ -67,6 +96,7 @@ Deno.serve(async (req) => {
   const c = await config()
   if (!c.hook_secret || req.headers.get('x-hook-secret') !== c.hook_secret) return new Response('forbidden', { status: 403 })
   const { table, op, record: r } = await req.json()
+  if (table === 'live') return Response.json({ live: await liveTick() })
   let to = '', p: Record<string, unknown> | null = null
   if (table === 'messages') {
     to = r.to_user; const n = await nameOf(r.from_user)

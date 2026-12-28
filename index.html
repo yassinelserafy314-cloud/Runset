@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261227021343"></script>
-<script src="src/rs.js?v=20261227021343"></script>
-<script src="src/health.js?v=20261227021343"></script>
+<script src="vendor/supabase.js?v=20261228231859"></script>
+<script src="src/rs.js?v=20261228231859"></script>
+<script src="src/health.js?v=20261228231859"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1309,13 +1309,18 @@ function toast(t,o){o=o||{};let box=document.getElementById('toasts');if(!box){b
   if(o.undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{kill();o.undo()};d.append(b);d.classList.add('act')}
   box.append(d);setTimeout(kill,ms);return kill}
 
+/* YouTube only plays embeds from a normal https page. The iPhone app runs from inside the phone (capacitor://),
+   so there it frames runset.fit/yt/, which frames YouTube. On the web the video is embedded directly. */
+function ytFrame(v,t){const web=location.protocol==='https:';
+  const src=web?`https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&modestbranding=1`:`https://runset.fit/yt/?v=${encodeURIComponent(v)}`;
+  return `<iframe src="${src}" title="${esc(t)} how-to video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`}
 /* ---------- audio & timer ---------- */
 let ac=null;
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(f=880,d=.18,n=1){if(!ac||!ST('sound',true))return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.25;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}}
 const T={phases:[],i:0,end:0,iv:null,onDone:null,lock:null};
 function startTimer(phases,onDone,title){
-  stopTimer(true,true);T.live=false;audio();T.phases=phases;T.i=0;T.onDone=onDone;T.title=title||'Workout timer';T.end=Date.now()+phases[0].s*1000;liveSync(true);
+  stopTimer(true,true);T.live=false;T.ltok=null;audio();T.phases=phases;T.i=0;T.onDone=onDone;T.title=title||'Workout timer';T.end=Date.now()+phases[0].s*1000;liveSync(true);
   keepAwake(true);
   document.getElementById('timer').classList.add('show');
   document.getElementById('tCtl').innerHTML=phases.length>1?'<button data-a="tskip">Skip</button><button data-a="tstop">Stop</button>':'<button data-a="tadd">+15 s</button><button data-a="tstop">Done</button>';
@@ -1366,8 +1371,23 @@ function RN(){return native()&&window.Capacitor.Plugins&&Capacitor.Plugins.Runse
 function liveSync(alerts){const r=RN();if(!r||!T.phases||!T.phases[T.i])return;const q=T.phases[T.i],nx=T.phases[T.i+1],st=T.end-q.s*1000;
   const o={title:T.title,label:q.l,startedAt:st,endsAt:T.end,next:nx?'Next: '+nx.l+' '+mmss(nx.s):'',step:T.phases.length>1?(T.i+1)+'/'+T.phases.length:''};
   if(alerts){let at=T.end;o.alerts=[];for(let i=T.i;i<T.phases.length;i++){const n=T.phases[i+1];o.alerts.push({at,title:n?n.l:(T.phases.length>1?'Timer done':'Rest is over'),body:n?(n.hi?'Go: ':'')+mmss(n.s):'Next set when you’re ready.'});if(n)at+=n.s*1000}}
-  try{(T.live?r.liveUpdate(o):r.liveStart(o)).catch(()=>{});T.live=true}catch(e){}}
-function liveEnd(){const r=RN();if(!r||!T.live)return;T.live=false;try{r.liveEnd().catch(()=>{})}catch(e){}}
+  liveListen();const was=T.live;
+  try{(was?r.liveUpdate(o):r.liveStart(o)).catch(()=>{});T.live=true}catch(e){}
+  if(was&&alerts)liveServer()}
+/* While the phone is locked the app is asleep, so the Live Activity can't move to the next interval by itself.
+   The phone gives the server the rest of the schedule; the server sends each next interval to the Lock Screen as an
+   Apple push, 2 seconds early (a countdown that hasn't started yet waits at its full time, so it changes over cleanly).
+   Dates in the push are seconds since 2001, the way iPhone apps read dates. */
+function liveSteps(){const R=978307200,n=T.phases.length,s=[];let at=T.end;
+  for(let i=T.i+1;i<n;i++){const q=T.phases[i],nx=T.phases[i+1];
+    s.push({at:at-2000,state:{label:q.l,startedAt:at/1000-R,endsAt:(at+q.s*1000)/1000-R,next:nx?'Next: '+nx.l+' '+mmss(nx.s):'',step:(i+1)+'/'+n}});at+=q.s*1000}
+  s.push({at,final:true,state:{label:n>1?'Timer done':'Rest is over',startedAt:at/1000-R,endsAt:at/1000-R,next:'',step:''}});return s}
+function liveServer(){if(!T.ltok||!T.iv||!window.RS||!RS.sb)return;try{RS.sb.rpc('live_schedule',{p_token:T.ltok,p_steps:liveSteps()}).then(()=>{},()=>{})}catch(e){}}
+let liveL=false;
+function liveListen(){const r=RN();if(liveL||!r||!r.addListener)return;liveL=true;
+  try{r.addListener('liveToken',e=>{if(e&&e.token&&T.live&&/^[0-9a-f]{16,256}$/.test(e.token)){T.ltok=e.token;liveServer()}})}catch(e){}}
+function liveEnd(){const r=RN();if(T.ltok&&window.RS&&RS.sb){try{RS.sb.rpc('live_clear').then(()=>{},()=>{})}catch(e){}}T.ltok=null;
+  if(!r||!T.live)return;T.live=false;try{r.liveEnd().catch(()=>{})}catch(e){}}
 let WSNAP='';
 function widgetSync(){const r=RN();if(!r||!S.cfg||!S.o)return;clearTimeout(widgetSync.t);widgetSync.t=setTimeout(()=>{try{
   const d=today(),items=plan(d),l=L(d),mi=main(items),dn=mi.filter(p=>isDone(l,p.k)).length,nx=items.find(p=>!isDoneP(l,p)&&p.k!=='task');
@@ -1509,7 +1529,7 @@ const WUV=[[/pull.?apart/i,'54d4TFnM2Z8'],[/wall slide/i,'W_p73Vqhs-8'],[/open b
 const wuVid=t=>{for(const[r,v]of WUV)if(r.test(t))return v;return null};
 function vOpenW(i){
   vClose();const t=(S.cfg.warmup||[])[i];const v=t&&wuVid(t);if(!v)return;
-  document.body.insertAdjacentHTML('beforeend',`<div class="vsh" id="vsheet" role="dialog" aria-modal="true" aria-labelledby="vT"><div class="sh"><div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:flex-start"><div><h2 id="vT">${esc(t.split(',')[0])}</h2><div class="mute" style="font-size:0.8125rem">Warm-up · ${esc(t.split(',').slice(1).join(',').trim())}</div></div><button class="icon-btn" data-vclose="1" aria-label="Close">✕</button></div><div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&modestbranding=1" title="${esc(t)} how-to video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="lnk" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Open in YouTube</a></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="vsh" id="vsheet" role="dialog" aria-modal="true" aria-labelledby="vT"><div class="sh"><div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:flex-start"><div><h2 id="vT">${esc(t.split(',')[0])}</h2><div class="mute" style="font-size:0.8125rem">Warm-up · ${esc(t.split(',').slice(1).join(',').trim())}</div></div><button class="icon-btn" data-vclose="1" aria-label="Close">✕</button></div><div class="vfr">${ytFrame(v,t)}</div><a class="lnk" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Open in YouTube</a></div></div>`);
   document.addEventListener('keydown',vKey);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wvid]');if(!b)return;e.preventDefault();e.stopPropagation();vOpenW(+b.dataset.wvid)},true);
@@ -1518,7 +1538,7 @@ function vOpen(s,exId,edit){
   const v=vidOf(ex),q=encodeURIComponent(ex.name.replace(/^(warm-up|activation|stretch):\s*/i,'')+' proper form');
   const form=`<div class="vin"><input id="vurl" type="url" inputmode="url" placeholder="Paste a YouTube link" value="${esc(ex.video||'')}" autocomplete="off"><button class="btn acc sm" data-vsave="1">Save</button></div>`;
   const body=v&&!edit
-    ?`<div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/${v}?playsinline=1&rel=0&modestbranding=1" title="${esc(ex.name)} how-to video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${ex.cue?`<p class="mute" style="margin:0 0 10px">${esc(ex.cue)}</p>`:''}<div class="row" style="flex-wrap:nowrap;justify-content:space-between"><button class="lnk" data-vedit="1">Use a different video</button><a class="lnk" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Open in YouTube</a></div>`
+    ?`<div class="vfr">${ytFrame(v,ex.name)}</div>${ex.cue?`<p class="mute" style="margin:0 0 10px">${esc(ex.cue)}</p>`:''}<div class="row" style="flex-wrap:nowrap;justify-content:space-between"><button class="lnk" data-vedit="1">Use a different video</button><a class="lnk" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Open in YouTube</a></div>`
     :`<p class="mute" style="margin:6px 0 4px">${v?'Paste a link to the video you’d rather use for this exercise.':'There’s no Runset video for this one yet. Watch how it’s done on YouTube, and paste a link you like to keep it here.'}</p><a class="btn ghost full" style="margin-top:8px" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Search YouTube</a>${form}${ex.video?'<button class="lnk" style="margin-top:10px" data-vclear="1">Remove my link (use the default)</button>':''}`;
   document.body.insertAdjacentHTML('beforeend',`<div class="vsh" id="vsheet" role="dialog" aria-modal="true" aria-labelledby="vT" data-s="${esc(s)}" data-ex="${esc(exId)}"><div class="sh"><div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:flex-start"><div><h2 id="vT">${esc(ex.name)}</h2><div class="mute" style="font-size:0.8125rem">${esc(ex.targets||'How to do it')}</div></div><button class="icon-btn" data-vclose="1" aria-label="Close">✕</button></div>${body}</div></div>`);
   document.addEventListener('keydown',vKey);
@@ -3181,7 +3201,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261227021343';
+const RS_BUILD='20261228231859';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 0.8125rem Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

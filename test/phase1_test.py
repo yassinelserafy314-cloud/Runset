@@ -31,6 +31,8 @@ with sync_playwright() as p:
     pg.click('.set .chk');pg.wait_for_timeout(300)
     res['tick_drawn']=pg.evaluate("!!document.querySelector('.set.on .chk.pop .tick')")
     pg.evaluate("document.querySelectorAll('#timer [data-a=tstop]').forEach(b=>b.click())")
+    # some weekdays' sessions have no starting weights yet: fill empty sets so Log all has something to log (any day works)
+    pg.evaluate("document.querySelectorAll('.set[data-bin=sets]:not(.on) input').forEach(i=>{if(!i.value.trim()){i.value='10';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}})");pg.wait_for_timeout(200)
     pg.click('[data-a=logall]');pg.wait_for_timeout(400)
     res['after_logall']=pg.evaluate("[document.querySelectorAll('.set[data-bin=sets].on').length,document.querySelectorAll('.set[data-bin=sets]').length]")
     res['toast']=pg.inner_text('#toasts')
