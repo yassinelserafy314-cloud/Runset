@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261228231859"></script>
-<script src="src/rs.js?v=20261228231859"></script>
-<script src="src/health.js?v=20261228231859"></script>
+<script src="vendor/supabase.js?v=20261228234523"></script>
+<script src="src/rs.js?v=20261228234523"></script>
+<script src="src/health.js?v=20261228234523"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -433,6 +433,35 @@ details.pvd{margin-top:6px}
 .btl{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 2px}
 .btl svg{width:20px;height:36px}
 /* timer */
+/* run tracking (rk-*): full-screen map with stats and controls; the interval timer sits just above the controls (--tkp = panel height) */
+#trk{position:fixed;inset:0;z-index:44;background:var(--bg);display:flex;flex-direction:column;animation:fade .2s ease}
+#trk .rk-map{position:relative;flex:1;min-height:200px;background:var(--soft)}
+#trk .rk-map .maplibregl-map{position:absolute;inset:0}
+#trk .rk-top{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#trk .rk-top button{pointer-events:auto;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--gb);color:var(--ink);font-weight:700;box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
+#trk .rk-gps{position:absolute;z-index:2;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));padding:6px 12px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--gb);font-size:0.8125rem;font-weight:600;color:var(--ink2);white-space:nowrap}
+#trk .rk-gps.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#5bbf3a;margin-right:6px;vertical-align:1px}
+#trk .rk-gps.wait::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0a526;margin-right:6px;vertical-align:1px}
+#trk .rk-gps.bad{color:var(--red,#c0392b)}
+#trk .rk-panel{padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#trk .rk-big{font-size:3.25rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#trk .rk-lab{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+#trk .rk-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+#trk .rk-st b{display:block;font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+#trk .rk-ctl{display:flex;gap:10px}
+#trk .rk-ctl .btn{flex:1;min-height:56px;font-size:1.0625rem}
+#trk .rk-opt{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:0.9375rem;color:var(--ink2)}
+#trk .rk-opt input{width:22px;height:22px;accent-color:var(--lime)}
+#trk .rk-note{font-size:0.8125rem;color:var(--mute);margin:10px 0 0;text-align:center}
+#trk .rk-del{display:block;margin:12px auto 0}
+.trkdot{width:18px;height:18px;border-radius:50%;background:#c8ee27;border:3px solid #111;box-shadow:0 0 0 6px rgba(200,238,39,.28)}
+body.trk #timer{z-index:46;bottom:calc(var(--tkp,330px) + 10px)}
+#trkpill{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#111;color:#fff;font-weight:700;font-size:0.875rem;font-variant-numeric:tabular-nums;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+#trkpill::before{content:"";width:8px;height:8px;border-radius:50%;background:#c8ee27;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.rroute{display:block;width:100%;height:auto;margin-top:10px;border-radius:14px;background:var(--soft)}
+.rroute path{fill:none;stroke:var(--limeink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rroute circle{stroke:var(--bg);stroke-width:2}.rroute circle.e{fill:var(--ink)}
 #timer{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:8;display:none;padding:0 12px}
 #timer.show{display:block}
 #timer .box{max-width:596px;margin:0 auto;background:rgba(20,20,22,.9);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);color:#fff;border-radius:28px;padding:14px 16px 14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;box-shadow:0 18px 40px -14px rgba(0,0,0,.6);animation:sheetIn .5s var(--spring)}
@@ -1680,12 +1709,125 @@ function cRun(date){
   const title=r.boss?esc(r.title):r.steady?'Steady run':'Run / walk';
   const oth=plan(date).filter(q=>q.k!=='run'&&q.k!=='task').map(q=>itemName(q,date).split(' ·')[0]),solo=weekNoSolo(date),picked=solo&&runPick(date)===date;
   const note=r.boss||!oth.length?'':r.short?`<p class="shortn"><b>Short run today</b> because you also have ${esc(oth[0])}. Your week's plan and next week's build stay the same.${solo?` Every run this week shares a day. <button class="lnk" data-a="runfull" data-d="${date}">Make this the full run this week</button>`:''}</p>`:picked?`<p class="shortn"><b>Full run</b> · your pick this week. <button class="lnk" data-a="runfull0" data-d="${date}">Undo</button></p>`:'';
-  if(x.done&&!open)return`<div class="card item done" data-k="run">${kr('run',tLabel('run',date,' · outdoors'))}<div class="head"><div><h3>${title}</h3><div class="mute">${x.km?esc(x.km)+' km · ':''}${x.min?esc(x.min)+' min':''}${paceOf(x)?' · '+esc(paceOf(x)):''}${x.rpe?' · effort '+esc(x.rpe)+'/10':''}</div>${x.ah?'<span class="srcl">Matched with Apple Health</span>':''}${x.rpe?'':'<div class="mute" style="font-size:0.8125rem;margin-top:6px">Tap Edit to add how hard it felt.</div>'}</div><button class="btn ghost sm" data-a="open" data-k="run">Edit</button></div>${canCard()?'<button class="lnk shr" data-a="card" data-k="run">Share a card</button>':''}</div>`;
+  if(x.done&&!open)return`<div class="card item done" data-k="run">${kr('run',tLabel('run',date,' · outdoors'))}<div class="head"><div><h3>${title}</h3><div class="mute">${x.km?esc(x.km)+' km · ':''}${x.min?esc(x.min)+' min':''}${paceOf(x)?' · '+esc(paceOf(x)):''}${x.rpe?' · effort '+esc(x.rpe)+'/10':''}</div>${x.gps?routeSVG(x.gps):''}${x.ah?'<span class="srcl">Matched with Apple Health</span>':''}${x.rpe?'':'<div class="mute" style="font-size:0.8125rem;margin-top:6px">Tap Edit to add how hard it felt.</div>'}</div><button class="btn ghost sm" data-a="open" data-k="run">Edit</button></div>${canCard()?'<button class="lnk shr" data-a="card" data-k="run">Share a card</button>':''}</div>`;
   return`<div class="card item ${nx?'next':''}">${kr('run',tLabel('run',date,' · outdoors'),nx)}<h3>${title}</h3><p class="mute" style="margin:6px 0 12px">${desc}</p>${note}
-  <button class="btn acc" data-a="runtimer">Start interval timer</button>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${date===today()?'<button class="btn acc" data-a="track">Track run with map</button>':''}<button class="btn ${date===today()?'ghost':'acc'}" data-a="runtimer">Start interval timer</button></div>
   <div class="grid3"><label>Distance<input inputmode="decimal" data-in="run.km" value="${esc(x.km??'')}" placeholder="km"></label><label>${r.boss?'Minutes run':'Minutes'}<input inputmode="numeric" data-in="run.min" value="${esc(x.min??'')}" placeholder="min"></label><label>Effort<select data-in="run.rpe">${['',1,2,3,4,5,6,7,8,9,10].map(v=>`<option ${String(x.rpe??'')===String(v)?'selected':''} value="${v}">${v===''?'–':v+'/10'}</option>`).join('')}</select></label></div>
   <button class="btn full" data-a="done" data-k="run">${x.done?'Save changes':'Mark run done'}</button></div>`;
 }
+/* ---------- run tracking (GPS + map) ----------
+   Tracks a run while the app is open: live map, time, distance and pace; the screen stays on while tracking.
+   GPS: the Capacitor Geolocation plugin in the iPhone app, the browser's location elsewhere. Map: OpenFreeMap
+   (OpenStreetMap data, no key or cookies) drawn with MapLibre, loaded only when the tracker opens.
+   GPS clean-up: fixes less accurate than 35 m are skipped, steps under 4 m are treated as standing still, and jumps
+   faster than 9 m/s (about 1:50 /km) are dropped. Pausing starts a new segment, so the gap isn't counted.
+   A saved run keeps its route as an encoded polyline in run.gps on that day's log, which only the user can read;
+   the coach and friends never get the route (the coach sees distance, minutes and effort only).
+   While tracking, the run is also kept on the phone (rs_trk) so it can be finished if the app is closed. */
+const RT={open:false,on:false,paused:false,segs:[],dist:0,ms:0,res:0,stop:null,fix:null,date:null,map:null,mk:null,follow:true,sum:false,iv:null,saved:0,del:false};
+const hms=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600);return h?h+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60):mmss(s)};
+function hav(a,b){const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))}
+const trkMs=()=>RT.ms+(RT.on&&!RT.paused?Date.now()-RT.res:0);
+const paceTxt=(m,ms)=>{if(!(m>=20&&ms>0))return'–';const p=ms/1000/(m/1000);return p>1800?'–':Math.floor(p/60)+':'+pad(Math.round(p%60))};
+function polyEnc(pts){let o='',la=0,ln=0;const e=v=>{v=v<0?~(v<<1):v<<1;let s='';while(v>=0x20){s+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5}return s+String.fromCharCode(v+63)};
+  pts.forEach(p=>{const a=Math.round(p[0]*1e5),n=Math.round(p[1]*1e5);o+=e(a-la)+e(n-ln);la=a;ln=n});return o}
+function polyDec(str){const pts=[];let i=0,la=0,ln=0;const d=()=>{let r=0,sh=0,b;do{b=str.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20&&i<=str.length);return r&1?~(r>>1):r>>1};
+  while(i<str.length){la+=d();ln+=d();pts.push([la/1e5,ln/1e5])}return pts}
+/* saved route as a small drawing (no map tiles), shown on the finished run card */
+function routeSVG(gps){if(!gps||!gps.p)return'';const segs=String(gps.p).split(' ').map(polyDec).filter(x=>x.length>1);if(!segs.length)return'';
+  const all=segs.flat(),c=Math.cos(all[0][0]*Math.PI/180),xs=all.map(p=>p[1]*c),ys=all.map(p=>-p[0]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),W=300,H=120,P=12,k=Math.min((W-2*P)/Math.max(x1-x0,1e-9),(H-2*P)/Math.max(y1-y0,1e-9));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2,pt=p=>((p[1]*c-x0)*k+ox).toFixed(1)+' '+((-p[0]-y0)*k+oy).toFixed(1);
+  const d=segs.map(sg=>'M'+sg.map(pt).join('L')).join(''),a=pt(segs[0][0]).split(' '),z=pt(segs[segs.length-1].slice(-1)[0]).split(' ');
+  return`<svg class="rroute" viewBox="0 0 ${W} ${H}" role="img" aria-label="Route map of this run"><path d="${d}"/><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#5bbf3a"/><circle class="e" cx="${z[0]}" cy="${z[1]}" r="5"/></svg>`}
+function geoWatch(ok,bad){const P=native()&&window.Capacitor.Plugins&&Capacitor.Plugins.Geolocation;
+  if(P){let id=null,dead=false;P.watchPosition({enableHighAccuracy:true,timeout:20000,maximumAge:0},(pos,err)=>{if(err)bad(err);else if(pos)ok(pos)}).then(i=>{id=i;if(dead)P.clearWatch({id})},bad);
+    return()=>{dead=true;if(id!=null)try{P.clearWatch({id})}catch(e){}}}
+  if(!navigator.geolocation){bad({code:2});return()=>{}}
+  const id=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,maximumAge:0,timeout:20000});return()=>navigator.geolocation.clearWatch(id)}
+async function geoPerm(){const P=native()&&window.Capacitor.Plugins&&Capacitor.Plugins.Geolocation;if(!P)return true;
+  try{let s=await P.checkPermissions();if(s.location!=='granted')s=await P.requestPermissions({permissions:['location']});return s.location==='granted'}catch(e){return false}}
+let mlP=null;
+function mapLib(){if(window.maplibregl)return Promise.resolve(window.maplibregl);if(mlP)return mlP;
+  mlP=new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='vendor/maplibre/maplibre-gl.css?v=5.24.2';document.head.append(l);
+    const sc=document.createElement('script');sc.src='vendor/maplibre/maplibre-gl.js?v=5.24.2';sc.onload=()=>ok(window.maplibregl);sc.onerror=()=>{mlP=null;no(new Error('map'))};document.head.append(sc)});return mlP}
+const mapStyle=()=>'https://tiles.openfreemap.org/styles/'+(document.documentElement.dataset.theme==='dark'?'dark':'positron');
+function trkLine(){return{type:'FeatureCollection',features:RT.segs.filter(s=>s.length>1).map(s=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:s.map(p=>[p[1],p[0]])}}))}}
+async function trkMap(){const el=document.querySelector('#trk .rk-map');if(!el||RT.map)return;
+  let ml;try{ml=await mapLib()}catch(e){trkGps('The map didn’t load. Tracking still works.','bad');return}
+  if(!RT.open||RT.map)return;const f=RT.fix,c=f?[f[1],f[0]]:[31.2357,30.0444];
+  try{RT.map=new ml.Map({container:el,style:mapStyle(),center:c,zoom:f?16:11,attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false})}catch(e){RT.map=null;trkGps('The map didn’t load. Tracking still works.','bad');return}
+  RT.map.on('load',()=>{try{RT.map.addSource('rt',{type:'geojson',data:trkLine()});
+    RT.map.addLayer({id:'rt-case',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#111','line-width':8,'line-opacity':.85}});
+    RT.map.addLayer({id:'rt-line',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#c8ee27','line-width':4.5}});trkDraw(true)}catch(e){}});
+  RT.map.on('dragstart',()=>{RT.follow=false;trkPaint()})}
+function trkDraw(fit){const m=RT.map;if(!m)return;try{const src=m.getSource('rt');src&&src.setData(trkLine())}catch(e){}
+  if(RT.fix){if(!RT.mk&&window.maplibregl){const d=document.createElement('div');d.className='trkdot';RT.mk=new maplibregl.Marker({element:d}).setLngLat([RT.fix[1],RT.fix[0]]).addTo(m)}else if(RT.mk)RT.mk.setLngLat([RT.fix[1],RT.fix[0]])}
+  if(RT.sum&&fit){const all=RT.segs.flat();if(all.length>1){const b=all.reduce((x,p)=>[[Math.min(x[0][0],p[1]),Math.min(x[0][1],p[0])],[Math.max(x[1][0],p[1]),Math.max(x[1][1],p[0])]],[[180,90],[-180,-90]]);try{m.fitBounds(b,{padding:{top:84,bottom:36,left:36,right:36},duration:calm()?0:600,maxZoom:17})}catch(e){}}return}
+  if(RT.follow&&RT.fix)try{m.easeTo({center:[RT.fix[1],RT.fix[0]],zoom:Math.max(m.getZoom(),15),duration:calm()?0:800})}catch(e){}}
+function trkGps(t,cls){const g=document.querySelector('#trk .rk-gps');if(g){g.textContent=t;g.className='rk-gps '+(cls||'')}}
+function trkPos(pos){const c=pos&&pos.coords;if(!c)return;const acc=+c.accuracy||999,t=+pos.timestamp||Date.now();
+  if(acc>35){if(!RT.fix)trkGps('Finding GPS… ±'+Math.round(acc)+' m','wait');else trkGps('Weak GPS ±'+Math.round(acc)+' m','wait');return}
+  const p=[+c.latitude,+c.longitude,t],first=!RT.fix;RT.fix=p;trkGps('GPS ready ±'+Math.round(acc)+' m','ok');
+  if(RT.on&&!RT.paused){const sg=RT.segs[RT.segs.length-1];if(!sg.length)sg.push(p);else{const q=sg[sg.length-1],d=hav(q,p),dt=(t-q[2])/1000;
+    if(d>=4&&!(dt>0&&d/dt>9)&&!(dt<=0)){RT.dist+=d;sg.push(p)}}}
+  if(first&&RT.map&&!RT.sum)try{RT.map.jumpTo({center:[p[1],p[0]],zoom:16})}catch(e){}
+  trkDraw(false);trkSave(false)}
+function trkErr(e){const c=e&&(e.code||e.message);trkGps(/denied|1|permission/i.test(String(c))?'Location is off for Runset. Turn it on in Settings → Privacy & Security → Location Services.':'No GPS signal yet. Go outside with a clear view of the sky.','bad')}
+function trkSave(force){if(!RT.on)return;const n=Date.now();if(!force&&n-RT.saved<10000)return;RT.saved=n;
+  try{localStorage.setItem('rs_trk',JSON.stringify({date:RT.date,segs:RT.segs,dist:RT.dist,ms:trkMs(),at:n}))}catch(e){}}
+function trkClear(){try{localStorage.removeItem('rs_trk')}catch(e){}}
+function trkHTML(){const r=runFor(RT.date),ph=runPhases(r),pre=!RT.on;
+  const st=`<div class="rk-st"><div><span class="rk-lab">Distance</span><b data-tv="km">${(RT.dist/1000).toFixed(2)}</b><span class="mute">km</span></div><div><span class="rk-lab">Avg pace</span><b data-tv="pace">${paceTxt(RT.dist,trkMs())}</b><span class="mute">/km</span></div>${RT.sum?'':'<div><span class="rk-lab">Now</span><b data-tv="now">–</b><span class="mute">/km</span></div>'}</div>`;
+  const ctl=pre?`${ph.length>1&&!T.iv?`<label class="rk-opt"><input type="checkbox" id="trkInt" checked> Run the interval timer too</label>`:''}<div class="rk-ctl"><button class="btn acc" data-t="start">Start run</button></div><p class="rk-note">Keep Runset open while you run. The screen stays on.</p>`
+    :RT.sum?`<div class="rk-ctl"><button class="btn ghost" data-t="resume">Keep going</button><button class="btn acc" data-t="save">Save run</button></div><button class="lnk rk-del" data-t="discard">${RT.del?'Tap again to discard this run':'Discard'}</button>`
+    :`<div class="rk-ctl">${RT.paused?'<button class="btn ghost" data-t="resume">Resume</button>':'<button class="btn ghost" data-t="pause">Pause</button>'}<button class="btn acc" data-t="finish">Finish</button></div>`;
+  return`<div class="rk-map"></div><div class="rk-top"><button data-t="${pre?'close':'hide'}" aria-label="${pre?'Close':'Back to Today'}">${pre?'✕':'‹ Today'}</button>${!RT.follow&&!RT.sum?'<button data-t="center">Center</button>':''}</div><div class="rk-gps wait">Finding GPS…</div>
+    <div class="rk-panel"><span class="rk-lab">${RT.sum?'Run summary':RT.paused?'Paused':pre?'Ready':'Time'}</span><div class="rk-big" data-tv="time">${hms(trkMs()/1000)}</div>${st}${ctl}</div>`}
+function trkPaint(){const el=document.getElementById('trk');if(!el)return;const top=el.querySelector('.rk-top'),pan=el.querySelector('.rk-panel');
+  const tmp=document.createElement('div');tmp.innerHTML=trkHTML();top.replaceWith(tmp.querySelector('.rk-top'));pan.replaceWith(tmp.querySelector('.rk-panel'));const g=el.querySelector('.rk-gps');if(g)g.hidden=RT.sum;trkPanelH();trkTick()}
+function trkPanelH(){const p=document.querySelector('#trk .rk-panel');if(p)document.body.style.setProperty('--tkp',p.offsetHeight+'px')}
+function trkTick(){const el=document.getElementById('trk'),ms=trkMs();
+  if(el){const set=(k,v)=>{const x=el.querySelector('[data-tv="'+k+'"]');if(x&&x.textContent!==v)x.textContent=v};set('time',hms(ms/1000));set('km',(RT.dist/1000).toFixed(2));set('pace',paceTxt(RT.dist,ms));
+    let now='–';if(RT.on&&!RT.paused&&!RT.sum){const sg=RT.segs[RT.segs.length-1]||[],t=Date.now()-30000;let d=0,i=sg.length-1;while(i>0&&sg[i-1][2]>=t){d+=hav(sg[i-1],sg[i]);i--}if(i<sg.length-1&&d>=20)now=paceTxt(d,sg[sg.length-1][2]-sg[i][2])}set('now',now)}
+  const pill=document.getElementById('trkpill');if(pill)pill.textContent='Run · '+(RT.dist/1000).toFixed(2)+' km · '+hms(ms/1000)}
+async function trkOpen(date,restore){if(RT.open){trkShow();return}
+  Object.assign(RT,{open:true,on:false,paused:false,segs:[],dist:0,ms:0,res:0,fix:null,date:date||today(),map:null,mk:null,follow:true,sum:false,del:false,saved:0});
+  if(restore){Object.assign(RT,{on:true,paused:true,segs:restore.segs||[[]],dist:+restore.dist||0,ms:+restore.ms||0,date:restore.date||today()})}
+  const el=document.createElement('div');el.id='trk';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Run tracking');el.innerHTML=trkHTML();document.body.append(el);document.body.classList.add('trk');trkPanelH();
+  clearInterval(RT.iv);RT.iv=setInterval(trkTick,1000);trkTick();trkMap();
+  if(!(await geoPerm())){trkErr({code:1});return}
+  if(RT.open&&!RT.stop)RT.stop=geoWatch(trkPos,trkErr)}
+window.trkOpen=trkOpen;
+/* read-only handles for the automated tests (test/track_test.py) */
+window.rsTrk={RT,T,S,today,plan,polyDec,routeSVG,trkMs,trkSave};
+function trkShow(){const el=document.getElementById('trk');if(el)el.style.display='';document.body.classList.add('trk');const p=document.getElementById('trkpill');p&&p.remove();setTimeout(()=>{try{RT.map&&RT.map.resize()}catch(e){}},50)}
+function trkHide(){const el=document.getElementById('trk');if(el)el.style.display='none';document.body.classList.remove('trk');
+  if(!document.getElementById('trkpill')){const p=document.createElement('button');p.id='trkpill';p.setAttribute('aria-label','Open run tracking');p.onclick=trkShow;document.body.append(p)}trkTick()}
+function trkClose(){RT.open=false;RT.on=false;clearInterval(RT.iv);RT.iv=null;try{RT.stop&&RT.stop()}catch(e){}RT.stop=null;try{RT.map&&RT.map.remove()}catch(e){}RT.map=null;RT.mk=null;
+  const el=document.getElementById('trk');el&&el.remove();const p=document.getElementById('trkpill');p&&p.remove();document.body.classList.remove('trk');if(!T.iv)keepAwake(false)}
+function trkSaveRun(){const ms=trkMs(),segs=RT.segs.filter(s=>s.length>1),l=M(RT.date),r=l.run=l.run||{};
+  const km=Math.round(RT.dist/10)/100,mn=Math.max(1,Math.round(ms/60000)),first=!r.done;
+  if(RT.dist>=50){r.km=km}r.min=mn;r.gps={p:segs.map(polyEnc).join(' '),d:Math.round(RT.dist),s:Math.round(ms/1000),at:segs.length?segs[0][0][2]:Date.now()};
+  r.src='gps';if(first){r.done=true;r.ts=r.gps.at;if(runFor(RT.date).boss)r.boss=true}S.open[RT.date+'run']=false;touch(RT.date);trkClear();
+  if(T.iv)stopTimer();trkClose();if(first){toast('Run saved · +80 XP');S.fresh='run';haptic('success')}else toast('Run saved');render()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trk [data-t]');if(!b)return;const t=b.dataset.t;
+  if(t==='close'){trkClose();return}
+  if(t==='hide'){trkHide();return}
+  if(t==='center'){RT.follow=true;trkDraw(false);trkPaint();return}
+  if(t==='start'){const iv=document.getElementById('trkInt');RT.on=true;RT.paused=false;RT.segs=[[]];RT.dist=0;RT.ms=0;RT.res=Date.now();RT.follow=true;audio();keepAwake(true);haptic('medium');
+    if(RT.fix&&Date.now()-RT.fix[2]<10000)RT.segs[0].push(RT.fix);
+    if(iv&&iv.checked){const r=runFor(RT.date);startTimer(runPhases(r),()=>toast('Intervals done. Tap Finish when you stop.'),itemName({k:'run'},RT.date))}trkSave(true);trkPaint();return}
+  if(t==='pause'){RT.ms+=Date.now()-RT.res;RT.paused=true;haptic('light');trkSave(true);trkPaint();return}
+  if(t==='resume'){if(RT.paused){RT.res=Date.now();RT.paused=false;RT.segs.push([])}RT.sum=false;RT.del=false;RT.follow=true;haptic('light');trkPaint();trkDraw(false);return}
+  if(t==='finish'){if(!RT.paused){RT.ms+=Date.now()-RT.res;RT.paused=true}RT.sum=true;RT.follow=false;trkSave(true);trkPaint();trkDraw(true);return}
+  if(t==='discard'){if(!RT.del){RT.del=true;trkPaint();return}trkClear();if(T.iv)stopTimer();trkClose();toast('Run discarded');return}
+  if(t==='save'){trkSaveRun();return}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')trkSave(true)});
+/* a run that was being tracked when the app closed comes back paused, ready to finish or resume */
+function trkRestore(){if(RT.open)return;let x=null;try{x=JSON.parse(localStorage.getItem('rs_trk')||'null')}catch(e){}if(!x||!x.at)return;
+  if(Date.now()-x.at>12*3600e3||!Array.isArray(x.segs)){trkClear();return}trkOpen(x.date,x).then(()=>toast('Your run was interrupted. Resume it or tap Finish to save it.'))}
+(function trkBoot(){let n=0;const iv=setInterval(()=>{n++;if(n>60){clearInterval(iv);return}if(document.getElementById('intro')||!S.cfg||(window.rsReady&&!rsReady()))return;clearInterval(iv);trkRestore()},1000)})();
 /* ---------- on-water rowing ----------
    A sport with kind 'row' carries a piece plan: sp.row = {warm, reps, on, unit:'min'|'m', spm, rest, cool, note} (minutes, metres, strokes per minute).
    Pieces run on the interval timer; distance pieces end when you tap Skip. Apple Health rowing workouts (e.g. from RowingCoach) log it automatically. */
@@ -3023,6 +3165,7 @@ app.addEventListener('click',e=>{
   if(a==='tripdone'){const d0=b.dataset.d||date,l=M(d0);if(l.trip&&l.trip.done)delete l.trip;else l.trip={done:true,ts:Date.now()};touch(d0);render();return}
   if(a==='runfull'||a==='runfull0'){const d0=b.dataset.d||date,ws=weekStartOf(d0),m={...((S.set&&S.set.runFull)||{})};if(a==='runfull')m[ws]=d0;else delete m[ws];S.set={...(S.set||{}),runFull:m};saveSet();toast(a==='runfull'?'This is your full run this week':'Back to a short run');render();return}
   if(a==='rowtimer'){const id=b.dataset.s,r=rowPlan(sportOf(id));startTimer(rowPhases(r),()=>{const l=M(date);l[id]=l[id]||{};if(l[id].min==null){l[id].min=rowMin(r);touch(date);render()}toast('Pieces done. Add your distance.')},sportOf(id).name);return}
+  if(a==='track'){trkOpen(date);return}
   if(a==='runtimer'){const r=runFor(date);startTimer(runPhases(r),()=>{const l=M(date);l.run=l.run||{};if(l.run.min==null){l.run.min=Math.round(runPhases(r).reduce((x,p)=>x+p.s,0)/60);touch(date);render()}toast('Intervals done. Log your distance.')},itemName({k:'run'},date));return}
   if(a==='ahon'){(async()=>{const ok=await RSHealth.connect();if(ok){S.set={...(S.set||{}),ahOn:true};saveSet();toast('Apple Health connected');syncRuns(true)}else toast('Apple Health wasn’t connected. Try again from Settings.');render()})();return}
   if(a==='stog'){const k=b.dataset.k;S.set={...(S.set||{}),[k]:!ST(k,b.dataset.d==='1')};render();saveSet();return}
@@ -3201,7 +3344,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261228231859';
+const RS_BUILD='20261228234523';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 0.8125rem Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
