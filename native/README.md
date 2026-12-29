@@ -26,3 +26,8 @@ Writing Runset workouts into Apple Health is not supported by the plugin yet.
   site into `www/` at build time.
 - HealthKit apps need a privacy policy (runset.fit/privacy) and must not use health data for advertising.
 - Sign-in: add `runset://` or the app's domain to the Supabase redirect URLs if Google sign-in is used in the app.
+
+## Run tracking (build 9+)
+- Plugin: `@capacitor/geolocation` (in package.json; `npx cap sync ios` adds it to CapApp-SPM).
+- Info.plist needs `NSLocationWhenInUseUsageDescription` and `NSLocationAlwaysAndWhenInUseUsageDescription` (same text: "Runset uses your location while you track a run, to draw your route and measure distance and pace."). The app only asks for While Using; no background location mode.
+- Live Activity push updates: `NSSupportsLiveActivitiesFrequentUpdates` = YES in Info.plist.
