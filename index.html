@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261228234523"></script>
-<script src="src/rs.js?v=20261228234523"></script>
-<script src="src/health.js?v=20261228234523"></script>
+<script src="vendor/supabase.js?v=20261229202834"></script>
+<script src="src/rs.js?v=20261229202834"></script>
+<script src="src/health.js?v=20261229202834"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1427,19 +1427,48 @@ function widgetSync(){const r=RN();if(!r||!S.cfg||!S.o)return;clearTimeout(widge
     done:dn,total:mi.length,ready,streak:q.ready&&q.cur?q.cur+' session'+(q.cur===1?'':'s')+' in a row':o.streak?o.streak+'-week streak':null,level:lv,xpLeft:lvlXP(lv+1)-o.total,allDone:mi.length>0&&dn===mi.length,rest:!items.length&&!pauseOn(d)};
   const js=JSON.stringify(snap);if(js===WSNAP)return;WSNAP=js;r.setWidget({json:js}).catch(()=>{})}catch(e){}},800)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){WSNAP='';widgetSync()}});
+/* ---------- drawing the screen ----------
+   Views build their HTML as a string and hand it to paint(). paint() updates the screen in place instead of throwing
+   it away: unchanged parts are kept as they are, so a redraw while data arrives doesn't flash, doesn't restart the
+   slide-in, and keeps scroll positions, focus and playing videos. The bottom sheet (S.sheet) is drawn with the view.
+   Matching: same tag (and same id / data-k / data-keep when they have one) means "the same element, update it".
+   data-keep marks a block that its own code fills in after drawing (Whoop, notifications, connected apps): once it's
+   on screen, redraws leave it alone. */
+function paint(h){const t=document.createElement('template');t.innerHTML=h+(S.sheet?sheetHTML():'');morphKids(app,t.content)}
+const mKey=n=>n.nodeType===1?(n.id||n.getAttribute('data-k')||n.getAttribute('data-keep')||''):'';
+const mSame=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&mKey(a)===mKey(b);
+function morphKids(par,np){let a=par.firstChild,b=np.firstChild;
+  while(b){const nb=b.nextSibling;
+    if(a&&mSame(a,b)){morphNode(a,b);a=a.nextSibling}
+    else{let m=null;const k=mKey(b);if(k)for(let x=a;x;x=x.nextSibling)if(mSame(x,b)){m=x;break}
+      if(m){par.insertBefore(m,a);morphNode(m,b)}else par.insertBefore(b,a)}
+    b=nb}
+  while(a){const n=a.nextSibling;par.removeChild(a);a=n}}
+function morphNode(el,nw){if(el.nodeType!==1){if(el.nodeValue!==nw.nodeValue)el.nodeValue=nw.nodeValue;return}
+  if(el.hasAttribute('data-keep'))return;
+  const tag=el.nodeName,focus=el===document.activeElement&&(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT');if(focus)return;
+  for(const at of [...el.attributes])if(!nw.hasAttribute(at.name))el.removeAttribute(at.name);
+  for(const at of nw.attributes)if(el.getAttribute(at.name)!==at.value)el.setAttribute(at.name,at.value);
+  if(tag==='INPUT'){if(el.type!=='file'){const v=nw.getAttribute('value')||'';if(el.value!==v)el.value=v}el.checked=nw.hasAttribute('checked');return}
+  if(tag==='TEXTAREA'){if(el.value!==nw.value)el.value=nw.value;return}
+  if(tag==='IFRAME'||tag==='VIDEO')return;
+  morphKids(el,nw);
+  if(tag==='SELECT'){const so=nw.querySelector('option[selected]');el.value=so?so.value:(el.options[0]&&el.options[0].value)||''}}
 function render(){fabUpdate();
   S.o=compute();
   checkUnlocks();
   if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
   pushStats();termsGate();if(!document.getElementById('termsgate'))aiRecheck();
-  if(S.sheet)app.insertAdjacentHTML('beforeend',sheetHTML());
   const tab=document.querySelector('nav.tabs a[data-t="you"]');if(tab)tab.classList.toggle('badge',newIds().length>0);
   const ft=document.querySelector('nav.tabs a[data-t="friends"]');if(ft)ft.classList.toggle('badge',FR.cheers.some(x=>!x.seen)||FR.reqIn.length>0||unreadCount()>0);
-  if(S.pop){S.pop.forEach(q=>{try{const el=app.querySelector(q);el&&el.classList.add('pop')}catch(e){}});S.pop=null}
-  if(S.fresh){const el=app.querySelector('.item.done[data-k="'+S.fresh+'"]');if(el)el.classList.add('fresh');S.fresh=null}
+  if(S.pop){S.pop.forEach(q=>{try{const el=app.querySelector(q);if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}catch(e){}});S.pop=null}
+  if(S.fresh){const el=app.querySelector('.item.done[data-k="'+S.fresh+'"]');if(el){el.classList.remove('fresh');void el.offsetWidth;el.classList.add('fresh')}S.fresh=null}
   rollNums();widgetSync();
+  if(S.ep&&S.cfgState!=='loading')enter();
 }
-function enter(force,delay){if(!force&&document.getElementById('intro'))return;delay=delay||0;app.style.setProperty('--ed',delay+'ms');app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');clearTimeout(S.et);S.et=setTimeout(()=>{app.classList.remove('enter');app.style.removeProperty('--ed')},1200+delay)}
+/* The slide-in plays once per screen. While the program is still loading the screen only shows "Loading…", so the
+   slide-in waits (S.ep) and plays when the real screen is drawn, instead of playing twice. */
+function enter(force,delay){if(!force&&document.getElementById('intro'))return;if(!force&&S.cfgState==='loading'){S.ep=true;return}S.ep=false;delay=delay||0;app.style.setProperty('--ed',delay+'ms');app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');clearTimeout(S.et);S.et=setTimeout(()=>{app.classList.remove('enter');app.style.removeProperty('--ed')},1200+delay)}
 window.rsEnter=d=>enter(true,d);
 /* The startup intro waits for this before revealing Today, so the first thing people see is the settled screen
    (plan, settings and the Whoop check loaded), not a screen that redraws a moment later. */
@@ -1511,7 +1540,7 @@ function pauseHTML(){const t=today(),cur=pauseOn(t),up=pauses().filter(p=>p.from
   else if(!cur)h+=`<p class="mute" style="font-size:0.8125rem;margin:0 0 8px">Sick or away? Pausing keeps your streak and pup safe. Nothing counts as missed, and your plan picks up where you left off.</p><div class="row"><button class="btn ghost sm" data-a="pzopen" data-t="sick">🤒 I’m sick</button><button class="btn ghost sm" data-a="pzopen" data-t="trip">✈️ Going away</button></div>`;
   return h+'</div>'}
 function vToday(){
-  if(!S.cfg){app.innerHTML=header('Today','')+emptyState();return}
+  if(!S.cfg){paint(header('Today','')+emptyState());return}
   const date=S.date,d=pd(date),c=S.cfg,w=wk(date),o=S.o,W=o.weeks[Math.max(w,0)]||o.week;
   const isToday=date===today(),before=diff(c.start,date)<0,hr=new Date().getHours(),nm=S.set&&S.set.name;
   const greet=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(nm?', '+esc(nm):'');
@@ -1539,7 +1568,7 @@ function vToday(){
   const dl=[ST('showCheck',true)&&!isToday&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean);
   if(dl.length)h+=`<div class="sec"><h2>Daily</h2><em>Bonus XP</em></div><div class="card daily">${dl.join('')}</div>`;
   if(isToday)h+=ckHTML(date);
-  app.innerHTML=h;
+  paint(h);
 }
 
 
@@ -1907,7 +1936,7 @@ function itemName(p,date){const c=S.cfg;
   if(p.k==='task')return p.t.title;return sportOf(p.k).name}
 function itemTime(p,d){if(p.k==='task')return p.t.time||'';const t=timeOf(p.k,d);return fmtT(t.v)+t.sfx}
 function vWeek(){
-  if(!S.cfg){app.innerHTML=header('Plan','')+emptyState();return}
+  if(!S.cfg){paint(header('Plan','')+emptyState());return}
   const c=S.cfg,o=S.o;
   if(!S.month)S.month=S.date.slice(0,7);
   const sel=S.sel||S.date,[y,m]=S.month.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate();
@@ -1937,7 +1966,7 @@ function vWeek(){
   if(W){h+=`<div class="sec"><h2>Weekly quests</h2><em>+50 XP each</em></div><div class="card">${W.quests.map(q=>`<div class="qst"><div><span>${esc(q.n)}</span><b class="num">${Math.min(q.v,q.t)}/${q.t}</b></div><div class="track"><i style="width:${Math.min(q.v/q.t,1)*100}%"></i></div></div>`).join('')}</div>`}
   h+=`<div class="sec"><h2>Block ${c.block} at a glance</h2><a href="#build">Edit</a></div><div class="card"><table><thead><tr><th>Week</th><th>Gym</th><th>Runs</th></tr></thead><tbody>${c.weeks.map((x,i)=>{const r=c.runs[Math.min(i,c.runs.length-1)];return`<tr${i===w?' style="font-weight:700"':''}><td>${i+1}</td><td>${x.deload?'Lighter, one set fewer':x.rir+' reps in reserve'}</td><td>${r.steady?r.min+' min steady':r.reps+' × '+mmss(r.run)+' / '+mmss(r.walk)}${c.boss&&c.boss.week===i+1?' + boss test':''}</td></tr>`}).join('')}</tbody></table>
   <a class="btn ghost sm full" style="margin-top:12px" href="#build">Edit program</a></div>`;
-  app.innerHTML=h;
+  paint(h);
 }
 
 /* ---------- pup ---------- */
@@ -1958,7 +1987,7 @@ function sheetHTML(){
 function savePet(p){S.set={...(S.set||{}),pet:{...((S.set&&S.set.pet)||{}),...p}};saveSet()}
 const youSeg=t=>`<div class="yseg" role="tablist"><a href="#progress" role="tab" aria-selected="${t==='progress'}" class="${t==='progress'?'on':''}">Progress</a><a href="#pup" role="tab" aria-selected="${t==='pup'}" class="${t==='pup'?'on':''}">Pup &amp; gear${newIds().length?'<i class="ndot"></i>':''}</a></div>`;
 function vPup(){
-  if(!S.cfg){app.innerHTML=header('Your pup','')+emptyState();return}
+  if(!S.cfg){paint(header('Your pup','')+emptyState());return}
   const o=S.o,pet=petCfg({happy:anyDoneToday()||!!pauseOn(today())}),un=unlockedIds(o),nw=newIds(),lv=o.level,st=pet.stage,raw=(S.set&&S.set.pet&&S.set.pet.equip)||{};
   let h=header(esc(pet.name),esc(BREEDS[pet.breed].n)+' · '+stgName(pet.breed,st)+' · Level '+lv,false)+youSeg('pup');
   h+=`<div class="stage" data-a="pet" aria-label="Play with ${esc(pet.name)}"><div class="bubble" id="bub">${esc(pupLine())}</div>${pupSVG(pet)}<span class="hint">Tap to play</span></div>`;
@@ -1967,7 +1996,7 @@ function vPup(){
     return`<button class="it ${ok?'':'lock'} ${on?'on':''} ${nw.includes(it.id)?'new':''}" data-a="equip" data-id="${it.id}" aria-label="${esc(it.n)}${ok?(on?', wearing':', tap to wear'):', locked'}">${pupSVG(cfg,{still:true})}<b>${esc(it.n)}</b><small>${ok?(on?'Wearing · tap to remove':'Tap to wear'):esc(reqText(it))}</small></button>`}).join('')}</div>`;
   h+=`<div class="sec"><h2>Breed</h2><em>${esc(BREEDS[pet.breed].n)}</em></div><div class="breeds">${BKEYS.map(k=>`<button class="br ${pet.breed===k?'on':''}" data-a="breed" data-v="${k}" aria-pressed="${pet.breed===k}">${pupSVG({name:BREEDS[k].n,breed:k,coat:'',equip:{},stage:0},{mini:true,still:true})}${esc(BREEDS[k].n)}</button>`).join('')}</div>`;
   h+=`<div class="sec"><h2>Coat</h2></div><div class="card"><div class="coats">${Object.entries(BREEDS[pet.breed].coats).map(([k,v])=>`<button class="coat ${pet.coat===k?'on':''}" style="background:${v[0]}" data-a="coat" data-v="${k}" aria-label="${esc(v[3])}" aria-pressed="${pet.coat===k}"></button>`).join('')}</div><p class="cname">${esc(coatOf(pet.breed,pet.coat).n)}</p></div>`;
-  app.innerHTML=h;
+  paint(h);
   if(nw.length){const p=(S.set&&S.set.pet)||{};savePet({seen:[...new Set([...(p.seen||[]),...nw])]})}
 }
 function petPlay(stage,ev){
@@ -2137,13 +2166,13 @@ function progLines(o,c){const out=[],t=today();
   if(pr)out.push(`${pr} new personal record${pr>1?'s':''} in the last 30 days.`);
   return out.slice(0,4)}
 function vProgress(){
-  if(!S.cfg){app.innerHTML=header('Progress','')+emptyState();return}
+  if(!S.cfg){paint(header('Progress','')+emptyState());return}
   const o=S.o,c=S.cfg,lv=o.level,un=unlockedIds(o);
   let h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false)+youSeg('progress');
   const pl=progLines(o,c);if(pl.length)h+=`<div class="card plain"><small>In short</small><ul>${pl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   h+=goalsHTML()+scansHTML();
   const tot=o.n.gym+o.n.run+o.n.sport;
-  if(!tot){h+=`<div class="card"><h3>Your progress starts with your first session</h3><p class="mute" style="margin-top:6px">After it, this page shows what changed each week: sessions, sets, distance and new records, plus which muscles you trained.</p></div><a class="sline" href="#pup" style="margin-top:16px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked · see what earns the rest</small></span><i aria-hidden="true">›</i></a>`;app.innerHTML=h;return}
+  if(!tot){h+=`<div class="card"><h3>Your progress starts with your first session</h3><p class="mute" style="margin-top:6px">After it, this page shows what changed each week: sessions, sets, distance and new records, plus which muscles you trained.</p></div><a class="sline" href="#pup" style="margin-top:16px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked · see what earns the rest</small></span><i aria-hidden="true">›</i></a>`;paint(h);return}
   h+=weekSumHTML(o,c);
   h+=`<div class="stats2" style="margin-top:8px"><div><div class="num">${o.streak}</div><span>Week streak · best ${o.bestStreak}</span></div><div><div class="num">${sessionStreak().cur}</div><span>Session streak · best ${sessionStreak().best}</span></div></div>`;
   h+=muscleHTML();
@@ -2165,17 +2194,17 @@ function vProgress(){
   h+=`<div class="sec"><h2>Last 7 days</h2></div><div class="stats2"><div><div class="num">${wd.length?(wd.reduce((a,b)=>a+b,0)/wd.length*bottleL()).toFixed(1):'–'}</div><span>Avg water (L), days logged</span></div><div><div class="num">${avg('sleep')}</div><span>Avg sleep (h)</span></div><div><div class="num">${avg('energy')}</div><span>Avg energy /5</span></div>${watch().map(w=>`<div><div class="num">${avg(w.part)}</div><span>Avg ${esc(partName(w.part).toLowerCase())} pain /5</span></div>`).join('')}</div>`;
   h+=`<p class="mute" style="font-size:0.8125rem;margin:12px 2px 0">${tot} sessions in total · ${o.total.toLocaleString()} XP</p></details>`;
   h+=`<a class="sline" href="#pup" style="margin-top:24px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked · see what earns the rest</small></span><i aria-hidden="true">›</i></a>`;
-  app.innerHTML=h;
+  paint(h);
 }
 
 /* ---------- settings ---------- */
 function tog(k,def,label,sub){const on=!!ST(k,def);return`<div class="srow"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><button class="tog ${on?'on':''}" data-a="stog" data-k="${k}" data-d="${def?1:0}" role="switch" aria-checked="${on}" aria-label="${label}"></button></div>`}
 function stepper(k,lab,val,sub){return`<div class="srow"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div><div class="step"><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="-1" aria-label="Less">−</button><span class="num">${val} L</span><button class="icon-btn" data-a="sstep" data-k="${k}" data-v="1" aria-label="More">+</button></div></div>`}
-const WHOOP_ROWS=`<div class="srow"><div><b>Whoop</b><small id="whoopst">Recovery, strain and sleep from your Whoop</small></div><button class="btn ghost sm" data-rs="whoop" id="whoopbtn">Connect</button></div><div class="srow" id="whooprow2" style="display:none"><div><small>Syncs every hour</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-rs="whoopsync">Sync now</button><button class="lnk" style="color:var(--red)" data-rs="whoopoff">Disconnect</button></div></div>`;
-function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Privacy policy</b><small>What Runset stores and why</small></div><a class="lnk" href="privacy/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Terms of Use</b><small>Community rules and what Runset is for</small></div><a class="lnk" href="terms/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Help and support</b><small>yassinelserafy314@gmail.com</small></div><a class="lnk" href="mailto:yassinelserafy314@gmail.com?subject=Runset%20support">Email</a></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
-function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>Let your own Claude read and edit your plan. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div>`}
+const WHOOP_ROWS=`<div class="srow" data-keep="whoop"><div><b>Whoop</b><small id="whoopst">Recovery, strain and sleep from your Whoop</small></div><button class="btn ghost sm" data-rs="whoop" id="whoopbtn">Connect</button></div><div class="srow" id="whooprow2" data-keep="whoop2" style="display:none"><div><small>Syncs every hour</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-rs="whoopsync">Sync now</button><button class="lnk" style="color:var(--red)" data-rs="whoopoff">Disconnect</button></div></div>`;
+function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow" data-keep="push"><div><b>Notifications</b><small id="pushst">Messages, nudges, cheers and requests on this phone</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Privacy policy</b><small>What Runset stores and why</small></div><a class="lnk" href="privacy/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Terms of Use</b><small>Community rules and what Runset is for</small></div><a class="lnk" href="terms/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Help and support</b><small>yassinelserafy314@gmail.com</small></div><a class="lnk" href="mailto:yassinelserafy314@gmail.com?subject=Runset%20support">Email</a></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
+function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>Let your own Claude read and edit your plan. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow" data-keep="grants"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div>`}
 function vSettings(){
-  if(!S.cfg){app.innerHTML=header('Settings','')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`;return}
+  if(!S.cfg){paint(header('Settings','')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`);return}
   const c=S.cfg,hid=ST('hideHabits',[]),bl=bottleL(),pet=petCfg();
   let h=header('Settings','Changes save straight away',false);
   h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b><small>Used in your greeting</small></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
@@ -2201,7 +2230,7 @@ function vSettings(){
   h+=`<div class="card" style="margin-top:10px">${advHTML()}<div class="srow"><div><b>Back up</b><small>${Object.keys(S.logs).length} days logged. Copies everything as text you can paste into a note.</small></div><button class="btn ghost sm" data-a="export">Copy</button></div></div>`;
   h+=`</details>`;
   h+=`<p class="mute" style="text-align:center;font-size:0.75rem;margin:24px 0 0">Runset</p>`;
-  app.innerHTML=h;
+  paint(h);
 }
 
 /* ---------- builder: everyone edits their own program ---------- */
@@ -2309,7 +2338,7 @@ function vBuild(){
   h+=`<div class="sec"><h2>Habits</h2><button class="lnk" data-bx="addhab">+ Add habit</button></div><div class="card">${c.habits.map((x,i)=>`<div class="bgrid" style="align-items:end">${x.id==='water'?`<p class="mute" style="padding:10px 0">Water goal · set in Settings</p>`:tIn(`habits.${i}.name`,x.name,'Habit','e.g. 10k steps',40)}<button class="lnk" style="color:var(--red);padding:12px 0" data-bx="delhab" data-i="${i}">Remove</button></div>`).join('')}</div>`;
   h+=`<div class="sec"><h2>Coach note</h2></div><div class="card">${tIn('coach',c.coach,'Shown at the top of Today','Optional',400)}</div>`;
   h+=`<div style="height:90px"></div><div id="bdbar" class="bdbar ${S.bdDirty?'on':''}"><button class="btn ghost" data-bx="discard">Discard</button><button class="btn" data-bx="savebd">Save program</button></div>`;
-  app.innerHTML=h;
+  paint(h);
 }
 function pickerHTML(k){const q=(S.bdQ||'').toLowerCase(),have=new Set((S.bd.sessions[k].exercises||[]).map(e=>e.id));
   const list=allExercises().filter(e=>!have.has(e.id)&&(!q||e.name.toLowerCase().includes(q)||(e.targets||'').toLowerCase().includes(q))).slice(0,40);
@@ -2499,7 +2528,7 @@ function vFriends(){
   loadFriends(false);
   let h=topbar()+`<div class="ttl"><div class="tr"><h1>Friends</h1></div><p>Train together: cheer, nudge, chat and compare.</p></div><div class="save" id="save"></div>`;
   if(FR.err)h+=`<div class="banner">${esc(FR.err)} <button class="lnk" data-fx="reload">Try again</button></div>`;
-  if(!FR.board){app.innerHTML=h+'<p class="mute">Loading…</p>';return}
+  if(!FR.board){paint(h+'<p class="mute">Loading…</p>');return}
   const unseen=FR.cheers.filter(c=>!c.seen);
   if(unseen.length)h+=`<div class="card"><h3>For you</h3>${unseen.map(c=>`<div class="req"><div><b>${c.kind==='nudge'?'👋':esc(c.emoji)} ${esc(nameOf(c.from_user))}</b><small>${c.kind==='nudge'?'nudged you: time to train?':'cheered you on'} · ${c.day===today()?'today':shortDay(c.day)}</small></div>${c.kind==='nudge'?`<a class="btn ghost sm" href="#chat-${c.from_user}">Reply</a>`:''}</div>`).join('')}<button class="btn ghost sm full" style="margin-top:8px" data-fx="seen">Got it</button></div>`;
   if(FR.reqIn.length)h+=`<div class="sec"><h2>Workout requests</h2></div><div class="card">${FR.reqIn.map(r=>`<div class="req"><div><b>${esc(nameOf(r.from_user))}</b><small>wants a copy of ${esc(((S.cfg&&S.cfg.sessions&&S.cfg.sessions[r.session_key])||{}).name||r.session_name)}</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-fx="share" data-id="${r.id}">Share</button><button class="btn ghost sm" data-fx="decline" data-id="${r.id}">No</button></div></div>`).join('')}</div>`;
@@ -2531,7 +2560,7 @@ function vFriends(){
   const fr=rows.filter(r=>!r.is_me);
   if(fr.length)h+=`<details class="card" style="margin-top:16px"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><span><button class="lnk" data-fx="report" data-id="${r.user_id}">Report</button> <button class="lnk" data-fx="block" data-id="${r.user_id}">Block</button> <button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></span></div>`).join('')}</details>`;
   if((FR.blocked||[]).length)h+=`<details class="card" style="margin-top:12px"><summary>Blocked (${FR.blocked.length})</summary>${FR.blocked.map(b=>`<div class="req"><b>${esc(b.blocked_name||'Someone')}</b><button class="lnk" data-fx="unblock" data-id="${esc(b.blocked)}">Unblock</button></div>`).join('')}</details>`;
-  app.innerHTML=h;
+  paint(h);
 }
 
 /* ---------- chat ---------- */
@@ -2549,7 +2578,7 @@ function vChat(){
   <div class="msgs" id="msgs">${CH.loading&&!CH.msgs.length?'<p class="mute">Loading…</p>':''}</div>
   <form class="chin" id="chf"><div class="quick">${['💪 Let’s go!','🏃 Run tomorrow?','🔥 Nice session!','😴 Rest day today'].map(q=>`<button type="button" data-fx="quick" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chrow"><textarea id="chtxt" rows="1" maxlength="1000" placeholder="Message ${esc(r?r.name:'')}" aria-label="Message"></textarea><button class="btn" type="submit" aria-label="Send">Send</button></div></form></div>`;
-  app.innerHTML=h;renderChat(true);
+  paint(h);renderChat(true);
 }
 function renderChat(scroll){const el=document.getElementById('msgs');if(!el)return;const me=myId();let last='';
   el.innerHTML=(CH.msgs.length?'':'<p class="mute" style="text-align:center;margin-top:30px">No messages yet. Say hi 👋</p>')+CH.msgs.map(m=>{const d=String(m.created_at).slice(0,10),sep=d!==last?`<div class="dsep">${d===today()?'Today':shortDay(d)}</div>`:'';last=d;
@@ -2721,16 +2750,16 @@ function inHas(q){const v=IN.a[q.id];if(q.opt)return true;return q.t==='days'||q
 function vIntake(){
   if(!IN.loaded){IN.loaded=true;const p=S.set&&S.set.profile;if(p){IN.a={...p};delete IN.a.at;delete IN.a.v;if(typeof IN.a.goal==='string')IN.a.goal=[IN.a.goal]}}
   const QS=inQs(),n=QS.length,q=QS[Math.min(IN.step,n-1)],last=IN.step>=n-1,v=IN.a[q.id];
-  if(IN.busy){app.innerHTML=`<div class="inq"><div class="card" style="margin-top:16px;text-align:center"><h2>✨ Building your plan…</h2><p class="inh">Your coach is turning your answers into sessions, days and runs. This can take up to a minute.</p></div></div>`;return}
+  if(IN.busy){paint(`<div class="inq"><div class="card" style="margin-top:16px;text-align:center"><h2>✨ Building your plan…</h2><p class="inh">Your coach is turning your answers into sessions, days and runs. This can take up to a minute.</p></div></div>`);return}
   let body='';
   if(q.t==='one')body=`<div class="opts">${q.o.map(o=>`<button class="o ${v===o[0]?'on':''}" data-in="pick" data-v="${o[0]}" aria-pressed="${v===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
   else if(q.t==='many')body=`<div class="opts">${q.o.map(o=>`<button class="o ${(v||[]).includes(o[0])?'on':''}" data-in="tog" data-v="${o[0]}" aria-pressed="${(v||[]).includes(o[0])}">${esc(o[1])}</button>`).join('')}</div>${q.note?`<textarea id="inT" data-k="limitsNote" rows="2" maxlength="200" placeholder="Anything specific? (optional)" style="margin-top:10px" aria-label="Details">${esc(IN.a.limitsNote||'')}</textarea>`:''}`;
   else if(q.t==='days')body=`<div class="opts days">${INDAYS.map((d,i)=>`<button class="o ${(v||[]).includes(i)?'on':''}" data-in="day" data-v="${i}" aria-pressed="${(v||[]).includes(i)}">${d}</button>`).join('')}</div>`;
   else body=`<textarea id="inT" data-k="${q.id}" rows="3" maxlength="${q.max}" placeholder="Type here" aria-label="${esc(q.q)}">${esc(v||'')}</textarea>`;
-  app.innerHTML=`<div class="inq"><header class="chh"><a class="icon-btn" href="#today" aria-label="Close">‹</a><div><b>Plan questions</b><small>${S.set&&S.set.profile?'Update your answers':'Takes about 2 minutes'}</small></div></header>
+  paint(`<div class="inq"><header class="chh"><a class="icon-btn" href="#today" aria-label="Close">‹</a><div><b>Plan questions</b><small>${S.set&&S.set.profile?'Update your answers':'Takes about 2 minutes'}</small></div></header>
   <div class="card" style="margin-top:12px"><div class="prog">Question ${IN.step+1} of ${n}</div><h2>${esc(q.q)}</h2>${q.h?`<p class="inh">${esc(q.h)}</p>`:'<div style="height:10px"></div>'}${body}
   <div class="nav">${IN.step?'<button class="btn ghost" data-in="back">Back</button>':''}${last?`<button class="btn acc" data-in="build">Build my plan</button>`:`<button class="btn acc" data-in="next" ${inHas(q)?'':'disabled aria-describedby="inwhy"'}>Next</button>`}</div>${!last&&!inHas(q)?`<p class="dhint" id="inwhy">${q.t==='many'||q.t==='days'?'Pick at least one to continue.':'Pick an answer to continue.'}</p>`:''}
-  ${last?'<p class="inh" style="margin:12px 0 0;font-size:0.75rem">Your answers are sent to Anthropic’s Claude to build your plan, only if you allow the AI coach.</p>':''}</div></div>`}
+  ${last?'<p class="inh" style="margin:12px 0 0;font-size:0.75rem">Your answers are sent to Anthropic’s Claude to build your plan, only if you allow the AI coach.</p>':''}</div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(!b||S.view!=='intake')return;const a=b.dataset.in,QS=inQs(),q=QS[Math.min(IN.step,QS.length-1)],v=b.dataset.v;
   if(a==='pick'){IN.a[q.id]=v;if(IN.step<inQs().length-1)IN.step++}
   else if(a==='tog'){const l=new Set(IN.a[q.id]||[]);l.has(v)?l.delete(v):l.add(v);IN.a[q.id]=[...l]}
@@ -2759,13 +2788,13 @@ async function loadAIChat(){const sb=sbx();if(!sb||!myId()||AI.loading)return;AI
   try{const r=await sb.from('coach_messages').select('id,role,content,created_at').eq('user_id',myId()).order('created_at',{ascending:false}).limit(60);if(!r.error&&(AI.msgs===null||!AI.busy&&(r.data||[]).length>=AI.msgs.length))AI.msgs=(r.data||[]).reverse()}catch(e){}AI.loading=false;if(S.view==='coach')renderAIChat(true)}
 function vCoach(){
   const fresh=(CO.rows||[]).filter(x=>!x.seen_at).length;markCoachSeen();
-  if(!aiOn()){app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><b>Your AI coach</b><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`;return}
+  if(!aiOn()){paint(`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><b>Your AI coach</b><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`);return}
   if(AI.msgs===null)loadAIChat();
   const keep=document.getElementById('aimsgs')?window.scrollY:null;
-  app.innerHTML=`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="cico" aria-hidden="true">${COACH_ICON}</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
+  paint(`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="cico" aria-hidden="true">${COACH_ICON}</span><div><b>Your AI coach</b><small>Knows your plan, sessions and recovery</small></div></header>
   <div class="msgs" id="aimsgs"></div>
   <form class="chin" id="aif"><div class="quick"><button type="button" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking your plan…':'Check my plan now'}</button>${['How did this week go?','I feel sore today','Make tomorrow easier','Why this plan?'].map(q=>`<button type="button" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-  <div class="chrow"><textarea id="aitxt" rows="1" maxlength="1000" placeholder="Ask your coach" aria-label="Message your coach"></textarea><button class="btn" type="submit" aria-label="Send" ${AI.busy?'disabled':''}>Send</button></div></form></div>`;
+  <div class="chrow"><textarea id="aitxt" rows="1" maxlength="1000" placeholder="Ask your coach" aria-label="Message your coach"></textarea><button class="btn" type="submit" aria-label="Send" ${AI.busy?'disabled':''}>Send</button></div></form></div>`);
   renderAIChat(keep==null);if(keep!=null)window.scrollTo(0,keep)}
 function renderAIChat(scroll){const el=document.getElementById('aimsgs');if(!el)return;
   const list=AI.msgs||[],now=Date.now(),ts=x=>x?new Date(x).getTime():now;
@@ -3296,7 +3325,7 @@ route();
   S.db=db;
   const slow=setTimeout(()=>{if(!S.cfg){S.cfgState='slow';render()}},10000);
   db.doc('config/program').onSnapshot(s=>{
-    if(s.exists){const firstCfg=!S.cfg;S.cfg=s.data();S.cfgState='ok';clearTimeout(slow);if(firstCfg){S.need=false;render();enter();setTimeout(()=>syncRuns(false),400);return}}
+    if(s.exists){const firstCfg=!S.cfg;S.cfg=s.data();S.cfgState='ok';clearTimeout(slow);if(firstCfg){S.need=false;S.ep=true;render();setTimeout(()=>syncRuns(false),400);return}}
     else if(!s.metadata.fromCache){S.cfgState='none';clearTimeout(slow)}
     safeRender()},()=>{clearTimeout(slow);S.cfgState='slow';render()});
   (async()=>{if(window.RSHealth&&await RSHealth.available()){SY.native=true;SY.state='wait';if(S.set&&S.set.ahOn)syncRuns(false);return}
@@ -3344,7 +3373,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261228234523';
+const RS_BUILD='20261229202834';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 0.8125rem Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
