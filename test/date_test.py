@@ -18,6 +18,9 @@ with sync_playwright() as p:
         pg.route(SB + '/**', handle); pg.route(re.compile(r'https://(fonts\.|tiles\.|www\.youtube|runset\.fit).*'), lambda r: r.abort())
         pg.goto('http://localhost:8765/test/blank.html'); state['programs'] = pg.evaluate(H + ';window.__FX.program')
         pg.goto('http://localhost:8765/index.html'); pg.clock.run_for(4000)
+        try: pg.wait_for_selector('#app .ttl', timeout=8000)
+        except Exception: pass
+        pg.wait_for_timeout(800); pg.clock.run_for(400)   # data arrives in real time: let the check-in sheet open before pressing Escape
         if pg.query_selector('#pname'): pg.fill('#pname', 'Biscuit'); pg.click('[data-a=petgo]'); pg.clock.run_for(600)
         pg.keyboard.press('Escape'); pg.clock.run_for(400)
         res.setdefault('escape_closes_checkin', []).append(pg.query_selector('#app .cksheet') is None)

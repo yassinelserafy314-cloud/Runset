@@ -63,32 +63,33 @@ function collection(name){
 }
 
 /* ---------- sign-in screen ---------- */
-const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#eef0ea);font:16px/1.45 -apple-system,system-ui,sans-serif;color:var(--ink,#111)}
+const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f4f5f0);font:var(--fs-body,1.0625rem)/1.45 -apple-system,system-ui,sans-serif;color:var(--ink,#0e0f0c)}
 #rsAuth .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
 #rsAuth img{width:200px;margin:0 auto 8px;display:block}
 #rsAuth img.dk,[data-theme=dark] #rsAuth img.lt{display:none}
 [data-theme=dark] #rsAuth img.dk{display:block}
-#rsAuth h1{font-size:1.5rem;font-weight:700;text-align:center;margin:0}
-#rsAuth p{margin:0;text-align:center;color:var(--mute,#66665f);font-size:0.875rem}
-#rsAuth input{font:inherit;font-size:1rem;color:inherit;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
+#rsAuth h1{font-size:var(--fs-title,1.375rem);font-weight:700;text-align:center;margin:0}
+#rsAuth p{margin:0;text-align:center;color:var(--mute,#62635b);font-size:var(--fs-sub,0.9375rem)}
+#rsAuth input{font:inherit;font-size:var(--fs-body,1.0625rem);color:inherit;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
 #rsAuth button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px;cursor:pointer}
-#rsAuth .go{background:linear-gradient(180deg,#e2ff6a,#c8ee27);color:#111}
+#rsAuth .go{background:#c8ee27;color:#0e0f0c;min-height:50px}
 #rsAuth .go:disabled{opacity:.5}
-#rsAuth .link{background:none;color:inherit;text-decoration:underline;padding:6px;font-weight:500;font-size:0.875rem}
-#rsAuth .msg{min-height:20px;font-size:0.875rem;text-align:center;color:var(--mute,#66665f);background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
+#rsAuth .link{background:none;color:inherit;text-decoration:underline;padding:6px;font-weight:500;font-size:var(--fs-sub,0.9375rem);min-height:44px}
+#rsAuth .msg{min-height:20px;font-size:var(--fs-sub,0.9375rem);text-align:center;color:var(--mute,#62635b);background:none;border:0;padding:0;max-width:none;align-self:auto;border-radius:0}
 #rsAuth .msg.err{color:#c8331f}
-#rsAuth .fl{display:block;text-align:left;font-size:0.8125rem;font-weight:700;color:var(--ink2,#2a2a26);margin:6px 2px -4px}
-#rsAuth .fl small{font-weight:400;color:var(--mute,#77776f);margin-left:4px}
-#rsAuth .agree{display:flex;gap:10px;align-items:flex-start;font-size:0.8125rem;line-height:1.4;color:var(--ink2,#44443f);text-align:left}
-#rsAuth .agree input{width:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:#9bbf00}
-#rsAuth .agree a{color:inherit}`;
+#rsAuth .fl{display:block;text-align:left;font-size:var(--fs-fn,0.8125rem);font-weight:700;color:var(--ink2,#2a2a26);margin:6px 2px -4px}
+#rsAuth .fl small{font-weight:400;color:var(--mute,#62635b);margin-left:4px}
+#rsAuth .agree{display:flex;gap:10px;align-items:center;min-height:44px;font-size:var(--fs-fn,0.8125rem);line-height:1.4;color:var(--ink2,#44443f);text-align:left}
+#rsAuth .agree input{width:24px;height:24px;flex:none;margin:0;padding:0;accent-color:#3f5200}
+#rsAuth .agree a{color:inherit}
+[data-theme=dark] #rsAuth .agree input{accent-color:#c8ee27}`;
 const TERMS_V=1;
 
 function authScreen(mode){
   return new Promise(resolve=>{
     let m=mode||'in';
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-    const el=document.createElement('div');el.id='rsAuth';document.body.appendChild(el);
+    const el=document.createElement('section');el.id='rsAuth';el.setAttribute('aria-label','Sign in to Runset');const appEl=document.getElementById('app');if(appEl)appEl.inert=true;document.body.appendChild(el);
     let keep={};
     const draw=(msg,isErr)=>{
       const t={in:['Sign in','Welcome back.','Sign in'],up:['Create your account','Train, level up your pup, and compare with friends.','Create account'],reset:['Reset password','We’ll email you a link to set a new one.','Send link'],newpw:['Set a new password','Choose a password with at least 8 characters.','Save password']}[m];
@@ -122,7 +123,7 @@ function authScreen(mode){
         }catch(x){r={error:x}}
         if(r&&r.error){draw(r.error.message||'Something went wrong. Try again.',true);return}
         const{data}=await sb.auth.getSession();
-        if(data.session){try{localStorage.setItem('rs_seen','1')}catch(e){}user=data.session.user;el.remove();resolve(user)}else draw();
+        if(data.session){try{localStorage.setItem('rs_seen','1')}catch(e){}user=data.session.user;el.remove();if(appEl)appEl.inert=false;resolve(user)}else draw();
       };
     };
     draw();
