@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261229212112"></script>
-<script src="src/rs.js?v=20261229212112"></script>
-<script src="src/health.js?v=20261229212112"></script>
+<script src="vendor/supabase.js?v=20261229214123"></script>
+<script src="src/rs.js?v=20261229214123"></script>
+<script src="src/health.js?v=20261229214123"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1560,6 +1560,10 @@ function vidOf(ex){if(!ex)return null;if(ex.video)return ytId(ex.video);if(VID[e
 const vBtn=(s,ex)=>{const v=vidOf(ex);return`<button class="vbtn ${v?'':'no'}" data-vid="${esc(s)}" data-vex="${esc(ex.id)}" aria-label="How to do ${esc(ex.name)}"><i></i>${v?'How to':'Add video'}</button>`};
 function vClose(){const o=document.getElementById('vsheet');if(o)o.remove();document.removeEventListener('keydown',vKey)}
 function vKey(e){if(e.key==='Escape')vClose()}
+/* Escape closes the morning check-in and the new-gear sheet, like their close buttons (keyboards, iPad).
+   The buddy-naming sheet and the coach and terms questions need an answer, so Escape leaves those open. */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.getElementById('vsheet')||gateOpen())return;
+  const c=app.querySelector('.cksheet[data-a=ckclose]')||app.querySelector('.sheet [data-a=shclose]');if(c){e.preventDefault();c.click()}});
 const WUV=[[/pull.?apart/i,'54d4TFnM2Z8'],[/wall slide/i,'W_p73Vqhs-8'],[/open book/i,'917w2gqZwZQ'],[/greatest stretch/i,'-CiWQ2IvY34'],[/bodyweight squat|air squat/i,'ZLJBfYF_oO0']];
 const wuVid=t=>{for(const[r,v]of WUV)if(r.test(t))return v;return null};
 function vOpenW(i){
@@ -3187,6 +3191,12 @@ function route(){S.chkEdit=null;const prevV=S.view;if(prevV)SCR[prevV]=window.sc
   /* going back to a screen returns to where you were on it */
   const y=S.view!=='chat'&&S.view!=='coach'&&S.view!==prevV?SCR[S.view]:0;window.scrollTo(0,y||0);if(y)requestAnimationFrame(()=>window.scrollTo(0,y))}
 window.addEventListener('hashchange',route);
+/* A new day while the app stays open or waits in the background (iPhone): if you were looking at today, Today moves
+   to the new day, and the day's data (check-in, health, friends' day status) is fetched fresh. */
+let dayNow=today();
+function dayCheck(){const t=today();if(t===dayNow)return;const was=dayNow;dayNow=t;if(S.date===was)S.date=t;S.ck=null;
+  try{loadHealth(true);loadDayStatus(true)}catch(e){}render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});setInterval(dayCheck,60000);
 
 /* ---------- Apple Health run sync (via athletedata) ---------- */
 const SY={state:'wait',at:0,msg:'',busy:false,last:0,mcp:null};
@@ -3332,7 +3342,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261229212112';
+const RS_BUILD='20261229214123';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 0.8125rem Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
@@ -3398,6 +3408,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
   new MutationObserver(async()=>{const bt=document.getElementById('pushbtn');if(!bt||bt.dataset.nchk)return;bt.dataset.nchk='1';if(await RSPush.state()==='on'){bt.dataset.on='1';bt.textContent='Turn off';const st=document.getElementById('pushst');if(st)st.textContent='On for this phone'}}).observe(document.getElementById('app'),{childList:true});
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{const h=e.data&&e.data.rsNav;if(typeof h==='string'&&/^#[\w-]{1,60}$/.test(h)&&location.hash!==h)location.hash=h});
   const upd=async()=>{const bt=document.getElementById('pushbtn');if(!bt||bt.dataset.chk)return;bt.dataset.chk='1';try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub&&Notification.permission==='granted'){bt.dataset.on='1';bt.textContent='Turn off';document.getElementById('pushst').textContent='On for this phone'}}catch(x){}};
   new MutationObserver(upd).observe(document.getElementById('app'),{childList:true})}
 new MutationObserver(async()=>{const bt=document.getElementById('whoopbtn');if(!bt||bt.dataset.chk||!window.RS||!RS.uid())return;bt.dataset.chk='1';

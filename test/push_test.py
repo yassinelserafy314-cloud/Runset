@@ -5,6 +5,7 @@ def h3(route):
     return handle(route)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');ctx=b.new_context(viewport={'width':390,'height':844});ctx.grant_permissions(['notifications'],origin='http://localhost:8765');pg=ctx.new_page()
+    pg.add_init_script("try{localStorage.setItem('rs_seen','1');localStorage.setItem('rs_intro','1')}catch(e){}")
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(SB+'/**',h3);pg.route(re.compile(r'https://fonts\..*'),lambda r:r.abort())
     pg.goto('http://localhost:8765/test/blank.html');state['programs']=pg.evaluate(H+';window.__FX.program')
