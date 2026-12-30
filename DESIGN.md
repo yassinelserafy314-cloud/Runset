@@ -135,3 +135,9 @@ Sports and runs ask "Effort" with four buttons: Easy, Medium, Hard, Max (two row
 - The top bar holds the Runset mark and the level chip only.
 - The program builder stays under Plan ("Edit program"); its step flow comes in phase F.
 - Friend chats and the first-run intake still hide the tab bar; they are pushed screens, not tabs.
+
+## Other screens (phase F)
+- Progress: "In short", this week against last week, one chart (sessions per week), then rows that open Goals, Muscles, Strength, Runs, Consistency and More stats (#progress-<name>, "‹ Progress").
+- Settings: two short lists of rows, most used first (Pause, Training, Today screen, AI coach, Connections; then Profile and look, Account, Advanced). Each opens its own page (#settings-<name>, "‹ Settings"). Rows show a value only when it helps (Pause On, AI coach On/Off).
+- Friends: tap a friend's name to chat; one Cheer button; Chat, Nudge, Group streak and Ask workout behind ⋯. No zero stats (no "no streak yet", no 0 of 0). Without a group streak, one "Start a group streak" row; the rule shows in the form. "What friends see" folds like Manage friends.
+- Program editor: five steps (Week, Gym, Runs, Sports, More) as tabs with "Next" at the end of each; Save works from any step. Runs: week 1 is the plan, later weeks show as rows ("Same as week 1") and open only to make an exception.

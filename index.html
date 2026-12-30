@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230113405"></script>
-<script src="src/rs.js?v=20261230113405"></script>
-<script src="src/health.js?v=20261230113405"></script>
+<script src="vendor/supabase.js?v=20261230120727"></script>
+<script src="src/rs.js?v=20261230120727"></script>
+<script src="src/health.js?v=20261230120727"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -546,6 +546,8 @@ th{font-weight:600;color:var(--mute);font-size:var(--fs-fn);border-top:0}.stats2
 .friends .ph span:first-child{margin-left:0}
 /* sheet */
 .fnote{font-size:var(--fs-fn);margin-top:8px}
+.bsteps{margin:6px 0 6px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:4}.bsteps button{font-size:var(--fs-sub)}.bsteps small{display:none}
+.bnext{margin-top:18px}.brow{display:flex;align-items:center;gap:12px;justify-content:space-between}.brow>div{min-width:0}.brow small{display:block}
 .exr{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.exr .cue{flex:1;min-width:0;margin:0}.exb{flex:none;display:flex;align-items:center;gap:6px}
 .ibtn{width:44px;height:44px;border-radius:50%;background:var(--soft);font:italic 700 var(--fs-head)/1 Georgia,serif;color:var(--ink)}.ibtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
 .sprog{color:var(--ink);font-weight:700}
@@ -778,6 +780,9 @@ body.kb #coachfab{display:none}
 .fb .fav{width:48px;height:48px;flex:none}
 .fb .fav svg{width:100%;height:100%}
 .fb .fm{flex:1;min-width:0}
+.fname{display:flex;width:fit-content;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none}.fname b{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.cheerbtn.more{min-width:44px;justify-content:center;font-weight:800}.facts .cheerbtn{min-height:44px}
+.rowbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;margin-top:14px}.rowbtn b{flex:1;font-size:var(--fs-body);font-weight:600}
 .fb .fm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb .fm small{color:var(--mute);font-size:var(--fs-fn)}
 .fb .fbar{height:6px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}
@@ -1564,8 +1569,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 
 function topbar(){const lv=S.o?S.o.level:1;let stk='',stl='';try{const q=S.o&&sessionStreak();if(q&&q.ready){if(q.cur){stk=q.cur;stl=q.cur+' session'+(q.cur===1?'':'s')+' in a row'}else if(S.o.streak){stk=S.o.streak+' wk';stl=S.o.streak+'-week streak'}}}catch(e){}
   return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}<b>runset</b></a><span class="tbr"><a class="me" href="#pup" title="${stl?esc(stl)+' · ':''}Your pup">${stk?`<span class="stk"><span aria-hidden="true">🔥 </span>${stk}<span class="vh"> streak,</span></span>`:''}<span class="lv">Level ${lv}</span><span class="vh">, your pup</span><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`}
-function header(title,sub,nav,back){
-  return topbar()+`<div class="ttl">${back?`<a class="backl" href="${back}">‹ You</a>`:''}<div class="tr"><h1>${title}</h1>${nav?'<div class="arr"><button class="icon-btn" data-a="day" data-v="-1" aria-label="Previous day">‹</button><button class="icon-btn" data-a="day" data-v="1" aria-label="Next day">›</button></div>':''}</div>${sub?`<p>${sub}</p>`:''}</div><div class="save" id="save"></div>`;
+function header(title,sub,nav,back,bl){
+  return topbar()+`<div class="ttl">${back?`<a class="backl" href="${back}">‹ ${bl||'You'}</a>`:''}<div class="tr"><h1>${title}</h1>${nav?'<div class="arr"><button class="icon-btn" data-a="day" data-v="-1" aria-label="Previous day">‹</button><button class="icon-btn" data-a="day" data-v="1" aria-label="Next day">›</button></div>':''}</div>${sub?`<p>${sub}</p>`:''}</div><div class="save" id="save"></div>`;
 }
 function emptyState(){
   if(S.cfgState==='loading')return'<p class="mute">Loading your program…</p>';
@@ -1615,7 +1620,7 @@ function ckNote(date,items){const l=L(date),c=l.check||{};if(pauseOn(date)||l.ck
 const TRIP_WO=[['Squats','3 × 15'],['Push-ups (knees are fine)','3 × 10'],['Reverse lunges','3 × 10 each leg'],['Glute bridges','3 × 15'],['Plank','3 × 30 sec']];
 function pauseCard(date,p,isToday){const trip=p.type==='trip',l=L(date),dn=!!(l.trip&&l.trip.done);
   let h=`<div class="card item pzc"><h3>${trip?'✈️ Paused: enjoy the trip':'🤒 Paused: get well'}</h3><p class="mute" style="margin-top:6px">${trip?'Nothing is planned':'Rest and recover. Nothing is planned'}, your streak is safe, and your plan picks up where you left off${p.to?' on '+esc(shortDay(addD(p.to,1))):' when you’re back'}.</p>`;
-  if(isToday)h+=`<div class="row" style="margin-top:10px"><button class="btn acc sm" data-a="pzback">I’m back</button><a class="btn ghost sm" href="#settings">Edit pause</a></div>`;
+  if(isToday)h+=`<div class="row" style="margin-top:10px"><button class="btn acc sm" data-a="pzback">I’m back</button><a class="btn ghost sm" href="#settings-pause">Edit pause</a></div>`;
   h+='</div>';
   if(trip)h+=`<div class="card item"><h3>Hotel session <span class="mute" style="font-weight:600;font-size:var(--fs-sub)">· optional, about 20 min</span></h3><ul class="agenda">${TRIP_WO.map(([n,r])=>`<li><div><b>${n}</b></div><span class="st">${r}</span></li>`).join('')}</ul><p class="mute" style="font-size:var(--fs-fn);margin:6px 0 0">No equipment. Skipping it costs nothing.</p><button class="btn ${dn?'ghost':'acc'} sm full" style="margin-top:10px" data-a="tripdone" data-d="${date}">${dn?'✓ Done (tap to undo)':'Mark as done'}</button></div>`;
   return h}
@@ -2291,31 +2296,46 @@ function progLines(o,c){const out=[],t=today();
 function vProgress(){
   if(!S.cfg){paint(header('Progress','')+emptyState());return}
   const o=S.o,c=S.cfg,lv=o.level,un=unlockedIds(o);
-  let h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false,'#you');
-  const pl=progLines(o,c);if(pl.length)h+=`<div class="card plain"><small>In short</small><ul>${pl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
-  h+=goalsHTML()+scansHTML();
-  const tot=o.n.gym+o.n.run+o.n.sport;
-  if(!tot){h+=`<div class="card"><h3>Your progress starts with your first session</h3><p class="mute" style="margin-top:6px">After it, this page shows what changed each week: sessions, sets, distance and new records, plus which muscles you trained.</p></div><a class="sline" href="#pup" style="margin-top:16px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked</small></span><i aria-hidden="true">›</i></a>`;paint(h);return}
-  h+=weekSumHTML(o,c);
-  h+=`<div class="stats2" style="margin-top:8px"><div><div class="num">${o.streak}</div><span>Week streak · best ${o.bestStreak}</span></div><div><div class="num">${sessionStreak().cur}</div><span>Session streak · best ${sessionStreak().best}${SS.bank&&SS.bank.available?' · 🧊 '+SS.bank.available+' freeze'+(SS.bank.available===1?'':'s'):''}</span></div></div>`;
-  h+=muscleHTML();
+  const pdv=S.pd;let h;
+  /* Phase F: the top shows this week against last week and one chart; every other section is a row that opens it. */
+  if(pdv){const T={goals:'Goals',muscles:'Muscles this week',strength:'Strength',runs:'Runs',consistency:'Consistency',more:'More stats'};
+    h=header(T[pdv]||'Progress','',false,'#progress','Progress');
+    if(pdv==='goals')h+=goalsHTML()+scansHTML();
+    else if(pdv==='muscles')h+=muscleHTML();
+    else if(pdv==='strength'){
   const names={};Object.values(c.sessions).forEach(s=>s.exercises.forEach(e=>names[e.id]=e));
   const rows=Object.entries(o.best).filter(([id])=>names[id]);
   h+=`<div class="sec"><h2>Strength</h2><em>${o.prs.length} personal records</em></div><div class="card">${rows.length?`<table><thead><tr><th>Exercise</th><th>Best</th><th>Change</th></tr></thead><tbody>${rows.map(([id,b])=>`<tr><td>${esc(names[id].name)}</td><td>${b.kg?esc(wTxt(id,b.kg))+' × '+esc(b.reps):esc(b.reps)+' reps'}</td><td>${b.first&&b.e>b.first?'+'+Math.round((b.e/b.first-1)*100)+'%':'–'}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:var(--fs-fn);margin-top:10px">Change is estimated strength since your first logged session.</p>`:'<p class="mute">Your best sets appear here after your first gym session.</p>'}</div>`;
+    }
+    else if(pdv==='runs'){
   const rs=o.runs.slice(-10),mx=Math.max(1,...rs.map(r=>r.min||0));
   h+=`<div class="sec"><h2>Runs</h2>${rs.length?'<em>km · minutes</em>':''}</div><div class="card">${rs.length?`<div class="bars">${rs.map(r=>`<div><span class="bl">${r.km?Math.round(r.km*10)/10+'k':''}${r.min?'<br>'+Math.round(r.min)+'′':''}</span><b style="height:${Math.max((r.min||0)/mx*64,2)}%;background:var(--blue)"></b><span>${pd(r.date).getDate()}/${pd(r.date).getMonth()+1}</span></div>`).join('')}</div>`:'<p class="mute">Your runs appear here once you log them.</p>'}</div>`;
+    }
+    else if(pdv==='consistency'){
+  h+=`<div class="stats2" style="margin-top:8px"><div><div class="num">${o.streak}</div><span>Week streak · best ${o.bestStreak}</span></div><div><div class="num">${sessionStreak().cur}</div><span>Session streak · best ${sessionStreak().best}${SS.bank&&SS.bank.available?' · 🧊 '+SS.bank.available+' freeze'+(SS.bank.available===1?'':'s'):''}</span></div></div>`;
   const cur=Math.max(wk(today()),0),first=Math.max(0,cur-11);let cells='';
   for(let w=first;w<=cur;w++)for(let i=0;i<7;i++){const d=addD(c.start,7*w+i),l=L(d);let n=0;Object.keys(l).forEach(k=>k!=='desk'&&!['tasks','check','habits','water','date','times'].includes(k)&&isDone(l,k)&&n++);if(l.desk&&l.desk.done)n+=.5;cells+=`<i class="${d>today()?'fut':n>=2?'l3':n>=1?'l2':n>0?'l1':''}" title="${d}"></i>`}
   h+=`<div class="sec"><h2>Consistency</h2><em>Last 12 weeks</em></div><div class="card"><div class="heat">${DOW.map(d=>`<span class="mute" style="font-size:var(--fs-cap);text-align:center">${d[0]}</span>`).join('')}${cells}</div></div>`;
-  const ws=o.weeks.slice(-8);
-  if(ws.length)h+=`<div class="sec"><h2>Sessions per week</h2></div><div class="card"><div class="bars">${ws.map(W=>`<div><span>${W.done}/${W.planned}</span><b style="height:${W.planned?Math.max(W.done/W.planned*82,2):2}%;${W.hit?'':'opacity:.35'}"></b><span>W${W.w+1}</span></div>`).join('')}</div></div>`;
-  h+=`<details class="more"><summary>More stats</summary>`;
+    }
+    else{const tot=o.n.gym+o.n.run+o.n.sport;
   h+=`<div class="sec"><h2>Character stats</h2></div><div class="card">${STATS.map(([k,n,src])=>{const x=o.st[k],l=sLvlOf(x),p=(x-sLvlXP(l))/(sLvlXP(l+1)-sLvlXP(l));return`<div class="stat"><div><b>${n}</b><div class="mute" style="font-size:var(--fs-cap)">${src}</div></div><div class="track"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="num">${l}</div></div>`}).join('')}</div>`;
   const last7=[...Array(7)].map((_,i)=>L(addD(today(),-i)).check).filter(Boolean);
   const avg=k=>{const v=last7.map(x=>x[k]).filter(x=>x!=null);return v.length?(v.reduce((a,b)=>a+ +b,0)/v.length).toFixed(1):'–'};
   const wd=[...Array(7)].map((_,i)=>L(addD(today(),-i)).water).filter(x=>x>0);
   h+=`<div class="sec"><h2>Last 7 days</h2></div><div class="stats2"><div><div class="num">${wd.length?(wd.reduce((a,b)=>a+b,0)/wd.length*bottleL()).toFixed(1):'–'}</div><span>Avg water (L), days logged</span></div><div><div class="num">${avg('sleep')}</div><span>Avg sleep (h)</span></div><div><div class="num">${avg('energy')}</div><span>Avg energy /5</span></div>${watch().map(w=>`<div><div class="num">${avg(w.part)}</div><span>Avg ${esc(partName(w.part).toLowerCase())} pain /5</span></div>`).join('')}</div>`;
-  h+=`<p class="mute" style="font-size:var(--fs-fn);margin:12px 2px 0">${tot} sessions in total · ${o.total.toLocaleString()} XP</p></details>`;
+  h+=`<p class="mute" style="font-size:var(--fs-fn);margin:12px 2px 0">${tot} sessions in total · ${o.total.toLocaleString()} XP</p>`;
+    }
+    paint(h.replace(/<div class="sec"><h2>(Strength|Runs|Consistency)<\/h2>/,'<div class="sec" style="margin-top:6px"><h2 class="vh">$1</h2>'));return}
+  h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false,'#you');
+  const pl=progLines(o,c);if(pl.length)h+=`<div class="card plain"><small>In short</small><ul>${pl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  const tot=o.n.gym+o.n.run+o.n.sport;
+  if(!tot){h+=goalsHTML()+scansHTML()+`<div class="card"><h3>Your progress starts with your first session</h3><p class="mute" style="margin-top:6px">After it, this page shows what changed each week: sessions, sets, distance and new records, plus which muscles you trained.</p></div><a class="sline" href="#pup" style="margin-top:16px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked</small></span><i aria-hidden="true">›</i></a>`;paint(h);return}
+  h+=weekSumHTML(o,c);
+  const ws=o.weeks.slice(-8);
+  if(ws.length)h+=`<div class="sec"><h2>Sessions per week</h2></div><div class="card"><div class="bars">${ws.map(W=>`<div><span>${W.done}/${W.planned}</span><b style="height:${W.planned?Math.max(W.done/W.planned*82,2):2}%;${W.hit?'':'opacity:.35'}"></b><span>W${W.w+1}</span></div>`).join('')}</div></div>`;
+  const km=Math.round(o.runs.reduce((a,r)=>a+(+r.km||0),0)*10)/10,ng=goals().length;
+  const prow=(k,t,v)=>`<a class="yrow" href="#progress-${k}"><b>${t}</b><span class="mute">${v}</span><i class="chev2 r" aria-hidden="true"></i></a>`;
+  h+=`<div class="card ylist" style="margin-top:16px">${prow('goals','Goals',ng?ng+' goal'+(ng===1?'':'s'):'Add one')}${prow('muscles','Muscles','This week')}${prow('strength','Strength',o.prs.length?o.prs.length+' record'+(o.prs.length===1?'':'s'):'–')}${prow('runs','Runs',o.runs.length?km+' km':'–')}${prow('consistency','Consistency',o.streak?o.streak+'-week streak':sessionStreak().cur?sessionStreak().cur+' in a row':'–')}${prow('more','More stats','')}</div>`;
   h+=`<a class="sline" href="#pup" style="margin-top:24px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked</small></span><i aria-hidden="true">›</i></a>`;
   paint(h);
 }
@@ -2329,29 +2349,39 @@ function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>L
 function vSettings(){
   if(!S.cfg){paint(header('Settings','',false,'#you')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`);return}
   const c=S.cfg,hid=ST('hideHabits',[]),bl=bottleL(),pet=petCfg();
-  let h=header('Settings','',false,'#you');
-  h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
-  {let th='light';try{th=localStorage.getItem('rs_theme')||'light'}catch(e){}
-  h+=`<div class="sec"><h2>Appearance</h2></div><div class="card"><div class="srow" style="flex-wrap:wrap"><div><b>Theme</b><small>Automatic follows your iPhone’s light or dark setting</small></div><div class="seg" role="radiogroup" aria-label="Theme" style="width:100%">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([v,l])=>`<button class="${th===v?'on':''}" data-a="theme" data-v="${v}" role="radio" aria-checked="${th===v}">${l}</button>`).join('')}</div></div>${native()?tog('haptics',true,'Haptics','A light tap when you tick a set, cheer or a timer ends'):''}<p class="mute" style="font-size:var(--fs-fn);margin:2px 0 10px">Text size follows your iPhone: Settings → Display &amp; Brightness → Text Size.</p></div>`}
-  if(S.cfg)h+=pauseHTML();
-  h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. When on, it adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div>${aiOn()?tog('keepPlan',false,'Keep my plan','Your coach still adjusts weights, sets and reps, but never swaps or replaces your exercises'):''}<div class="srow"><div><b>Plan questions</b><small>Goals, days and equipment</small></div><a class="btn ghost sm" href="#intake">${S.set&&S.set.profile?'Update':'Start'}</a></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
-  h+=`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}<div class="srow"><div><b>${SY.native?'Apple Health':'Apple Health runs'}</b><small>${esc(syncText())}</small></div>${SY.native&&!(S.set&&S.set.ahOn)?`<button class="btn acc sm" data-a="ahon">Connect</button>`:SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div></div>`;
-  h+=acctHTML();
-  h+=`<details class="sgrp"><summary><span>Training<small>Session times, sports, program, timer</small></span></summary>`;
-  h+=`<div class="sec"><h2>Session times</h2></div><div class="card">${[['run','Run'],['gym','Gym'],...sports().map(x=>[x.id,x.name])].map(([k,n])=>`<div class="srow"><div><b>${esc(n)}</b><small>Usual start time</small></div><input type="time" data-dt="${esc(k)}" value="${esc(baseT(k).v)}" aria-label="${esc(n)} usual time"></div>`).join('')}<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">To move just one day, tap the time on that day’s card.</p></div>`;
+  let h='';const sd=S.sd;
+    /* Phase F: Settings is a short list of groups, most used first; each opens its own page. */
+  if(sd){const T={pause:'Pause',training:'Training',today:'Today screen',coach:'AI coach',connections:'Connections',profile:'Profile and look',account:'Account',advanced:'Advanced'};h=header(T[sd]||'Settings','',false,'#settings','Settings');
+    if(sd==='pause'){h+=pauseHTML();
+  }
+    else if(sd==='training'){  h+=`<div class="sec"><h2>Session times</h2></div><div class="card">${[['run','Run'],['gym','Gym'],...sports().map(x=>[x.id,x.name])].map(([k,n])=>`<div class="srow"><div><b>${esc(n)}</b><small>Usual start time</small></div><input type="time" data-dt="${esc(k)}" value="${esc(baseT(k).v)}" aria-label="${esc(n)} usual time"></div>`).join('')}<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">To move just one day, tap the time on that day’s card.</p></div>`;
   h+=`<div class="sec"><h2>Sports</h2><a href="#build">Edit</a></div><div class="card">${sports().length?sports().map(x=>`<div class="srow"><div><b>${esc((x.emoji||'')+' '+x.name)}</b><small>${(x.days||[]).length?(x.days||[]).map(i=>DOW[i].slice(0,3)).join(', '):'No usual days'}</small></div></div>`).join(''):'<p class="mute">No sports yet.</p>'}<a class="btn ghost sm full" style="margin-top:10px" href="#build">Add or edit sports</a></div>`;
   h+=`<div class="sec"><h2>Program</h2></div><div class="card"><div class="srow"><div><b>Block ${esc(c.block)}</b><small>Started ${pd(c.start).getDate()} ${MON[pd(c.start).getMonth()]} · ${c.weeks.length} weeks</small></div></div><a class="btn ghost sm full" style="margin-top:8px" href="#build">Edit program</a></div>`;
   h+=`<div class="sec"><h2>My weights</h2></div><div class="card"><div class="srow"><div><b>Default unit</b><small>Change one exercise by tapping kg or lb on its sets</small></div><div class="seg">${['kg','lb'].map(u=>`<button class="${(S.set&&S.set.lb?'lb':'kg')===u?'on':''}" data-a="unitdef" data-v="${u}">${u}</button>`).join('')}</div></div><p class="mute" style="font-size:var(--fs-fn);margin:0 0 6px">The weights you actually have, so the next weight is always one you can pick up. Separate with commas. Leave empty to use standard steps.</p>${[['db','Dumbbells (kg)','e.g. 5, 10, 12.5, 15, 17.5, 20'],['kb','Kettlebells (kg)','e.g. 8, 12, 16'],['bb','Barbell loads (kg)','leave empty for 2.5 kg steps']].map(([k,n,ph])=>`<div class="srow"><div><b>${n}</b></div><input type="text" inputmode="decimal" data-wt="${k}" value="${esc((((S.set&&S.set.weights)||{})[k]||[]).join(', '))}" placeholder="${ph}" aria-label="${n}"></div>`).join('')}</div>`;
   h+=`<div class="sec"><h2>Session timer</h2></div><div class="card">${tog('sound',true,'Sounds','Timer beeps and pup sounds')}${tog('awake',true,'Keep screen on','While a timer is running')}</div>`;
-  h+=`</details>`;
-  h+=`<details class="sgrp"><summary><span>Today screen<small>What shows on Today, habits, water</small></span></summary>`;
-  h+=`<div class="sec"><h2>Today screen</h2></div><div class="card">${tog('showCheck',true,'Morning check-in')}${tog('showWater',true,'Water')}${tog('showHabits',true,'Habits')}${tog('showDesk',true,'Desk reset')}</div>`;
+  }
+    else if(sd==='today'){  h+=`<div class="sec"><h2>Today screen</h2></div><div class="card">${tog('showCheck',true,'Morning check-in')}${tog('showWater',true,'Water')}${tog('showHabits',true,'Habits')}${tog('showDesk',true,'Desk reset')}</div>`;
   h+=`<div class="sec"><h2>Habits</h2></div><div class="card">${c.habits.map(x=>{const on=!hid.includes(x.id),n=x.id==='water'?goalL()+' L water':x.name;return`<div class="srow"><b>${esc(n)}</b><button class="tog ${on?'on':''}" data-a="shab" data-h="${esc(x.id)}" role="switch" aria-checked="${on}" aria-label="Show ${esc(n)}"></button></div>`}).join('')}</div>`;
   h+=`<div class="sec"><h2>Water</h2></div><div class="card">${stepper('bottle','Bottle size',String(+bl.toFixed(2)))}${stepper('waterGoal','Daily goal',String(goalL()),goalB()+' bottles a day')}</div>`;
-  h+=`</details>`;
-  h+=`<details class="sgrp"><summary><span>Advanced<small>Claude connector, connected apps, backup</small></span></summary>`;
-  h+=`<div class="card" style="margin-top:10px">${advHTML()}<div class="srow"><div><b>Back up</b><small>${Object.keys(S.logs).length} days logged. Copies everything as text you can paste into a note.</small></div><button class="btn ghost sm" data-a="export">Copy</button></div></div>`;
-  h+=`</details>`;
+  }
+    else if(sd==='coach'){h+=`<div class="sec"><h2>AI coach</h2></div><div class="card"><div class="srow"><div><b>AI coach</b><small>${aiOn()?'On. Reviews your plan every evening; uses Anthropic’s Claude':'Off. When on, it adjusts your plan and explains why'}</small></div><button class="tog ${aiOn()?'on':''}" data-fx="${aiOn()?'aioff':'aion'}" role="switch" aria-checked="${aiOn()}" aria-label="AI coach"></button></div>${aiOn()?tog('keepPlan',false,'Keep my plan','Your coach still adjusts weights, sets and reps, but never swaps or replaces your exercises'):''}<div class="srow"><div><b>Plan questions</b><small>Goals, days and equipment</small></div><a class="btn ghost sm" href="#intake">${S.set&&S.set.profile?'Update':'Start'}</a></div>${aiOn()?'<div class="srow"><div><b>Chat with your coach</b><small>Ask about your plan or ask for changes</small></div><a class="btn ghost sm" href="#coach">Open</a></div>':''}</div>`;
+  }
+    else if(sd==='connections'){h+=`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}<div class="srow"><div><b>${SY.native?'Apple Health':'Apple Health runs'}</b><small>${esc(syncText())}</small></div>${SY.native&&!(S.set&&S.set.ahOn)?`<button class="btn acc sm" data-a="ahon">Connect</button>`:SY.state==='off'?'':`<button class="btn ghost sm" data-a="sync">${SY.state==='busy'?'Syncing…':SY.state==='allow'?'Allow':'Sync now'}</button>`}</div></div>`;
+  }
+    else if(sd==='profile'){h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
+  {let th='light';try{th=localStorage.getItem('rs_theme')||'light'}catch(e){}
+  h+=`<div class="sec"><h2>Appearance</h2></div><div class="card"><div class="srow" style="flex-wrap:wrap"><div><b>Theme</b><small>Automatic follows your iPhone’s light or dark setting</small></div><div class="seg" role="radiogroup" aria-label="Theme" style="width:100%">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([v,l])=>`<button class="${th===v?'on':''}" data-a="theme" data-v="${v}" role="radio" aria-checked="${th===v}">${l}</button>`).join('')}</div></div>${native()?tog('haptics',true,'Haptics','A light tap when you tick a set, cheer or a timer ends'):''}<p class="mute" style="font-size:var(--fs-fn);margin:2px 0 10px">Text size follows your iPhone: Settings → Display &amp; Brightness → Text Size.</p></div>`}
+  }
+    else if(sd==='account'){h+=acctHTML();
+  }
+    else{  h+=`<div class="card" style="margin-top:10px">${advHTML()}<div class="srow"><div><b>Back up</b><small>${Object.keys(S.logs).length} days logged. Copies everything as text you can paste into a note.</small></div><button class="btn ghost sm" data-a="export">Copy</button></div></div>`;
+  }
+    paint(h.replace(/^([\s\S]*?)<div class="sec"><h2>([^<]*)<\/h2><\/div>/,(m,a,t)=>t===T[sd]||t==='Profile'&&sd==='profile'||t==='AI coach'&&sd==='coach'?a:m));return}
+  h=header('Settings','',false,'#you');
+  const pz=pauseOn(today());
+  const srow=(k,t,v)=>`<a class="yrow" href="#settings-${k}"><b>${t}</b>${v?`<span class="mute">${v}</span>`:''}<i class="chev2 r" aria-hidden="true"></i></a>`;
+  h+=`<div class="card ylist">${srow('pause','Pause',pz?'On':'')}${srow('training','Training','')}${srow('today','Today screen','')}${srow('coach','AI coach',aiOn()?'On':'Off')}${srow('connections','Connections','')}</div>`;
+  h+=`<div class="card ylist" style="margin-top:14px">${srow('profile','Profile and look','')}${srow('account','Account','')}${srow('advanced','Advanced','')}</div>`;
   h+=`<p class="mute" style="text-align:center;font-size:var(--fs-cap);margin:24px 0 0">Runset</p>`;
   paint(h);
 }
@@ -2402,8 +2432,11 @@ function vBuild(){
   if(!S.bd)bdStart();
   const c=S.bd;
   let h=topbar()+`<div class="ttl"><div class="tr"><h1>Program</h1><button class="icon-btn" data-bx="bdclose" aria-label="Close the program editor">×</button></div><p>Changes apply when you tap Save.</p></div><div class="save" id="save"></div>`;
-  // week pattern
+  /* Phase F: the editor is five short steps instead of one long form. Steps can be visited in any order; Save works from any step. */
+  const STEPS=[['week','Week'],['gym','Gym'],['runs','Runs'],['sports','Sports'],['more','More']],st=STEPS.some(x=>x[0]===S.bdStep)?S.bdStep:'week',si=STEPS.findIndex(x=>x[0]===st);
+  h+=`<div class="seg bsteps" role="tablist" aria-label="Program steps">${STEPS.map(([k,n],i)=>`<button role="tab" aria-selected="${k===st}" class="${k===st?'on':''}" data-bx="step" data-v="${k}"><small>${i+1}</small> ${n}</button>`).join('')}</div>`;
   const sk=Object.keys(c.sessions);
+  if(st==='week'){
   h+=`<div class="sec"><h2>Your week</h2><em>Usual pattern</em></div><div class="card bweek">`;
   for(let d=0;d<7;d++){const g=c.gymDays[d]||'';
     h+=`<div class="bday"><b>${DOW[d].slice(0,3)}</b><div class="bchips">
@@ -2412,10 +2445,11 @@ function vBuild(){
       ${c.sports.map(x=>`<button class="chipb ${(x.days||[]).includes(d)?'on sp':''}" data-bx="sday" data-s="${esc(x.id)}" data-d="${d}" aria-label="${esc(x.name)} on ${DOW[d]}">${esc(x.emoji||'🏅')}</button>`).join('')}
     </div></div>`}
   h+=`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">To change a single day, use Today or Plan.</p></div>`;
-  // gym sessions
+  }
+  if(st==='gym'){
   h+=`<div class="sec"><h2>Gym sessions</h2><button class="lnk" data-bx="addsess">+ New session</button></div>${DS.open?'':'<button class="btn ghost full bdescb" data-bx="desc">✨ Describe a session and your coach builds it</button>'}`;
   if(DS.open)h+=aiOn()?`<div class="card bdesc"><b>Describe a session</b><p class="mute" style="font-size:var(--fs-sub);margin:4px 0 10px">Your coach drafts it from your words. You check and change anything before saving.</p><label class="vh" for="bdtext">Session description</label><textarea id="bdtext" maxlength="300" rows="3" placeholder="e.g. Push day, 45 minutes, dumbbells only, easy on my left shoulder" ${DS.busy?'disabled':''}>${esc(DS.text||'')}</textarea>${DS.err?`<p class="ferr" style="margin-top:6px!important">${esc(DS.err)}</p>`:''}<div class="row" style="margin-top:10px"><button class="btn acc sm" data-bx="descgo" ${DS.busy?'disabled':''}>${DS.busy?'Writing…':'Write it'}</button><button class="btn ghost sm" data-bx="descx">Cancel</button></div></div>`
-    :`<div class="card bdesc"><b>Describe a session</b><p class="mute" style="font-size:var(--fs-sub);margin:4px 0 10px">This uses your AI coach. Turn it on in Settings first.</p><div class="row"><a class="btn acc sm" href="#settings">Open Settings</a><button class="btn ghost sm" data-bx="descx">Cancel</button></div></div>`;
+    :`<div class="card bdesc"><b>Describe a session</b><p class="mute" style="font-size:var(--fs-sub);margin:4px 0 10px">This uses your AI coach, which is off.</p><div class="row"><a class="btn acc sm" href="#coach">Turn it on</a><button class="btn ghost sm" data-bx="descx">Cancel</button></div></div>`;
   if(!sk.length)h+=`<div class="card"><p class="mute">No gym sessions yet. Tap New session to build one.</p></div>`;
   sk.forEach(k=>{const x=c.sessions[k],open=S.bdOpen===k,est=estMin(x);
     h+=`<div class="card bsess ${open?'open':''}"><button class="bhead" data-bx="opensess" data-k="${esc(k)}"><div><b>${esc(x.name||'Untitled session')}</b><small>${(x.exercises||[]).length} exercises · about ${est} min${est>180?' · over the 3-hour limit':''}</small></div><span class="chev">${open?'−':'+'}</span></button>`;
@@ -2435,20 +2469,25 @@ function vBuild(){
       if(S.bdPick===k)h+=pickerHTML(k);
     }
     h+='</div>'});
-  // runs
+  }
+  if(st==='runs'){
   h+=`<div class="sec"><h2>Runs</h2><em>${c.runDays.length?c.runDays.map(d=>DOW[d].slice(0,3)).join(', '):'No run days yet'}</em></div><div class="card">`;
+  const rSum=r=>r.steady?`${r.min} min steady`:`${r.reps} × (run ${mmss(r.run)}, walk ${mmss(r.walk)})`;
   c.weeks.forEach((w,i)=>{const r=c.runs[Math.min(i,c.runs.length-1)],own=i<c.runs.length,t=runTotal(r);
+    if(i>0&&S.bdRunWk!==i){h+=`<div class="brun brow"><div><b>Week ${i+1}</b><small class="mute">${own?esc(rSum(r)):'Same as week '+c.runs.length}</small></div><button class="btn ghost sm" data-bx="runwk" data-i="${i}">Change</button></div>`;return}
     h+=`<div class="brun"><div class="bexh"><b>Week ${i+1}</b><div class="seg sm"><button class="${!r.steady?'on':''}" data-bx="rmode" data-i="${i}" data-v="int">Intervals</button><button class="${r.steady?'on':''}" data-bx="rmode" data-i="${i}" data-v="steady">Steady</button></div></div>
     ${own?'':`<p class="mute" style="font-size:var(--fs-fn)">Same as week ${c.runs.length}.</p>`}
     <div class="bgrid">${r.steady?nIn(`runs.${i}.min`,r.min,'smin','Run','min')+nIn(`runs.${i}.warmm`,Math.round((r.warm||0)/60),'','Warm-up','min'):nIn(`runs.${i}.reps`,r.reps,'rpt','Repeats')+nIn(`runs.${i}.runm`,+(r.run/60).toFixed(2),'','Run','min')+nIn(`runs.${i}.walkm`,+(r.walk/60).toFixed(2),'','Walk','min')+nIn(`runs.${i}.warmm`,Math.round((r.warm||0)/60),'','Warm-up','min')}</div>
     <small class="mute">About ${t} min in total${t>240?' · over the 4-hour limit':''}</small></div>`});
   h+=`<p class="mute" style="font-size:var(--fs-fn);margin:8px 2px 0">Runs on a day with gym or a sport are shortened to about 60%. Your weekly plan stays as written.</p>`;
   h+=`</div>`;
-  // weeks
+  }
+  if(st==='more'){
   h+=`<div class="sec"><h2>Block</h2><em>${c.weeks.length} weeks</em></div><div class="card"><div class="bgrid">${nIn('block',c.block,'','Block number')}<label class="bin"><span>Starts</span><input type="date" data-bp="start" data-txt="1" value="${esc(c.start)}"></label></div>
     <div class="srow"><div><b>Weeks in this block</b><small>1 to 24</small></div><div class="step"><button class="icon-btn" data-bx="wk" data-v="-1" aria-label="Fewer weeks">−</button><b class="num">${c.weeks.length}</b><button class="icon-btn" data-bx="wk" data-v="1" aria-label="More weeks">+</button></div></div>
     ${c.weeks.map((w,i)=>`<div class="bwk"><b>Week ${i+1}</b><div class="bgrid">${nIn(`weeks.${i}.rir`,w.rir,'rir','Reps to spare')}<label class="bin"><span>Lighter week</span><button class="tog ${w.deload?'on':''}" data-bx="deload" data-i="${i}" role="switch" aria-checked="${!!w.deload}" aria-label="Lighter week ${i+1}"></button></label>${tIn(`weeks.${i}.note`,w.note,'Note','Shown on Today',140)}</div></div>`).join('')}</div>`;
-  // sports
+  }
+  if(st==='sports'){
   h+=`<div class="sec"><h2>Sports</h2><span class="row" style="gap:14px;flex-wrap:nowrap"><button class="lnk" data-bx="addrow">+ Rowing</button><button class="lnk" data-bx="addsport">+ Add sport</button></span></div>`;
   if(!c.sports.length)h+=`<div class="card"><p class="mute">Add any sport you play: tennis, padel, football, swimming, climbing…</p></div>`;
   c.sports.forEach((x,i)=>{h+=`<div class="card bsport"><div class="bgrid">${tIn(`sports.${i}.emoji`,x.emoji,'Icon','🎾',8,1)}${tIn(`sports.${i}.name`,x.name,'Name','e.g. Padel',24,1)}<label class="bin"><span>Usual time</span><input type="time" data-bp="sports.${i}.time" data-txt="1" value="${esc(x.time||'')}"></label>${x.kind==='row'?'':nIn(`sports.${i}.min`,x.min,'min','Length','min')}${tIn(`sports.${i}.place`,x.place,'Where / with','e.g. club, with coach',40)}</div>
@@ -2456,9 +2495,12 @@ function vBuild(){
     ${x.kind==='row'?(()=>{const r=rowPlan(x);return`<div class="bgrid" style="margin-top:8px">${nIn(`sports.${i}.row.reps`,r.reps,'rreps','Pieces','')}${nIn(`sports.${i}.row.on`,r.on,'ron','Each piece',r.unit==='m'?'m':'min')}${nIn(`sports.${i}.row.spm`,r.spm,'rspm','Rate','spm')}${nIn(`sports.${i}.row.rest`,r.rest,'rrest','Rest','min')}${nIn(`sports.${i}.row.warm`,r.warm,'rwarm','Warm-up','min')}${nIn(`sports.${i}.row.cool`,r.cool,'rcool','Cool-down','min')}</div><div class="seg sm" style="margin-top:8px" role="radiogroup" aria-label="Piece length in"><button class="${r.unit!=='m'?'on':''}" data-bx="runit" data-i="${i}" data-v="min" role="radio" aria-checked="${r.unit!=='m'}">Pieces by time</button><button class="${r.unit==='m'?'on':''}" data-bx="runit" data-i="${i}" data-v="m" role="radio" aria-checked="${r.unit==='m'}">Pieces by distance</button></div><p class="mute" style="font-size:var(--fs-fn);margin:8px 0 0">${esc(rowDesc(r))}</p>`})():''}
     <div class="pills sm" style="margin-top:8px">${DOW.map((n,d)=>`<button class="pill ${(x.days||[]).includes(d)?'on':''}" data-bx="sday" data-s="${esc(x.id)}" data-d="${d}">${n.slice(0,3)}</button>`).join('')}</div>
     <button class="lnk" style="margin-top:10px;color:var(--red)" data-bx="delsport" data-i="${i}">Remove ${esc(x.name||'sport')}</button></div>`});
-  // habits
+  }
+  if(st==='more'){
   h+=`<div class="sec"><h2>Habits</h2><button class="lnk" data-bx="addhab">+ Add habit</button></div><div class="card">${c.habits.map((x,i)=>`<div class="bgrid" style="align-items:end">${x.id==='water'?`<p class="mute" style="padding:10px 0">Water goal · set in Settings</p>`:tIn(`habits.${i}.name`,x.name,'Habit','e.g. 10k steps',40)}<button class="lnk" style="color:var(--red);padding:12px 0" data-bx="delhab" data-i="${i}">Remove</button></div>`).join('')}</div>`;
   h+=`<div class="sec"><h2>Coach note</h2></div><div class="card">${tIn('coach',c.coach,'Shown at the top of Today','Optional',400)}</div>`;
+  }
+  if(si<STEPS.length-1)h+=`<button class="btn ghost full bnext" data-bx="step" data-v="${STEPS[si+1][0]}">Next: ${STEPS[si+1][1]} ›</button>`;
   h+=`<div style="height:90px"></div><div id="bdbar" class="bdbar ${S.bdDirty?'on':''}"><button class="btn ghost" data-bx="discard">Discard</button><button class="btn" data-bx="savebd">Save program</button></div>`;
   paint(h);
 }
@@ -2551,6 +2593,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b||b.
   if(a==='delhab'){c.habits.splice(i,1);bdMark();render();return}
   if(a==='discard'){bdStart();render();toast('Changes discarded');return}
   if(a==='savebd'){bdSave();return}
+  if(a==='step'){S.bdStep=b.dataset.v;S.bdOpen=null;S.bdPick=null;render();window.scrollTo(0,0);return}
+  if(a==='runwk'){S.bdRunWk=+b.dataset.i;render();return}
   if(a==='bdclose'){if(S.bdDirty&&!confirm('Close without saving your changes?'))return;S.bd=null;S.bdDirty=false;S.bdOpen=null;S.bdPick=null;location.hash=S.bdFrom||'#week';return}
 });
 window.addEventListener('beforeunload',e=>{if(S.bdDirty){e.preventDefault();e.returnValue=''}});
@@ -2577,6 +2621,8 @@ function cleanShared(p){p=p&&typeof p==='object'?p:{};const str=(v,n)=>typeof v=
   return out}
 function friendPet(p,lv){p=p||{};const breed=BREEDS[p.breed]?p.breed:'golden';return{name:p.name||'Pup',breed,coat:coatOf(breed,p.coat).key,equip:(()=>{const e=p.equip&&typeof p.equip==='object'?p.equip:{neck:'collar'},o={};Object.keys(e).forEach(k=>{if(typeof e[k]==='string'&&Object.prototype.hasOwnProperty.call(ACC,e[k]))o[k]=e[k]});return o})(),stage:stageOf(lv||1)}}
 const unreadCount=()=>FR.threads.reduce((a,t)=>a+(t.unread||0),0);
+const unreadOf=id=>{const t=FR.threads.find(x=>x.friend===id);return t&&t.unread||0};
+document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.keep;if(k)S[k]=e.target.open},true);
 const nameOf=id=>{if(id===myId())return'You';const r=(FR.board||[]).find(x=>x.user_id===id);return r?(r.name||'A friend'):'A friend'};
 const rowOf=id=>(FR.board||[]).find(x=>x.user_id===id);
 function ago2(t){const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'}
@@ -2638,13 +2684,13 @@ function teamsHTML(){
   if(inc.length)h+=`<div class="card"><h3>Group streak invites</h3>${inc.map(t=>`<div class="req"><div><b>🔥 ${esc(gName(t))}</b><small>${esc(t.invited_by_name)} invited you · ${t.members.filter(m=>m.status==='active').length} in it. If anyone misses a planned session, it resets for everyone.</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-fx="teamyes" data-id="${t.id}">Join</button><button class="btn sm ghost" data-fx="teamno" data-id="${t.id}">No</button></div></div>`).join('')}</div>`;
   if(!act.length&&!hasFr)return h;
   const chip=m=>m.status==='invited'?`<span>${esc(m.me?'You':m.name)} · invited</span>`:m.planned?`<span class="${m.done>=m.planned?'ok':''}">${esc(m.me?'You':m.name)} ${m.done>=m.planned?'✓':m.done+'/'+m.planned}</span>`:`<span>${esc(m.me?'You':m.name)} · rest</span>`;
+  if(!act.length&&!TF.open)return h+`<button class="card rowbtn" data-fx="tnew"><span aria-hidden="true">🔥</span><b>Start a group streak</b><i class="chev2 r" aria-hidden="true"></i></button>`;
   h+=`<div class="sec"><h2>Group streaks</h2><button class="lnk" data-fx="tnew">${TF.open?'Close':'+ New group'}</button></div><div class="card">`;
-  if(TF.open)h+=`<div class="team" style="display:block"><b>New group streak</b><input id="tname" maxlength="40" placeholder="Group name (optional), e.g. Morning crew" value="${esc(TF.name)}" style="width:100%;margin-top:8px"><small class="mute" style="display:block;margin-top:8px">Pick friends to invite (up to 7):</small>${friendPills(TF.sel,[],'tsel')}<button class="btn full" data-fx="tcreate" ${Object.values(TF.sel).some(Boolean)?'':'disabled'}>Send invites</button></div>`;
+  if(TF.open)h+=`<div class="team" style="display:block"><b>New group streak</b><small class="mute" style="display:block;margin-top:4px">Everyone has to finish their planned sessions each day, or the streak resets for all of you.</small><input id="tname" maxlength="40" placeholder="Group name (optional), e.g. Morning crew" value="${esc(TF.name)}" style="width:100%;margin-top:8px"><small class="mute" style="display:block;margin-top:8px">Pick friends to invite (up to 7):</small>${friendPills(TF.sel,[],'tsel')}<button class="btn full" data-fx="tcreate" ${Object.values(TF.sel).some(Boolean)?'':'disabled'}>Send invites</button></div>`;
   h+=act.map(t=>{const live=t.started_on,mem=t.members,ids=mem.map(m=>m.id);
     return`<div class="team" style="flex-wrap:wrap"><div class="fl">${live?(t.streak?'🔥'+t.streak:'0'):'⏳'}<small>${live?(t.streak===1?'day':'days'):'waiting'}</small></div><div class="tm"><b>${esc(gName(t))}</b><small>${live?`Best ${t.best} · ${t.today_ok?'today’s locked in':mem.some(m=>m.status==='active'&&m.planned)?'today in progress':'rest day for everyone'}`:'Starts when someone joins'}</small><div class="tst">${mem.map(chip).join('')}</div></div>
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lnk" style="font-size:var(--fs-cap)" data-fx="tadd" data-id="${t.id}">+ Add</button><button class="lnk" style="font-size:var(--fs-cap)" data-fx="tleave" data-id="${t.id}" data-n="${esc(gName(t))}">Leave</button></div>
       ${TF.add===t.id?`<div style="flex-basis:100%">${friendPills(TF.addSel,ids,'taddsel')}${(FR.board||[]).some(r=>!r.is_me&&!ids.includes(r.user_id))?`<button class="btn sm" data-fx="taddgo" data-id="${t.id}" ${Object.values(TF.addSel).some(Boolean)?'':'disabled'}>Invite</button>`:''}</div>`:''}</div>`}).join('');
-  if(!act.length&&!TF.open)h+=`<p class="mute" style="font-size:var(--fs-sub)">Everyone in the group has to finish their planned sessions each day, or the streak resets for all of you.</p>`;
   return h+`</div>`}
 function vFriends(){
   loadFriends(false);
@@ -2661,8 +2707,9 @@ function vFriends(){
   const rows=[...FR.board].map(r=>{const fresh=r.week_start===weekStartOf(today());return{...r,done:fresh?r.week_done:0,planned:fresh?r.week_planned:0}})
     .sort((a,b)=>(b.planned?b.done/b.planned:0)-(a.planned?a.done/a.planned:0)||b.done-a.done||b.xp-a.xp);
   h+=`<div class="sec"><h2>This week</h2><em>${rows.length} ${rows.length===1?'person':'people'}</em></div><div class="card"><ul class="fb">${rows.map((r,i)=>{const pct=r.planned?Math.min(1,r.done/r.planned):0,id=r.user_id;
-    return`<li class="${r.is_me?'me':''}"><span class="rk">${i+1}</span><span class="fav">${pupSVG(friendPet(r.pet,r.level),{mini:true,still:true})}</span><div class="fm"><b>${esc(r.is_me?'You':r.name||'Friend')}</b><small>Level ${r.level} · ${r.streak?r.streak+'-week streak':'no streak yet'} ${r.planned?` · ${r.done}/${r.planned} sessions`:''}</small><div class="fbar"><i style="width:${(pct*100).toFixed(0)}%"></i></div>${r.last_session&&!r.is_me?`<small>Last: ${esc(r.last_session.text)}</small>`:''}${r.prs&&r.prs.length&&!r.is_me?`<small>Best: ${esc(r.prs[0].text)}</small>`:''}
-      ${r.is_me?'':`<div class="facts"><button class="cheerbtn ${FR.sent[id+'cheer']?'on':''}" data-fx="cheer" data-id="${id}" aria-label="Cheer ${esc(r.name)}">👏<small>Cheer</small></button><button class="cheerbtn ${FR.sent[id+'nudge']?'on':''}" data-fx="nudge" data-id="${id}" aria-label="Nudge ${esc(r.name)}">👋<small>Nudge</small></button><button class="cheerbtn" data-fx="team" data-id="${id}" data-n="${esc(r.name)}" aria-label="Start a streak with ${esc(r.name)}">🔥<small>Streak</small></button><a class="cheerbtn" href="#chat-${id}" aria-label="Chat with ${esc(r.name)}">💬<small>Chat</small></a>${(r.sessions||[]).length?`<button class="cheerbtn" data-fx="ask" data-id="${id}" aria-label="Ask ${esc(r.name)} for a workout">📋<small>Ask workout</small></button>`:''}</div>`}</div></li>
+    return`<li class="${r.is_me?'me':''}"><span class="rk">${i+1}</span><span class="fav">${pupSVG(friendPet(r.pet,r.level),{mini:true,still:true})}</span><div class="fm">${r.is_me?'<b>You</b>':`<a class="fname" href="#chat-${id}" aria-label="Chat with ${esc(r.name||'Friend')}"><b>${esc(r.name||'Friend')}</b>${unreadOf(id)?`<span class="ub">${unreadOf(id)}</span>`:''}</a>`}<small>Level ${r.level}${r.streak?' · '+r.streak+'-week streak':''}${r.planned?` · ${r.done} of ${r.planned} sessions`:''}</small>${r.planned?`<div class="fbar"><i style="width:${(pct*100).toFixed(0)}%"></i></div>`:''}${r.last_session&&!r.is_me?`<small>Last: ${esc(r.last_session.text)}</small>`:''}
+      ${r.is_me?'':`<div class="facts"><button class="cheerbtn ${FR.sent[id+'cheer']?'on':''}" data-fx="cheer" data-id="${id}" aria-label="Cheer ${esc(r.name)}">👏<small>Cheer</small></button><button class="cheerbtn more" data-fx="fmenu" data-id="${id}" aria-expanded="${S.fmenu===id}" aria-label="More for ${esc(r.name)}">⋯</button></div>
+      ${S.fmenu===id?`<div class="facts fmenu"><a class="cheerbtn" href="#chat-${id}">💬<small>Chat</small></a><button class="cheerbtn ${FR.sent[id+'nudge']?'on':''}" data-fx="nudge" data-id="${id}" aria-label="Nudge ${esc(r.name)}">👋<small>Nudge</small></button><button class="cheerbtn" data-fx="team" data-id="${id}" data-n="${esc(r.name)}" aria-label="Start a group streak with ${esc(r.name)}">🔥<small>Group streak</small></button>${(r.sessions||[]).length?`<button class="cheerbtn" data-fx="ask" data-id="${id}" aria-label="Ask ${esc(r.name)} for a workout">📋<small>Ask workout</small></button>`:''}</div>`:''}`}</div></li>
     ${S.ask===id?`<li><div class="fm"><small>Ask ${esc(r.name)} for a copy of:</small><div class="pills sm" style="margin-top:6px">${r.sessions.map(s=>`<button class="pill" data-fx="askgo" data-id="${id}" data-k="${esc(s.key)}" data-n="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div></div></li>`:''}`}).join('')}</ul>
     ${rows.length<2?'<p class="mute" style="margin-top:8px">Invite a friend below to start comparing.</p>':''}</div>`;
   const pend=FR.reqOut.filter(r=>r.status==='pending');
@@ -2672,16 +2719,16 @@ function vFriends(){
   h+=`<div class="seg ftabs" style="margin-top:22px"><button class="${FR.tab==='feed'?'on':''}" data-fx="tab" data-v="feed">Activity</button><button class="${FR.tab==='chats'?'on':''}" data-fx="tab" data-v="chats">Chats${un?` <span class="ub">${un}</span>`:''}</button></div>`;
   h+=FR.tab==='chats'?chatsHTML():feedHTML();
   // invite + sharing
-  h+=`<div class="sec"><h2>Invite</h2></div><div class="card">${FR.invite?`<p class="mute" style="font-size:var(--fs-sub);margin-bottom:10px">Anyone who opens this link and signs in becomes your friend.</p><div class="invite"><input readonly value="${esc(inviteURL())}" aria-label="Invite link"><button class="btn sm" data-fx="shareinv">Share</button></div>`:`<button class="btn full" data-fx="mkinv">Create invite link</button>`}</div>`;
-  h+=`<div class="sec"><h2>What friends see</h2></div><div class="card"><div class="srow"><div><b>Pup, level, streak, sessions</b><small>Plus “finished a gym session” style posts in Activity</small></div></div>
+  h+=`<div class="sec"><h2>Invite</h2></div><div class="card">${FR.invite?`<p class="mute" style="font-size:var(--fs-sub);margin-bottom:10px">Anyone who signs in with this link becomes your friend.</p><div class="invite"><input readonly value="${esc(inviteURL())}" aria-label="Invite link"><button class="btn sm" data-fx="shareinv">Share</button></div>`:`<button class="btn full" data-fx="mkinv">Create invite link</button>`}</div>`;
+  h+=`<details class="card" style="margin-top:16px" ${S.frSee?'open':''} data-keep="frSee"><summary>What friends see</summary><div class="srow"><div><b>Always</b><small>Pup, level, streak, sessions, and posts like “finished a gym session”</small></div></div>
     <div class="srow"><div><b>Session names</b><small>Show “Upper + posture” instead of just “Gym”</small></div><button class="tog ${FR.share.names?'on':''}" data-fx="sh" data-k="names" role="switch" aria-checked="${!!FR.share.names}" aria-label="Share session names"></button></div>
     <div class="srow"><div><b>Personal records</b><small>Your best lifts</small></div><button class="tog ${FR.share.prs?'on':''}" data-fx="sh" data-k="prs" role="switch" aria-checked="${!!FR.share.prs}" aria-label="Share personal records"></button></div>
     <div class="srow"><div><b>Session details</b><small>Distances, times and sets in your posts</small></div><button class="tog ${FR.share.details?'on':''}" data-fx="sh" data-k="details" role="switch" aria-checked="${!!FR.share.details}" aria-label="Share session details"></button></div>
 
-    <p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Check-ins (sleep, energy, pain) are never shared. Chats are only between the two of you.</p></div>`;
+    <p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Check-ins (sleep, energy, pain) are never shared. Chats are only between the two of you.</p></details>`;
   const fr=rows.filter(r=>!r.is_me);
-  if(fr.length)h+=`<details class="card" style="margin-top:16px"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><span><button class="lnk" data-fx="report" data-id="${r.user_id}">Report</button> <button class="lnk" data-fx="block" data-id="${r.user_id}">Block</button> <button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></span></div>`).join('')}</details>`;
-  if((FR.blocked||[]).length)h+=`<details class="card" style="margin-top:12px"><summary>Blocked (${FR.blocked.length})</summary>${FR.blocked.map(b=>`<div class="req"><b>${esc(b.blocked_name||'Someone')}</b><button class="lnk" data-fx="unblock" data-id="${esc(b.blocked)}">Unblock</button></div>`).join('')}</details>`;
+  if(fr.length)h+=`<details class="card" style="margin-top:16px" ${S.frMan?'open':''} data-keep="frMan"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><span><button class="lnk" data-fx="report" data-id="${r.user_id}">Report</button> <button class="lnk" data-fx="block" data-id="${r.user_id}">Block</button> <button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></span></div>`).join('')}</details>`;
+  if((FR.blocked||[]).length)h+=`<details class="card" style="margin-top:12px" ${S.frBlk?'open':''} data-keep="frBlk"><summary>Blocked (${FR.blocked.length})</summary>${FR.blocked.map(b=>`<div class="req"><b>${esc(b.blocked_name||'Someone')}</b><button class="lnk" data-fx="unblock" data-id="${esc(b.blocked)}">Unblock</button></div>`).join('')}</details>`;
   paint(h);
 }
 
@@ -2740,6 +2787,7 @@ const lateUsed=()=>((S.set&&S.set.lateCx)||[]).some(x=>x.at>=weekStartOf(today()
 function noteLate(date,k){const f=lateFix(date,k);if(!f.late)return;const a=((S.set&&S.set.lateCx)||[]).filter(x=>x.at>=addD(today(),-60));a.push({d:date,k,at:today()});S.set={...S.set,lateCx:a};saveSet()}
 function weekStartOf(d){const x=pd(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ds(x)}
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(!b)return;const a=b.dataset.fx,sb=sbx(),id=b.dataset.id;if(!sb)return;
+    if(a==='fmenu'){S.fmenu=S.fmenu===id?null:id;render();return}
   try{
     if(a==='reload'){loadFriends(true);return}
     if(a==='team'){TF.open=true;TF.sel={[id]:true};TF.name='';render();setTimeout(()=>{const e=document.getElementById('tname');if(e)e.scrollIntoView({block:'center'})},50);return}
@@ -3376,7 +3424,7 @@ document.getElementById('timer').addEventListener('click',e=>{const b=e.target.c
 
 /* ---------- routing ---------- */
 const SCR={};
-function route(){S.chkEdit=null;const prevV=S.view;if(prevV)SCR[prevV]=window.scrollY;const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake','you'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='build'&&prevV!=='build')S.bdFrom=['today','week','settings','progress','pup','friends','you'].includes(prevV)?'#'+prevV:'#week';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',S.view==='chat'||S.view==='intake');document.body.classList.toggle('coachtab',S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
+function route(){S.chkEdit=null;const prevV=S.view;if(prevV)SCR[prevV]=window.scrollY;let v=(location.hash||'#today').slice(1);S.pd=null;if(v.startsWith('progress-')){S.pd=v.slice(9);v='progress'}S.sd=null;if(v.startsWith('settings-')){S.sd=v.slice(9);v='settings'}S.view=['week','progress','settings','pup','build','friends','coach','intake','you'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='build'&&prevV!=='build'){S.bdStep=null;S.bdRunWk=null}if(S.view==='build'&&prevV!=='build')S.bdFrom=['today','week','settings','progress','pup','friends','you'].includes(prevV)?'#'+prevV:'#week';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',S.view==='chat'||S.view==='intake');document.body.classList.toggle('coachtab',S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
   document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='intake'?'today':['pup','progress','settings'].includes(S.view)?'you':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();
   /* going back to a screen returns to where you were on it */
   const y=S.view!=='chat'&&S.view!=='coach'&&S.view!==prevV?SCR[S.view]:0;window.scrollTo(0,y||0);if(y)requestAnimationFrame(()=>window.scrollTo(0,y))}
@@ -3532,7 +3580,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230113405';
+const RS_BUILD='20261230120727';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

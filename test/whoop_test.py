@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.fill('input[name=email]','y@x.com');pg.fill('input[name=pw]','goodpass1');pg.click('.go');pg.wait_for_timeout(2500)
     t=pg.inner_text('#app');print('rec card:', 'Readiness · Red' in t and 'Go easy today' in t, 'HRV' in t)
     pg.screenshot(path='test/s_rec.png')
-    pg.goto('http://localhost:8765/index.html#settings');pg.wait_for_timeout(2000)
+    pg.goto('http://localhost:8765/index.html#settings-connections');pg.wait_for_timeout(2000)
     print('settings:', pg.inner_text('#whoopbtn'), '|', pg.inner_text('#whoopst'))
     pg.click('[data-rs=whoopsync]');pg.wait_for_timeout(800)
     print('errors',errs);b.close()

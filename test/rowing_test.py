@@ -36,6 +36,7 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT + '/done.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 700})
     # builder
     pg.goto('http://localhost:8765/index.html#build'); pg.wait_for_timeout(900)
+    pg.click('[data-bx=step][data-v=sports]'); pg.wait_for_timeout(200)
     res['builder_row'] = pg.query_selector('[data-bx=skind][data-v=row].on') is not None
     pg.click('[data-bx=runit][data-v=m]'); pg.wait_for_timeout(300)
     res['builder_dist'] = pg.evaluate("[...document.querySelectorAll('.bsport .mute')].map(x=>x.textContent).find(x=>/strokes/.test(x))")

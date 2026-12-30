@@ -24,12 +24,13 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8765/test/blank.html'); state['programs'] = pg.evaluate(H + ';window.__FX.program')
     pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(400)
     pg.fill('input[name=email]', 'y@x.com'); pg.fill('input[name=pw]', 'goodpass1'); pg.click('.go'); pg.wait_for_timeout(2500)
-    pg.goto('http://localhost:8765/index.html#settings'); pg.wait_for_timeout(900)
+    pg.goto('http://localhost:8765/index.html#settings-coach'); pg.wait_for_timeout(900)
     res['keep_toggle'] = pg.query_selector('[data-k=keepPlan]') is not None
     if res['keep_toggle']:
         pg.click('[data-k=keepPlan]'); pg.wait_for_timeout(500)
         res['keep_saved'] = state['settings'].get('keepPlan')
     pg.goto('http://localhost:8765/index.html#build'); pg.wait_for_timeout(900)
+    pg.click('[data-bx=step][data-v=gym]'); pg.wait_for_timeout(200)
     pg.click('[data-bx=desc]'); pg.wait_for_timeout(300)
     pg.click('[data-bx=descgo]'); pg.wait_for_timeout(200)
     res['short_err'] = pg.inner_text('.bdesc .ferr') if pg.query_selector('.bdesc .ferr') else None

@@ -31,6 +31,7 @@ with sync_playwright() as p:
     pg.screenshot(path='test/s_friends2.png',full_page=True)
     t=pg.inner_text('#app');print('feed:', 'finished Push day' in t)
     pg.click('[data-fx=react][data-e="💪"]');pg.wait_for_timeout(400)
+    pg.click('[data-fx=fmenu]');pg.wait_for_timeout(200)
     pg.click('[data-fx=nudge]');pg.wait_for_timeout(400)
     pg.click('[data-fx=tab][data-v=chats]');pg.wait_for_timeout(300)
     pg.screenshot(path='test/s_chats.png',full_page=True)

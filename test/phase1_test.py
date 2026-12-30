@@ -57,7 +57,7 @@ with sync_playwright() as p:
         open(OUT+'/card.png','wb').write(bytes(data))
         pg.click('[data-cardx]')
     # goal form field error
-    pg.goto('http://localhost:8765/index.html#progress');pg.wait_for_timeout(800)
+    pg.goto('http://localhost:8765/index.html#progress-goals');pg.wait_for_timeout(800)
     pg.click('[data-a=gladd]');pg.wait_for_timeout(200);pg.click('[data-a=glt][data-v=event]');pg.wait_for_timeout(200)
     pg.click('[data-a=glsave]');pg.wait_for_timeout(300)
     res['ferr']=pg.inner_text('.ferr') if pg.query_selector('.ferr') else None

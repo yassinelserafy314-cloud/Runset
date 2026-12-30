@@ -12,9 +12,11 @@ with sync_playwright() as p:
     # close pup onboarding if present
     if pg.query_selector('[data-a=petgo]'): pg.click('[data-a=petgo]'); pg.wait_for_timeout(400)
     pg.goto('http://localhost:8765/index.html#build');pg.wait_for_timeout(1000)
+    pg.click('[data-bx=step][data-v=gym]');pg.wait_for_timeout(200)
     pg.click('[data-bx=addsess]');pg.wait_for_timeout(200)
     pg.fill('input[data-bp="sessions.S1.name"]','Full body');pg.click('h1');pg.wait_for_timeout(200)
     pg.fill('#bdq','squat');pg.wait_for_timeout(300);pg.click('[data-bx=addex]');pg.wait_for_timeout(200)
+    pg.click('[data-bx=step][data-v=week]');pg.wait_for_timeout(200)
     pg.select_option('select[data-d="1"]','S1');pg.wait_for_timeout(200)
     pg.click('[data-bx=rday][data-d="3"]');pg.wait_for_timeout(200)
     pg.click('[data-bx=savebd]');pg.wait_for_timeout(800)

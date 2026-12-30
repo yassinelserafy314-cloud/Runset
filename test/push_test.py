@@ -9,7 +9,7 @@ with sync_playwright() as p:
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(SB+'/**',h3);pg.route(re.compile(r'https://fonts\..*'),lambda r:r.abort())
     pg.goto('http://localhost:8765/test/blank.html');state['programs']=pg.evaluate(H+';window.__FX.program')
-    pg.goto('http://localhost:8765/index.html#settings');pg.wait_for_timeout(600)
+    pg.goto('http://localhost:8765/index.html#settings-account');pg.wait_for_timeout(600)
     pg.fill('input[name=email]','y@x.com');pg.fill('input[name=pw]','goodpass1');pg.click('.go');pg.wait_for_timeout(2000)
     print('sw registered:',pg.evaluate("navigator.serviceWorker.getRegistrations().then(r=>r.length)"))
     pg.click('#pushbtn');pg.wait_for_timeout(4000)

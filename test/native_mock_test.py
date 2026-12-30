@@ -36,6 +36,6 @@ with sync_playwright() as p:
     res['after_add'] = [c[1] for c in pg.evaluate('window.__calls') if c[0] == 'rn'][-1]
     pg.evaluate("document.querySelector('#timer [data-a=tstop]').click()"); pg.wait_for_timeout(200)
     res['after_stop'] = 'liveEnd' in [c[1] for c in pg.evaluate('window.__calls') if c[0] == 'rn']
-    pg.goto('http://localhost:8765/index.html#settings'); pg.wait_for_timeout(800)
+    pg.goto('http://localhost:8765/index.html#settings-profile'); pg.wait_for_timeout(800)
     res['haptics_setting'] = pg.query_selector('[data-k=haptics]') is not None
     print(json.dumps(res, indent=1, default=str)); print('errors', errs); b.close()
