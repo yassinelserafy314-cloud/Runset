@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230073103"></script>
-<script src="src/rs.js?v=20261230073103"></script>
-<script src="src/health.js?v=20261230073103"></script>
+<script src="vendor/supabase.js?v=20261230074931"></script>
+<script src="src/rs.js?v=20261230074931"></script>
+<script src="src/health.js?v=20261230074931"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -814,6 +814,7 @@ input,select{min-height:44px}
 .set label i.ut{color:var(--limeink)}
 .welcome h2{font-size:var(--fs-title);font-weight:800;letter-spacing:-.01em}
 .bars .bl{text-align:center;line-height:1.2;white-space:nowrap}
+.dhead .icon-btn{flex:none}
 small{font-size:var(--fs-fn)}
 .lnk,button.lnk,.sec a{min-width:44px;justify-content:center}
 .q .seg{gap:1px;padding:2px}
@@ -1536,7 +1537,7 @@ function ckState(date){if(!ST('showCheck',true)||pauseOn(date))return'';
 function ckHTML(date){const st=ckState(date);if(!st)return'';
   if(st==='row')return'';
   const an=S.ck.anim;S.ck.anim=false;
-  return`<div class="cksheet${an?' anim':''}" role="dialog" aria-modal="true" aria-label="Morning check-in" data-a="ckclose"><div class="ckp" data-stop="1"><div class="grab"></div><div class="dhead"><h3>Morning check-in<small>10 seconds. Today’s plan can adjust to it.</small></h3><button class="icon-btn" data-a="ckclose" aria-label="Close">×</button></div>${cCheck(date,true)}<button class="btn acc full" style="margin-top:12px" data-a="ckclose">${ckFull(date)?'Done':'Later'}</button></div></div>`}
+  return`<div class="cksheet${an?' anim':''}" role="dialog" aria-modal="true" aria-label="Morning check-in" data-a="ckclose"><div class="ckp" data-stop="1"><div class="grab"></div><div class="dhead"><h3>Morning check-in<small>10 seconds. It shapes today’s plan.</small></h3><button class="icon-btn" data-a="ckclose" aria-label="Close">×</button></div>${cCheck(date,true)}<button class="btn acc full" style="margin-top:12px" data-a="ckclose">${ckFull(date)?'Done':'Later'}</button></div></div>`}
 /* Low check-in without a watch score: the coach offers a lighter day (knowledge 2B). No AI call. */
 function ckNote(date,items){const l=L(date),c=l.check||{};if(pauseOn(date)||l.ckNo)return'';
   const hurt=watch().find(w=>+c[w.part]>=4);
@@ -1948,7 +1949,7 @@ function cCheck(date,raw){
   const sl=ws?(+ws.sleep_hours).toFixed(1):c.sleep;
   const full=ckFull(date);
   if(full)return`<details class="card chkin" ${S.chkEdit===date?'open':''}><summary><div class="dhead"><h3>Checked in ✓<small>${[sl!=null&&sl!==''?sl+' h sleep':'',c.energy!=null?'energy '+c.energy:'',c.sore!=null?'soreness '+c.sore:'',...W.map(w=>c[w.part]!=null?partName(w.part).toLowerCase()+' '+c[w.part]:'')].filter(Boolean).join(' · ')}</small></h3><span class="lnk">Edit</span></div></summary>${body}</details>`;
-  return`<div class="card"><div class="dhead"><h3>Morning check-in<small>10 seconds. Today’s plan can adjust to it.</small></h3></div>${body}</div>`;
+  return`<div class="card"><div class="dhead"><h3>Morning check-in<small>10 seconds. It shapes today’s plan.</small></h3></div>${body}</div>`;
 }
 function cHabits(date){
   const h=L(date).habits||{};
@@ -2206,7 +2207,7 @@ function vProgress(){
   const rows=Object.entries(o.best).filter(([id])=>names[id]);
   h+=`<div class="sec"><h2>Strength</h2><em>${o.prs.length} personal records</em></div><div class="card">${rows.length?`<table><thead><tr><th>Exercise</th><th>Best</th><th>Change</th></tr></thead><tbody>${rows.map(([id,b])=>`<tr><td>${esc(names[id].name)}</td><td>${b.kg?esc(wTxt(id,b.kg))+' × '+esc(b.reps):esc(b.reps)+' reps'}</td><td>${b.first&&b.e>b.first?'+'+Math.round((b.e/b.first-1)*100)+'%':'–'}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:var(--fs-fn);margin-top:10px">Change is estimated strength since your first logged session.</p>`:'<p class="mute">Your best sets appear here after your first gym session.</p>'}</div>`;
   const rs=o.runs.slice(-10),mx=Math.max(1,...rs.map(r=>r.min||0));
-  h+=`<div class="sec"><h2>Runs</h2>${rs.length?'<em>km · minutes</em>':''}</div><div class="card">${rs.length?`<div class="bars">${rs.map(r=>`<div><span class="bl">${r.km?r.km+'k':''}${r.min?'<br>'+Math.round(r.min)+'′':''}</span><b style="height:${Math.max((r.min||0)/mx*64,2)}%;background:var(--blue)"></b><span>${pd(r.date).getDate()}/${pd(r.date).getMonth()+1}</span></div>`).join('')}</div>`:'<p class="mute">Your runs appear here once you log them.</p>'}</div>`;
+  h+=`<div class="sec"><h2>Runs</h2>${rs.length?'<em>km · minutes</em>':''}</div><div class="card">${rs.length?`<div class="bars">${rs.map(r=>`<div><span class="bl">${r.km?Math.round(r.km*10)/10+'k':''}${r.min?'<br>'+Math.round(r.min)+'′':''}</span><b style="height:${Math.max((r.min||0)/mx*64,2)}%;background:var(--blue)"></b><span>${pd(r.date).getDate()}/${pd(r.date).getMonth()+1}</span></div>`).join('')}</div>`:'<p class="mute">Your runs appear here once you log them.</p>'}</div>`;
   const cur=Math.max(wk(today()),0),first=Math.max(0,cur-11);let cells='';
   for(let w=first;w<=cur;w++)for(let i=0;i<7;i++){const d=addD(c.start,7*w+i),l=L(d);let n=0;Object.keys(l).forEach(k=>k!=='desk'&&!['tasks','check','habits','water','date','times'].includes(k)&&isDone(l,k)&&n++);if(l.desk&&l.desk.done)n+=.5;cells+=`<i class="${d>today()?'fut':n>=2?'l3':n>=1?'l2':n>0?'l1':''}" title="${d}"></i>`}
   h+=`<div class="sec"><h2>Consistency</h2><em>Last 12 weeks</em></div><div class="card"><div class="heat">${DOW.map(d=>`<span class="mute" style="font-size:var(--fs-cap);text-align:center">${d[0]}</span>`).join('')}${cells}</div></div>`;
@@ -3005,7 +3006,7 @@ function rdyHTML(date,items){if(!ST('showCheck',true)&&!(HD&&HD.length))return''
     const sub=[...ckBits,slv!=null&&slv!==''&&'Sleep '+slv+' h'].filter(Boolean).join(' · ');
     return`<div class="card rdy"><button class="rdyh" data-a="ckopen" aria-label="Readiness: ${esc(ti)}. Edit check-in"><span class="ring sm emo" style="--p:${(c.energy||3)*20};--c:${hurt||low?'#e7b416':'#2fa84f'}"><span>${hurt||low?'🙂':good?'💪':'👍'}</span></span><span class="rdyt"><small>Readiness · from your check-in</small><b>${esc(ti)}</b><span>${esc(sub)}${waiting?' · Whoop score not in yet':''}</span></span><i class="chev2 r" aria-hidden="true"></i></button></div>`}
   if(!ST('showCheck',true))return waiting?`<div class="card rdy"><div class="rdyh"><span class="ring sm" style="--p:0;--c:var(--soft)"><span>–</span></span><span class="rdyt"><small>Readiness</small><b>Waiting for last night’s score</b><span>Open the Whoop app to sync it.</span></span></div></div>`:'';
-  return`<div class="card rdy ask"><div class="rdyh"><span class="ring sm emo" style="--p:0;--c:var(--soft)"><span>☀️</span></span><span class="rdyt"><small>Readiness</small><b>How are you today?</b><span>${waiting?'Whoop hasn’t scored last night yet. ':''}10 seconds. Today’s plan can adjust to it.</span></span><button class="btn acc sm" data-a="ckopen">Check in</button></div></div>`}
+  return`<div class="card rdy ask"><div class="rdyh"><span class="ring sm emo" style="--p:0;--c:var(--soft)"><span>☀️</span></span><span class="rdyt"><small>Readiness</small><b>How are you today?</b><span>${waiting?'Whoop hasn’t scored last night yet. ':''}10 seconds. It shapes today’s plan.</span></span><button class="btn acc sm" data-a="ckopen">Check in</button></div></div>`}
 /* Streak and level in one compact card, under the plan: progress is a reward for training, so it follows the training. */
 function progStrip(o,W,w,isToday){
   const q=sessionStreak(),ws=o.streak?o.streak+'-week streak':'';
@@ -3387,7 +3388,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230073103';
+const RS_BUILD='20261230074931';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
