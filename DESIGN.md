@@ -23,9 +23,9 @@ Sources and reasoning: the UI and UX plan doc (Claude Docs, "Runset UI and UX au
 Every day uses the same layout. The readiness track, the done-for-today hero and the tomorrow row are today-only. On past days the check-in shows as a form under "Also" (to fill in or fix); future days have no check-in.
 
 - Order never changes with the time of day, only content: done-for-today hero (once everything planned is done, tasks included), readiness track, safety notes from the coach, the unread coach update (when the coach is on), plan (with any cancelled or moved cards), tomorrow row (after 17:00 or once today is done), Also today.
-- Lime only on one session's main button: the next session today, the first unfinished one on other days. (Run cards keep their own buttons until phase D.)
+- Lime only on one session's main button: the next session today, the first unfinished one on other days.
 - The morning check-in sheet opens by itself once a day (Yassin: without it people don't check in); its Later button is grey.
-- On a collapsed sport card, rare actions (Cancelled, Move day) sit behind the ⋯ button and the form opens behind Details; the open form keeps them inline. The rowing card and run card get the same treatment in phase D.
+- Every session card is collapsed until opened: title, one line about it, any note that changes the plan (short run, rowing note), then Details plus one main action. Today the main action starts it (Track run, Start piece timer, Start session, or Mark done for sports); on other days it is Mark done. Rare actions (Cancelled, Move day) sit behind ⋯; the open form has Close.
 - Streak lives in the top-bar chip with the level: the session streak, or the week streak when that is zero, shown only once streak data has loaded and hidden when both are zero. Freezes show with the session streak in Progress.
 - Cheers, nudges and messages live on the Friends tab (its dot shows them), not on Today.
 
@@ -116,5 +116,14 @@ Never write a font size in rem or px; use one of these tokens.
 - `test/ux_audit.py` and `test/ux_audit2.py` measure words, tap sizes, font sizes and accessibility (axe) on every screen, light and dark. Targets: 0 taps under 44 pt, 0 axe issues, only the eight sizes.
 - The full test suite must pass before a commit.
 
-### Effort (sports)
-Sports ask "Effort" with four buttons: Easy, Medium, Hard, Max (wraps to two rows when space is tight) (stored as `effort` 1–4). It replaced the 1–5 "How it went" on 30 Dec; older logs still show "felt N/5". Runs keep their 1–10 effort select until phase D.
+### Effort
+Sports and runs ask "Effort" with four buttons: Easy, Medium, Hard, Max (two rows when space is tight). Sports store `effort` 1–4 (it replaced the 1–5 "How it went" on 30 Dec; older logs still show "felt N/5"). Runs keep storing `rpe` 1–10, because the coach and the connector read it: the words write 3, 5, 7, 9, and an older value shows as its word (1–3 Easy, 4–5 Medium, 6–7 Hard, 8–10 Max).
+
+## Finish sheet
+- Opens once, when a session is first marked done (gym Finish, Mark done, or saving a tracked run). Never on Save changes, a redraw or a new day.
+- Shows the pup, "<Session> done", the XP this session added (total now minus the total without it, so new bests and bonuses are included), the level bar, then what is still worth entering: distance and minutes for runs and rowing, minutes and effort for sports, sets, exercises and new bests for gym.
+- Share a card and Done. Escape and Done close it. It replaces the old "+80 XP" toast.
+
+## Gym session
+- Each exercise shows its name, sets × target, the target line, the last-time line, an i button and How to. Muscles, cues and the warm-up note open behind i.
+- The header counts sets done ("3 of 12 sets"). Weight and reps are typed; there are no ± steppers (deferred, see the plan).

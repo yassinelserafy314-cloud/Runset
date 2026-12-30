@@ -39,6 +39,21 @@ with sync_playwright() as p:
     # an unchecked task keeps the done hero away
     pg.evaluate("(()=>{const R=window.rsToday,S=R.S(),t=R.today();S.cfg.overrides=S.cfg.overrides||{};S.cfg.overrides[t]={...(S.cfg.overrides[t]||{}),tasks:[{id:'tx',short:'Physio',title:'Book physio',text:'Call the clinic',time:''}]};R.render()})()")
     pg.click('[data-a=done]'); pg.wait_for_timeout(800)
+    # finish sheet: opens once, shows the XP this session added, asks effort, closes with Done and stays closed
+    fin = pg.query_selector('.finsheet')
+    if not fin: errors.append('no finish sheet after marking done')
+    else:
+        xp = pg.inner_text('.finxp > b')
+        if not re.match(r'^\+\d+ XP$', xp) or xp == '+0 XP': errors.append('finish XP looks wrong: %r' % xp)
+        if not pg.query_selector('.finsheet [data-a=seg][data-f$=".effort"]'): errors.append('finish sheet has no effort row')
+        if pg.evaluate("document.activeElement&&document.activeElement.classList.contains('finp')") is not True: errors.append('finish sheet did not take focus')
+        pg.click('.finsheet [data-a=seg][data-f$=".effort"][data-v="3"]'); pg.wait_for_timeout(300)
+        if not pg.query_selector('.finsheet'): errors.append('finish sheet closed when effort was picked')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        if pg.query_selector('.finsheet'): errors.append('Escape did not close the finish sheet')
+        pg.evaluate("window.rsToday.render()"); pg.wait_for_timeout(200)
+        if pg.query_selector('.finsheet'): errors.append('finish sheet came back on redraw')
+        if 'Hard effort' not in pg.inner_text('#app'): errors.append('effort picked on the sheet not shown on the done card')
     hasTask = pg.evaluate("window.rsToday.plan(window.rsToday.today()).some(p=>p.k==='task')")
     if hasTask and pg.query_selector('.dhero'): errors.append('done hero shows while a task is unchecked')
     if hasTask:

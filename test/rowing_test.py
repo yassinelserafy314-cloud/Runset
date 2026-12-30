@@ -25,10 +25,13 @@ with sync_playwright() as p:
     pg.click('#timer [data-a=tskip]'); pg.wait_for_timeout(1300)
     res['timer2'] = pg.inner_text('#timer .lab') if pg.query_selector('#timer.show') else None
     pg.click('#timer [data-a=tstop]'); pg.wait_for_timeout(200)
+    pg.click('[data-a=open][data-k="s-row"]'); pg.wait_for_timeout(300)
     pg.fill('[data-in="s-row.km"]', '8.4'); pg.press('[data-in="s-row.km"]', 'Tab')
     pg.fill('[data-in="s-row.min"]', '52'); pg.press('[data-in="s-row.min"]', 'Tab')
     pg.fill('[data-in="s-row.spm"]', '22'); pg.press('[data-in="s-row.spm"]', 'Tab'); pg.wait_for_timeout(300)
     pg.click('[data-a=done][data-k="s-row"]'); pg.wait_for_timeout(600)
+    if not pg.query_selector('.finsheet'): errs.append('no finish sheet after rowing')
+    else: pg.click('.finsheet [data-a=finclose]'); pg.wait_for_timeout(300)
     res['done_line'] = pg.inner_text('.item.done[data-k="s-row"] .mute')
     pg.screenshot(path=OUT + '/done.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 700})
     # builder

@@ -26,6 +26,13 @@ STATES = {
     'menu_open':     dict(when='2026-12-30T10:30:00+02:00', check={'energy': 4, 'sore': 2}, menu=True),
     'yesterday':     dict(when='2026-12-31T10:30:00+02:00', today='2026-12-31', go=-1, logday='2026-12-30'),
     'tomorrow':      dict(when='2026-12-30T10:30:00+02:00', check={'energy': 4, 'sore': 2}, go=1),
+    'run_gym_day':   dict(when='2026-12-31T07:30:00+02:00', today='2026-12-31', check={'energy': 4, 'sore': 2}),
+    'run_details':   dict(when='2026-12-31T07:30:00+02:00', today='2026-12-31', check={'energy': 4, 'sore': 2}, act=['[data-a=open][data-k=run]']),
+    'gym_open':      dict(when='2026-12-31T07:30:00+02:00', today='2026-12-31', check={'energy': 4, 'sore': 2}, act=['[data-a=open][data-k=gym]']),
+    'gym_info':      dict(when='2026-12-31T07:30:00+02:00', today='2026-12-31', check={'energy': 4, 'sore': 2}, act=['[data-a=open][data-k=gym]', '[data-a=exinfo]']),
+    'fin_gym':       dict(when='2026-12-31T07:30:00+02:00', today='2026-12-31', check={'energy': 4, 'sore': 2}, act=['[data-a=open][data-k=gym]', '[data-a=logall]', '[data-a=finish]']),
+    'fin_tennis':    dict(when='2026-12-30T18:30:00+02:00', check={'energy': 4, 'sore': 2}, act=['[data-a=done][data-k=tennis]']),
+    'fin_run_past':  dict(when='2027-01-01T10:30:00+02:00', today='2027-01-01', go=-1, act=['[data-a=done][data-k=run]']),
     'paused':        dict(when='2026-12-30T10:30:00+02:00', pause={'from': '2026-12-29', 'to': '2027-01-03', 'kind': 'sick'}),
 }
 only = sys.argv[1:] or list(STATES)
@@ -62,6 +69,10 @@ with sync_playwright() as p:
             pg.goto('http://localhost:8765/index.html#today'); settle(pg)
             if st.get('go'):
                 pg.click('[data-a=day][data-v="%d"]' % st['go']); pg.wait_for_timeout(500)
+            for sel in st.get('act', []):
+                q = pg.query_selector(sel)
+                assert q, 'missing ' + sel + ' in ' + name
+                q.click(); pg.wait_for_timeout(500)
             if st.get('menu'):
                 q = pg.query_selector('[data-a=smenu]')
                 if q: q.click(); pg.wait_for_timeout(300)

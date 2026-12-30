@@ -64,6 +64,8 @@ with sync_playwright() as p:
     has_card = pg.evaluate(Q % "plan(today()).some(p=>p.k==='run')")
     res['card_shows_route'] = (pg.query_selector('.card[data-k=run] svg.rroute') is not None) if has_card else 'no run planned today (drawing checked above)'
     # app closed mid-run: comes back paused with the distance kept
+    res['finish_sheet'] = pg.query_selector('.finsheet') is not None
+    if res['finish_sheet']: pg.click('.finsheet [data-a=finclose]'); pg.wait_for_timeout(300)
     pg.evaluate("trkOpen()"); pg.wait_for_timeout(800); pg.click("#trk [data-t=start]"); pg.wait_for_timeout(300)
     for i in range(8):
         m += 3; ctx.set_geolocation({'latitude': north(m), 'longitude': LNG0, 'accuracy': 6}); pg.wait_for_timeout(1000)
