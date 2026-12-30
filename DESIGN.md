@@ -10,6 +10,22 @@ Sources and reasoning: the UI and UX plan doc (Claude Docs, "Runset UI and UX au
 - Readiness is drawn as a track (a rounded stadium shape), not a circle. The logo and app icon get their own session after the Today redesign.
 - Archivo is only for the wordmark (condensed, as the logo is drawn) and big numbers (set wide, `font-stretch:112%`). Everything else uses the iPhone's own font.
 
+## The readiness track
+
+`trackSVG(p, colour, inner)` in index.html draws it; the logo will be drawn from the same shape.
+
+- A running-track (stadium) outline: width to height 1.74 : 1 (132 x 76 at default size, set in rem so it grows with text), stroke = height / 7.6, fully round ends.
+- The background track is `--soft`. Progress runs clockwise from the start of the top straight, in the zone colour, always paired with the zone word.
+- A number appears inside only when it is real (Whoop recovery). Check-in states fill the whole track in the state colour and show a word (Good, OK, Easy, Gentle). Before a check-in, the track itself is the Check in button.
+
+## Today
+
+- Order never changes with the time of day, only content: done-for-today hero (once everything planned is done, tasks included), readiness track, safety notes from the coach, the unread coach update (when the coach is on), plan (with any cancelled or moved cards), tomorrow row (after 17:00 or once today is done), Also today.
+- Lime only on the next session's main button; other sessions' buttons are grey until they are next. (Run cards keep their own buttons until phase D.)
+- Rare actions (Cancelled, Move day) sit behind the ⋯ button on the card. Forms open behind Details.
+- Streak lives in the top-bar chip with the level: the session streak, or the week streak when that is zero, shown only once streak data has loaded and hidden when both are zero. Freezes show with the session streak in Progress.
+- Cheers, nudges and messages live on the Friends tab (its dot shows them), not on Today.
+
 ## Colour tokens
 
 | Token | Light | Dark | Use |
