@@ -81,7 +81,7 @@ Never write a font size in rem or px; use one of these tokens.
 
 | Use | Not |
 | --- | --- |
-| session | workout, training |
+| session | workout, training (exception, chosen by Yassin: the friend chip "Ask workout") |
 | run | jog |
 | check-in | survey, questionnaire |
 | readiness | recovery score |
