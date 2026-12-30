@@ -70,6 +70,13 @@ const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:c
 [data-theme=dark] #rsAuth img.dk{display:block}
 #rsAuth h1{font-size:var(--fs-title,1.375rem);font-weight:700;text-align:center;margin:0}
 #rsAuth p{margin:0;text-align:center;color:var(--mute,#62635b);font-size:var(--fs-sub,0.9375rem)}
+#rsAuth{align-items:flex-start;overflow-y:auto}#rsAuth .box{margin:auto}
+#rsAuth .pv{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;padding:14px;border-radius:20px;background:var(--glass,#fff);box-shadow:0 10px 30px -18px rgba(0,0,0,.35);margin:4px 0 6px}
+#rsAuth .pvt{width:74px;height:43px;border-radius:999px;border:6px solid var(--good,#2e9e5b);display:grid;place-items:center;font-weight:800;font-size:var(--fs-sub,0.9375rem)}
+#rsAuth .pvx small{display:block;color:var(--mute,#62635b);font-size:var(--fs-cap,.75rem);font-weight:700}#rsAuth .pvx b{font-size:var(--fs-sub,0.9375rem)}
+#rsAuth .pvc{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft,#eceee6)}
+#rsAuth .pvc b{display:block;font-size:var(--fs-sub,0.9375rem)}#rsAuth .pvc small{color:var(--mute,#62635b);font-size:var(--fs-cap,.75rem)}
+#rsAuth .pvc i{font-style:normal;font-weight:700;font-size:var(--fs-cap,.75rem);padding:8px 12px;border-radius:999px;background:var(--lime,#c8ee27);color:#111;white-space:nowrap}
 #rsAuth input{font:inherit;font-size:var(--fs-body,1.0625rem);color:inherit;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
 #rsAuth button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px;cursor:pointer}
 #rsAuth .go{background:#c8ee27;color:#0e0f0c;min-height:50px}
@@ -93,7 +100,7 @@ function authScreen(mode){
     let keep={};
     const draw=(msg,isErr)=>{
       const t={in:['Sign in','Welcome back.','Sign in'],up:['Create your account','Train, level up your pup, and compare with friends.','Create account'],reset:['Reset password','We’ll email you a link to set a new one.','Send link'],newpw:['Set a new password','Choose a password with at least 8 characters.','Save password']}[m];
-      el.innerHTML=`<form class="box" novalidate><img class="lt" src="${window.RS_BASE||''}icon-wordmark.png" alt="Runset"><img class="dk" src="${window.RS_BASE||''}icon-wordmark-dark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>
+      el.innerHTML=`<form class="box" novalidate><img class="lt" src="${window.RS_BASE||''}icon-wordmark.png" alt="Runset"><img class="dk" src="${window.RS_BASE||''}icon-wordmark-dark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>${m==='up'?'<div class="pv" role="img" aria-label="Preview of Today: how ready you are, then your next session"><span class="pvt" aria-hidden="true">Good</span><span class="pvx" aria-hidden="true"><small>Readiness</small><b>Train as planned</b></span><span class="pvc" aria-hidden="true"><span><b>Gym A · Full body</b><small>6 exercises · 50 min</small></span><i>Start session</i></span></div>':''}
         ${m==='up'?'<label class="fl" for="rsName">Your first name <small>shown to friends</small></label><input id="rsName" name="name" autocomplete="given-name" placeholder="e.g. Sara" maxlength="24" required>':''}
         ${m!=='newpw'?`${m==='up'?'<label class="fl" for="rsEmail">Email</label>':''}<input id="rsEmail" name="email" type="email" autocomplete="email" placeholder="${m==='up'?'you@example.com':'Email'}" required>`:''}
         ${m!=='reset'?`${m==='up'?'<label class="fl" for="rsPw">Password <small>at least 8 characters</small></label>':''}<input id="rsPw" name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="${m==='up'?'Choose a password':'Password'}" minlength="8" required>`:''}

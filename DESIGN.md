@@ -141,3 +141,10 @@ Sports and runs ask "Effort" with four buttons: Easy, Medium, Hard, Max (two row
 - Settings: two short lists of rows, most used first (Pause, Training, Today screen, AI coach, Connections; then Profile and look, Account, Advanced). Each opens its own page (#settings-<name>, "‹ Settings"). Rows show a value only when it helps (Pause On, AI coach On/Off).
 - Friends: tap a friend's name to chat; one Cheer button; Chat, Nudge, Group streak and Ask workout behind ⋯. No zero stats (no "no streak yet", no 0 of 0). Without a group streak, one "Start a group streak" row; the rule shows in the form. "What friends see" folds like Manage friends.
 - Program editor: five steps (Week, Gym, Runs, Sports, More) as tabs with "Next" at the end of each; Save works from any step. Runs: week 1 is the plan, later weeks show as rows ("Same as week 1") and open only to make an exception.
+
+## Motivation and first run (phase G)
+- Streaks forgive: only planned days count, rest days never break them, a freeze covers a missed day, and one past day a week can be fixed until the end of the next day. Pauses keep them safe.
+- Never show or announce a broken streak. At zero, Progress shows the best streak instead of 0, the top bar shows none, and a group streak shows 🔥 "starts today".
+- Settings > Profile and look > Game: "XP, levels and streaks". Off keeps the pup but hides the level chip, XP on the finish sheet and done card, the level bar, Bonus XP, the rank, and new-gear pop-ups.
+- Sign-up shows one small preview of Today (readiness, then the next session). Tips stay where they apply (the first-session tip in the gym session), not as banners.
+- Activity on Friends shows the newest 8 posts grouped by day; Show more adds 8 at a time up to the two weeks loaded, then "That's the last two weeks."

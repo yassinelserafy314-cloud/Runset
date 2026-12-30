@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230122741"></script>
-<script src="src/rs.js?v=20261230122741"></script>
-<script src="src/health.js?v=20261230122741"></script>
+<script src="vendor/supabase.js?v=20261230124916"></script>
+<script src="src/rs.js?v=20261230124916"></script>
+<script src="src/health.js?v=20261230124916"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -546,6 +546,7 @@ th{font-weight:600;color:var(--mute);font-size:var(--fs-fn);border-top:0}.stats2
 .friends .ph span:first-child{margin-left:0}
 /* sheet */
 .fnote{font-size:var(--fs-fn);margin-top:8px}
+.feed .fday{list-style:none;border:0;padding:12px 0 2px;color:var(--mute);font-size:var(--fs-fn);font-weight:700}.feed .fday:first-child{padding-top:0}
 .bsteps{margin:6px 0 6px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:4}.bsteps button{font-size:var(--fs-sub)}.bsteps small{display:none}
 .bnext{margin-top:18px}.brow{display:flex;align-items:center;gap:12px;justify-content:space-between}.brow>div{min-width:0}.brow small{display:block}
 .exr{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.exr .cue{flex:1;min-width:0;margin:0}.exb{flex:none;display:flex;align-items:center;gap:6px}
@@ -1295,7 +1296,7 @@ function pupLine(){
   else if(!left.length)lines.push('We did everything today! Tail officially wagging.','Done for today'+(nm?', '+nm:'')+'. Proud of us.');
   else lines.push('Next up: '+itemName(left[0],t)+'. I\'ll be right here.','Let\'s get '+itemName(left[0],t).split(' ·')[0]+' done!');
   if(o){const nx=lvlXP(o.level+1)-o.total,nxt=ITEMS.find(i=>i.req.lvl===o.level+1);lines.push(nx+' XP to level '+(o.level+1)+(nxt?' and my new '+nxt.n.toLowerCase()+'!':'.'))}
-  if(o&&o.streak>0)lines.push(o.streak+'-week streak. Don\'t break it!');
+  if(o&&o.streak>0&&gameOn())lines.push(o.streak+'-week streak. Nice and steady.');
   return lines[Math.floor(Math.random()*lines.length)];
 }
 
@@ -1567,7 +1568,9 @@ window.rsReady=()=>S.cfgState!=='loading'&&S.setReady&&(S.view!=='today'||!S.cfg
 function safeRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&app.contains(a)){S.need=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(S.need&&!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&app.contains(a))){S.need=false;render()}},50));
 
-function topbar(){const lv=S.o?S.o.level:1;let stk='',stl='';try{const q=S.o&&sessionStreak();if(q&&q.ready){if(q.cur){stk=q.cur;stl=q.cur+' session'+(q.cur===1?'':'s')+' in a row'}else if(S.o.streak){stk=S.o.streak+' wk';stl=S.o.streak+'-week streak'}}}catch(e){}
+/* Phase G: "XP, levels and streaks" (Settings > Profile and look). Off hides them everywhere; the pup stays. */
+const gameOn=()=>ST('game',true)!==false;
+function topbar(){const lv=S.o?S.o.level:1;let stk='',stl='';if(!gameOn())return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}<b>runset</b></a><span class="tbr"><a class="me" href="#pup" aria-label="Your pup"><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`;try{const q=S.o&&sessionStreak();if(q&&q.ready){if(q.cur){stk=q.cur;stl=q.cur+' session'+(q.cur===1?'':'s')+' in a row'}else if(S.o.streak){stk=S.o.streak+' wk';stl=S.o.streak+'-week streak'}}}catch(e){}
   return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}<b>runset</b></a><span class="tbr"><a class="me" href="#pup" title="${stl?esc(stl)+' · ':''}Your pup">${stk?`<span class="stk"><span aria-hidden="true">🔥 </span>${stk}<span class="vh"> streak,</span></span>`:''}<span class="lv">Level ${lv}</span><span class="vh">, your pup</span><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`}
 function header(title,sub,nav,back,bl){
   return topbar()+`<div class="ttl">${back?`<a class="backl" href="${back}">‹ ${bl||'You'}</a>`:''}<div class="tr"><h1>${title}</h1>${nav?'<div class="arr"><button class="icon-btn" data-a="day" data-v="-1" aria-label="Previous day">‹</button><button class="icon-btn" data-a="day" data-v="1" aria-label="Next day">›</button></div>':''}</div>${sub?`<p>${sub}</p>`:''}</div><div class="save" id="save"></div>`;
@@ -1656,7 +1659,7 @@ function vToday(){
     loadFriends(false); // keeps the Friends tab dot current: cheers, nudges and messages now live there
     if(todayPhase(hr,allN,allDn).tomorrow)h+=tomorrowRow(date)}
   const dl=[ST('showCheck',true)&&date<today()&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean);
-  if(dl.length)h+=`<div class="sec"><h2>Also ${isToday?'today':title==='Tomorrow'||title==='Yesterday'?title.toLowerCase():'on '+title}</h2><em>Bonus XP</em></div><div class="card daily">${dl.join('')}</div>`;
+  if(dl.length)h+=`<div class="sec"><h2>Also ${isToday?'today':title==='Tomorrow'||title==='Yesterday'?title.toLowerCase():'on '+title}</h2>${gameOn()?'<em>Bonus XP</em>':''}</div><div class="card daily">${dl.join('')}</div>`;
   if(isToday&&!(S.fin&&S.fin.date===date))h+=ckHTML(date);
   h+=finHTML(date);
   paint(h);
@@ -2044,7 +2047,7 @@ function cCheck(date,raw){
 }
 function cHabits(date){
   const h=L(date).habits||{};
-  return`<div class="card"><div class="dhead"><h3>Habits<small>+10 XP each, no penalty for missing one</small></h3></div><div class="pills" style="margin-top:12px">${S.cfg.habits.filter(x=>!ST('hideHabits',[]).includes(x.id)).map(x=>`<button class="pill ${h[x.id]?'on':''}" data-a="habit" data-h="${x.id}">${esc(x.id==='water'?goalL()+' L water':x.name)}</button>`).join('')}</div></div>`;
+  return`<div class="card"><div class="dhead"><h3>Habits<small>${gameOn()?'+10 XP each, no penalty for missing one':'No penalty for missing one'}</small></h3></div><div class="pills" style="margin-top:12px">${S.cfg.habits.filter(x=>!ST('hideHabits',[]).includes(x.id)).map(x=>`<button class="pill ${h[x.id]?'on':''}" data-a="habit" data-h="${x.id}">${esc(x.id==='water'?goalL()+' L water':x.name)}</button>`).join('')}</div></div>`;
 }
 
 /* ---------- plan ---------- */
@@ -2081,7 +2084,7 @@ function vWeek(){
     h+=`<button class="btn full" data-a="goto" data-d="${sel}">Open this day</button>`}
   h+='</div>';
   const w=Math.max(wk(sel),0),W=o.weeks[w];
-  if(W){h+=`<div class="sec"><h2>Weekly quests</h2><em>+50 XP each</em></div><div class="card">${W.quests.map(q=>`<div class="qst"><div><span>${esc(q.n)}</span><b class="num">${Math.min(q.v,q.t)}/${q.t}</b></div><div class="track"><i style="width:${Math.min(q.v/q.t,1)*100}%"></i></div></div>`).join('')}</div>`}
+  if(W&&gameOn()){h+=`<div class="sec"><h2>Weekly quests</h2>${gameOn()?'<em>+50 XP each</em>':''}</div><div class="card">${W.quests.map(q=>`<div class="qst"><div><span>${esc(q.n)}</span><b class="num">${Math.min(q.v,q.t)}/${q.t}</b></div><div class="track"><i style="width:${Math.min(q.v/q.t,1)*100}%"></i></div></div>`).join('')}</div>`}
   h+=`<div class="sec"><h2>Block ${c.block} at a glance</h2><a href="#build">Edit</a></div><div class="card"><table><thead><tr><th>Week</th><th>Gym</th><th>Runs</th></tr></thead><tbody>${c.weeks.map((x,i)=>{const r=c.runs[Math.min(i,c.runs.length-1)];return`<tr${i===w?' style="font-weight:700"':''}><td>${i+1}</td><td>${x.deload?'Lighter, one set fewer':spareTxt(x.rir)}</td><td>${r.steady?r.min+' min steady':r.reps+' × '+mmss(r.run)+' / '+mmss(r.walk)}${c.boss&&c.boss.week===i+1?' + run test':''}</td></tr>`}).join('')}</tbody></table>
   <a class="btn ghost sm full" style="margin-top:12px" href="#build">Edit program</a></div>`;
   paint(h);
@@ -2092,7 +2095,7 @@ function newIds(){const p=S.set&&S.set.pet;if(!p||!S.cfg)return[];const seen=p.s
 function checkUnlocks(){
   if(!S.cfg||!S.setReady||!S.logsReady||S.sheet)return;
   // new gear waits until the gym session and its finish sheet are closed, so it never covers logging or stacks on the sheet
-  if(S.set&&S.set.pet&&(S.fin||Object.keys(S.open||{}).some(k=>/gym$/.test(k)&&S.open[k])))return;
+  if(S.set&&S.set.pet&&(!gameOn()||S.fin||Object.keys(S.open||{}).some(k=>/gym$/.test(k)&&S.open[k])))return;
   if(!(S.set&&S.set.pet)){S.sheet={k:'hello',breed:'golden',coat:'golden'};return}
   const nw=newIds();if(nw.length&&!S.unlockShown){S.unlockShown=true;S.sheet={k:'unlock',ids:nw}}
 }
@@ -2110,7 +2113,7 @@ function vYou(){const o=S.o||compute(),pet=petCfg(),lv=o.level,cx=o.total-lvlXP(
   const stl=q&&q.ready?(q.cur?q.cur+' session'+(q.cur===1?'':'s')+' in a row':o.streak?o.streak+'-week streak':''):'';
   const row=(href,ic,t,dot)=>`<a class="yrow" href="${href}"><span class="yic" aria-hidden="true">${ic}</span><b>${t}</b>${dot?'<i class="ndot" aria-label="New"></i>':''}<i class="chev2 r" aria-hidden="true"></i></a>`;
   let h=header('You','',false);
-  h+=`<div class="card yhero"><span class="ypup" aria-hidden="true">${pupSVG(pet,{mini:true,still:true})}</span><div><b>${esc(pet.name||'Your pup')}</b><small>Level ${lv}${stl?' · '+esc(stl):''}</small><div class="lvbar" role="img" aria-label="${(nxp-cx).toLocaleString()} XP to level ${lv+1}"><i style="width:${pct}%"></i></div><small>${(nxp-cx).toLocaleString()} XP to level ${lv+1}</small></div></div>`;
+  h+=`<div class="card yhero"><span class="ypup" aria-hidden="true">${pupSVG(pet,{mini:true,still:true})}</span><div><b>${esc(pet.name||'Your pup')}</b>${gameOn()?`<small>Level ${lv}${stl?' · '+esc(stl):''}</small><div class="lvbar" role="img" aria-label="${(nxp-cx).toLocaleString()} XP to level ${lv+1}"><i style="width:${pct}%"></i></div><small>${(nxp-cx).toLocaleString()} XP to level ${lv+1}</small>`:'<small>Your training buddy</small>'}</div></div>`;
   h+=`<div class="card ylist">${row('#progress','<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>','Progress')}${row('#pup','<svg viewBox="0 0 24 24"><path d="M6 9c-2 0-3-2-3-4 2 0 3 1 3 1M18 9c2 0 3-2 3-4-2 0-3 1-3 1"/><circle cx="12" cy="13" r="7"/><path d="M10 12h.01M14 12h.01M10.5 15.5c1 .8 2 .8 3 0"/></svg>','Pup and gear',nw)}${row('#settings','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>','Settings')}</div>`;
   paint(h)}
 const youSeg=t=>`<div class="yseg" role="tablist"><a href="#progress" role="tab" aria-selected="${t==='progress'}" class="${t==='progress'?'on':''}">Progress</a><a href="#pup" role="tab" aria-selected="${t==='pup'}" class="${t==='pup'?'on':''}">Pup &amp; gear${newIds().length?'<i class="ndot"></i>':''}</a></div>`;
@@ -2312,7 +2315,7 @@ function vProgress(){
   h+=`<div class="sec"><h2>Runs</h2>${rs.length?'<em>km · minutes</em>':''}</div><div class="card">${rs.length?`<div class="bars">${rs.map(r=>`<div><span class="bl">${r.km?Math.round(r.km*10)/10+'k':''}${r.min?'<br>'+Math.round(r.min)+'′':''}</span><b style="height:${Math.max((r.min||0)/mx*64,2)}%;background:var(--blue)"></b><span>${pd(r.date).getDate()}/${pd(r.date).getMonth()+1}</span></div>`).join('')}</div>`:'<p class="mute">Your runs appear here once you log them.</p>'}</div>`;
     }
     else if(pdv==='consistency'){
-  h+=`<div class="stats2" style="margin-top:8px"><div><div class="num">${o.streak}</div><span>Week streak · best ${o.bestStreak}</span></div><div><div class="num">${sessionStreak().cur}</div><span>Session streak · best ${sessionStreak().best}${SS.bank&&SS.bank.available?' · 🧊 '+SS.bank.available+' freeze'+(SS.bank.available===1?'':'s'):''}</span></div></div>`;
+  {const sq=sessionStreak();h+=`<div class="stats2" style="margin-top:8px"><div><div class="num">${o.streak||o.bestStreak}</div><span>${o.streak?'Week streak · best '+o.bestStreak:'Best week streak'}</span></div><div><div class="num">${sq.cur||sq.best}</div><span>${sq.cur?'Session streak · best '+sq.best:'Best session streak'}${SS.bank&&SS.bank.available?' · 🧊 '+SS.bank.available+' freeze'+(SS.bank.available===1?'':'s'):''}</span></div></div>`;}
   const cur=Math.max(wk(today()),0),first=Math.max(0,cur-11);let cells='';
   for(let w=first;w<=cur;w++)for(let i=0;i<7;i++){const d=addD(c.start,7*w+i),l=L(d);let n=0;Object.keys(l).forEach(k=>k!=='desk'&&!['tasks','check','habits','water','date','times'].includes(k)&&isDone(l,k)&&n++);if(l.desk&&l.desk.done)n+=.5;cells+=`<i class="${d>today()?'fut':n>=2?'l3':n>=1?'l2':n>0?'l1':''}" title="${d}"></i>`}
   h+=`<div class="sec"><h2>Consistency</h2><em>Last 12 weeks</em></div><div class="card"><div class="heat">${DOW.map(d=>`<span class="mute" style="font-size:var(--fs-cap);text-align:center">${d[0]}</span>`).join('')}${cells}</div></div>`;
@@ -2326,7 +2329,7 @@ function vProgress(){
   h+=`<p class="mute" style="font-size:var(--fs-fn);margin:12px 2px 0">${tot} sessions in total · ${o.total.toLocaleString()} XP</p>`;
     }
     paint(h.replace(/<div class="sec"><h2>(Strength|Runs|Consistency|Goals|Muscles this week)<\/h2>/,'<div class="sec" style="margin-top:6px"><h2 class="vh">$1</h2>'));return}
-  h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false,'#you');
+  h=header('Progress',gameOn()?RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP':'',false,'#you');
   const pl=progLines(o,c);if(pl.length)h+=`<div class="card plain"><small>In short</small><ul>${pl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   const tot=o.n.gym+o.n.run+o.n.sport;
   if(!tot){h+=goalsHTML()+scansHTML()+`<div class="card"><h3>Your progress starts with your first session</h3><p class="mute" style="margin-top:6px">After it, this page shows what changed each week: sessions, sets, distance and new records, plus which muscles you trained.</p></div><a class="sline" href="#pup" style="margin-top:16px"><span><b>Gear and achievements</b><small>${un.length} of ${ITEMS.length} unlocked</small></span><i aria-hidden="true">›</i></a>`;paint(h);return}
@@ -2370,6 +2373,7 @@ function vSettings(){
   }
     else if(sd==='profile'){h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
   {let th='light';try{th=localStorage.getItem('rs_theme')||'light'}catch(e){}
+  h+=`<div class="sec"><h2>Game</h2></div><div class="card">${tog('game',true,'XP, levels and streaks','Off keeps your pup but hides points, levels, streaks and new-gear pop-ups')}</div>`;
   h+=`<div class="sec"><h2>Appearance</h2></div><div class="card"><div class="srow" style="flex-wrap:wrap"><div><b>Theme</b><small>Automatic follows your iPhone’s light or dark setting</small></div><div class="seg" role="radiogroup" aria-label="Theme" style="width:100%">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([v,l])=>`<button class="${th===v?'on':''}" data-a="theme" data-v="${v}" role="radio" aria-checked="${th===v}">${l}</button>`).join('')}</div></div>${native()?tog('haptics',true,'Haptics','A light tap when you tick a set, cheer or a timer ends'):''}<p class="mute" style="font-size:var(--fs-fn);margin:2px 0 10px">Text size follows your iPhone: Settings → Display &amp; Brightness → Text Size.</p></div>`}
   }
     else if(sd==='account'){h+=acctHTML();
@@ -2652,7 +2656,7 @@ async function loadFriends(force){
     FR.sent={};(ch.data||[]).filter(c=>c.from_user===me&&c.day===today()).forEach(c=>{FR.sent[c.to_user+(c.kind||'cheer')]=1});
     FR.share=(pr.data&&pr.data.share)||{prs:false,details:false};
     FR.invite=inv.data&&inv.data[0]?inv.data[0].code:null;
-    FR.feed=ev.data||[];FR.threads=(th.data||[]).map(t=>numFix(t,['unread'])).filter(t=>/^[0-9a-f-]{36}$/i.test(String(t.friend||'')));
+    FR.feed=ev.data||[];if(!FR.feedN)FR.feedN=8;FR.threads=(th.data||[]).map(t=>numFix(t,['unread'])).filter(t=>/^[0-9a-f-]{36}$/i.test(String(t.friend||'')));
     FR.reacts={};
     if(FR.feed.length){const rr=await sb.from('reactions').select('*').in('event_id',FR.feed.map(x=>x.id));(rr.data||[]).forEach(x=>{(FR.reacts[x.event_id]=FR.reacts[x.event_id]||[]).push(x)})}
     FR.at=Date.now();
@@ -2661,12 +2665,15 @@ async function loadFriends(force){
 }
 function inviteURL(){return FR.invite?(/^https?:/.test(location.origin)?location.origin+location.pathname.replace(/index\.html$/,''):'https://runset.fit/')+'start/?invite='+FR.invite:''}
 
+/* Phase G: Activity shows the newest 8 posts, grouped by day, with Show more (8 at a time) up to the last two weeks. */
 function feedHTML(){
   if(!FR.feed.length)return`<div class="card"><p class="mute">Finished sessions from you and your friends show up here.</p></div>`;
-  return`<div class="card"><ul class="feed">${FR.feed.map(ev=>{const rs=FR.reacts[ev.id]||[],mine=rs.find(x=>x.user_id===myId()),r=rowOf(ev.user_id);
+  const N=Math.min(FR.feed.length,FR.feedN||8),list=FR.feed.slice(0,N);let lastD='';
+  const dLab=x=>{const d=ds(new Date(x));return d===today()?'Today':d===addD(today(),-1)?'Yesterday':shortDay(d)};
+  return`<div class="card"><ul class="feed">${list.map(ev=>{const dl=dLab(ev.created_at),sep=dl!==lastD?`<li class="fday" aria-hidden="false"><span>${esc(dl)}</span></li>`:'';lastD=dl;return sep+(()=>{const rs=FR.reacts[ev.id]||[],mine=rs.find(x=>x.user_id===myId()),r=rowOf(ev.user_id);
     const counts={};rs.forEach(x=>{if(REACTS.includes(x.emoji))counts[x.emoji]=(counts[x.emoji]||0)+1});
     return`<li><span class="fav sm">${pupSVG(friendPet(r&&r.pet,r&&r.level),{mini:true,still:true})}</span><div class="fm"><p><b>${esc(nameOf(ev.user_id))}</b> ${esc(ev.text)}</p><small>${ago2(ev.created_at)}${rs.length?' · '+Object.entries(counts).map(([k,n])=>esc(k)+(n>1?' '+n:'')).join('  '):''}</small>
-      <div class="rx">${REACTS.map(em=>`<button class="${mine&&mine.emoji===em?'on':''}" data-fx="react" data-id="${ev.id}" data-e="${em}" aria-label="React ${em}">${em}</button>`).join('')}</div></div></li>`}).join('')}</ul></div>`}
+      <div class="rx">${REACTS.map(em=>`<button class="${mine&&mine.emoji===em?'on':''}" data-fx="react" data-id="${ev.id}" data-e="${em}" aria-label="React ${em}">${em}</button>`).join('')}</div></div></li>`})()}).join('')}</ul>${FR.feed.length>N?`<button class="btn ghost full" style="margin-top:10px" data-fx="feedmore">Show more</button>`:FR.feed.length>8?'<p class="mute fnote" style="text-align:center">That’s the last two weeks.</p>':''}</div>`}
 
 function chatsHTML(){
   const fr=(FR.board||[]).filter(r=>!r.is_me);
@@ -2688,7 +2695,7 @@ function teamsHTML(){
   h+=`<div class="sec"><h2>Group streaks</h2><button class="lnk" data-fx="tnew">${TF.open?'Close':'+ New group'}</button></div><div class="card">`;
   if(TF.open)h+=`<div class="team" style="display:block"><b>New group streak</b><small class="mute" style="display:block;margin-top:4px">Everyone has to finish their planned sessions each day, or the streak resets for all of you.</small><input id="tname" maxlength="40" placeholder="Group name (optional), e.g. Morning crew" value="${esc(TF.name)}" style="width:100%;margin-top:8px"><small class="mute" style="display:block;margin-top:8px">Pick friends to invite (up to 7):</small>${friendPills(TF.sel,[],'tsel')}<button class="btn full" data-fx="tcreate" ${Object.values(TF.sel).some(Boolean)?'':'disabled'}>Send invites</button></div>`;
   h+=act.map(t=>{const live=t.started_on,mem=t.members,ids=mem.map(m=>m.id);
-    return`<div class="team" style="flex-wrap:wrap"><div class="fl">${live?(t.streak?'🔥'+t.streak:'0'):'⏳'}<small>${live?(t.streak===1?'day':'days'):'waiting'}</small></div><div class="tm"><b>${esc(gName(t))}</b><small>${live?`Best ${t.best} · ${t.today_ok?'today’s locked in':mem.some(m=>m.status==='active'&&m.planned)?'today in progress':'rest day for everyone'}`:'Starts when someone joins'}</small><div class="tst">${mem.map(chip).join('')}</div></div>
+    return`<div class="team" style="flex-wrap:wrap"><div class="fl">${live?(t.streak?'🔥'+t.streak:'🔥'):'⏳'}<small>${live?(t.streak?(t.streak===1?'day':'days'):'starts today'):'waiting'}</small></div><div class="tm"><b>${esc(gName(t))}</b><small>${live?`Best ${t.best} · ${t.today_ok?'today’s locked in':mem.some(m=>m.status==='active'&&m.planned)?'today in progress':'rest day for everyone'}`:'Starts when someone joins'}</small><div class="tst">${mem.map(chip).join('')}</div></div>
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lnk" style="font-size:var(--fs-cap)" data-fx="tadd" data-id="${t.id}">+ Add</button><button class="lnk" style="font-size:var(--fs-cap)" data-fx="tleave" data-id="${t.id}" data-n="${esc(gName(t))}">Leave</button></div>
       ${TF.add===t.id?`<div style="flex-basis:100%">${friendPills(TF.addSel,ids,'taddsel')}${(FR.board||[]).some(r=>!r.is_me&&!ids.includes(r.user_id))?`<button class="btn sm" data-fx="taddgo" data-id="${t.id}" ${Object.values(TF.addSel).some(Boolean)?'':'disabled'}>Invite</button>`:''}</div>`:''}</div>`}).join('');
   return h+`</div>`}
@@ -2788,6 +2795,7 @@ function noteLate(date,k){const f=lateFix(date,k);if(!f.late)return;const a=((S.
 function weekStartOf(d){const x=pd(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ds(x)}
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(!b)return;const a=b.dataset.fx,sb=sbx(),id=b.dataset.id;if(!sb)return;
     if(a==='fmenu'){S.fmenu=S.fmenu===id?null:id;render();return}
+    if(a==='feedmore'){FR.feedN=(FR.feedN||8)+8;render();return}
   try{
     if(a==='reload'){loadFriends(true);return}
     if(a==='team'){TF.open=true;TF.sel={[id]:true};TF.name='';render();setTimeout(()=>{const e=document.getElementById('tname');if(e)e.scrollIntoView({block:'center'})},50);return}
@@ -3163,14 +3171,14 @@ const todayPhase=(hr,n,dn)=>({done:n>0&&dn>=n,tomorrow:hr>=17||(n>0&&dn>=n)});
 window.rsToday={todayPhase,S:()=>S,render:()=>render(),M:d=>M(d),today:()=>today(),addD:(d,n)=>addD(d,n),plan:d=>plan(d)}; // test handle
 /* Today, once every planned session is done: one calm hero with the pup and the XP still to the next level. */
 function doneHero(n,dn,ns){if(!todayPhase(0,n,dn).done||!S.o)return'';const o=S.o,lv=o.level,cx=o.total-lvlXP(lv),nx=lvlXP(lv+1)-lvlXP(lv);
-  return`<div class="card dhero"><span class="dpup" aria-hidden="true">${pupSVG(petCfg(),{mini:true,still:true})}</span><div><b>Done for today</b><small>${ns?(ns===1?'1 session':ns+' sessions')+' · ':''}<span class="num" data-roll="xpleft" data-v="${nx-cx}">${(nx-cx).toLocaleString()}</span> XP to level ${lv+1}</small></div></div>`}
+  return`<div class="card dhero"><span class="dpup" aria-hidden="true">${pupSVG(petCfg(),{mini:true,still:true})}</span><div><b>Done for today</b><small>${ns?(ns===1?'1 session':ns+' sessions'):''}${gameOn()?`${ns?' · ':''}<span class="num" data-roll="xpleft" data-v="${nx-cx}">${(nx-cx).toLocaleString()}</span> XP to level ${lv+1}`:''}</small></div></div>`}
 /* Finish sheet (phase D): opens once, when a session is first marked done. XP is what this session added: the total
    now minus the total with this session left out, so it includes new bests, early and streak bonuses. Distance,
    minutes and effort that were not entered yet can be filled in here. */
 function finStart(date,k){if(!(k==='gym'||k==='run'||isSp(k)))return;const keep=S.logs[date],after=compute();let base=after;
   try{const c={...keep};delete c[k];S.logs[date]=c;base=compute()}finally{S.logs[date]=keep}
   S.ck=S.ck&&S.ck.st==='open'?{...S.ck,st:'row'}:S.ck;const xp=Math.max(0,after.total-base.total);haptic('success');
-  if(S.view!=='today'||S.date!==date){toast('Saved · +'+xp+' XP');return}
+  if(S.view!=='today'||S.date!==date){toast(gameOn()?'Saved · +'+xp+' XP':'Saved');return}
   S.fin={date,k,xp,lv0:base.level,anim:true}}
 function finHTML(date){const f=S.fin;if(!f||f.date!==date||!S.o)return'';
   const o=S.o,k=f.k,l=L(date),an=f.anim,lv=o.level,cx=o.total-lvlXP(lv),nxp=lvlXP(lv+1)-lvlXP(lv),pct=Math.max(3,Math.min(100,Math.round(100*cx/nxp)));
@@ -3188,7 +3196,7 @@ function finHTML(date){const f=S.fin;if(!f||f.date!==date||!S.o)return'';
   f.anim=false;
   return`<div class="finsheet${an?' anim':''}" role="dialog" aria-modal="true" aria-labelledby="fint"><div class="finp" tabindex="-1">
   <div class="finh"><span class="finpup" aria-hidden="true">${pupSVG(petCfg(),{mini:true,still:true})}</span><div><h2 id="fint">${esc(title)}</h2>${sub?`<small>${sub}</small>`:''}</div></div>
-  <div class="finxp"><b class="num">+${f.xp} XP</b><span>${lv>f.lv0?'Level '+lv+' reached':'Level '+lv}</span><div class="lvbar" role="img" aria-label="${(nxp-cx).toLocaleString()} XP to level ${lv+1}"><i style="width:${pct}%"></i></div><small>${(nxp-cx).toLocaleString()} XP to level ${lv+1}</small></div>
+  ${gameOn()?'':'<!--'}<div class="finxp"><b class="num">+${f.xp} XP</b><span>${lv>f.lv0?'Level '+lv+' reached':'Level '+lv}</span><div class="lvbar" role="img" aria-label="${(nxp-cx).toLocaleString()} XP to level ${lv+1}"><i style="width:${pct}%"></i></div><small>${(nxp-cx).toLocaleString()} XP to level ${lv+1}</small></div>${gameOn()?'':'-->'}
   ${body}
   <div class="row" style="margin-top:16px;flex-wrap:nowrap">${canCard()?`<button class="btn ghost" data-a="card" data-k="${esc(k)}">Share a card</button>`:''}<button class="btn acc" style="flex:1" data-a="finclose">Done</button></div></div></div>`}
 /* Evening, or once today is done: a read-only look at tomorrow. Tapping it opens tomorrow. */
@@ -3333,11 +3341,11 @@ app.addEventListener('click',e=>{
   if(a==='seg'){haptic('select');const l=M(date),v=+b.dataset.v;if(/^check\./.test(b.dataset.f))S.chkEdit=date;setPath(l,b.dataset.f,getPath(l,b.dataset.f)===v?null:v);touch(date);render();return}
   if(a==='sleep'){const l=M(date);l.check=l.check||{};const v=l.check.sleep==null?7:Math.min(12,Math.max(0,l.check.sleep+ +b.dataset.v));l.check.sleep=v;touch(date);render();return}
   if(a==='habit'){haptic('select');const l=M(date);l.habits=l.habits||{};l.habits[b.dataset.h]=!l.habits[b.dataset.h];touch(date);render();return}
-  if(a==='water'){haptic('select');const l=M(date),n=Math.max(0,Math.min(20,(l.water||0)+ +b.dataset.v));if(n===(l.water||0))return;l.water=n;l.habits=l.habits||{};l.habits.water=n>=goalB();touch(date);if(n===goalB()&&+b.dataset.v>0)toast(goalL()+' L reached · +10 XP');render();return}
-  if(a==='task'){const l=M(date);l.tasks=l.tasks||{};l.tasks[b.dataset.id]=!l.tasks[b.dataset.id];touch(date);if(l.tasks[b.dataset.id])toast('+20 XP');render();return}
+  if(a==='water'){haptic('select');const l=M(date),n=Math.max(0,Math.min(20,(l.water||0)+ +b.dataset.v));if(n===(l.water||0))return;l.water=n;l.habits=l.habits||{};l.habits.water=n>=goalB();touch(date);if(n===goalB()&&+b.dataset.v>0)toast(goalL()+' L reached'+(gameOn()?' · +10 XP':''));render();return}
+  if(a==='task'){const l=M(date);l.tasks=l.tasks||{};l.tasks[b.dataset.id]=!l.tasks[b.dataset.id];touch(date);if(l.tasks[b.dataset.id]&&gameOn())toast('+20 XP');render();return}
   if(a==='sel'){S.sel=b.dataset.d;render();return}
   if(a==='mon'){const [y,m]=S.month.split('-').map(Number);const d=new Date(y,m-1+ +b.dataset.v,1);S.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render();enter();return}
-  if(a==='desk'){const l=M(date);l.desk=l.desk||{};l.desk.done=!l.desk.done;if(l.desk.done)l.desk.ts=Date.now();touch(date);if(l.desk.done)toast('+20 XP');render();return}
+  if(a==='desk'){const l=M(date);l.desk=l.desk||{};l.desk.done=!l.desk.done;if(l.desk.done)l.desk.ts=Date.now();touch(date);if(l.desk.done&&gameOn())toast('+20 XP');render();return}
   if(a==='wadd'){S.wpick=!S.wpick;render();return}
   if(a==='wpick'){const p=b.dataset.p;S.wpick=false;if(!watch().some(w=>w.part===p))setWatch([...watch(),{part:p,since:today()}]);toast(partName(p)+' added. You’ll be asked about it each morning');render();return}
   if(a==='wdone'){const p=b.dataset.p;setWatch(watch().filter(w=>w.part!==p));toast('Glad it’s better. No more questions about it.');render();return}
@@ -3472,7 +3480,7 @@ function applyRuns(list){
     if(!r.done){r.done=true;r.src='apple';const t=Date.parse(x.startDate);r.ts=isNaN(t)?Date.now():t;if(runFor(d).boss)r.boss=true;fresh++}
     touch(d);
   });
-  if(fresh)toast(fresh>1?fresh+' runs synced · +'+80*fresh+' XP':'Run synced from Apple Health · +80 XP');
+  if(fresh)toast(fresh>1?fresh+' runs synced'+(gameOn()?' · +'+80*fresh+' XP':''):'Run synced from Apple Health'+(gameOn()?' · +80 XP':''));
 }
 // Sports from Apple Health (iPhone app): a tennis, padel… workout marks that day's planned sport done.
 function applySports(list){let fresh=0;const by={};
@@ -3580,7 +3588,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230122741';
+const RS_BUILD='20261230124916';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
