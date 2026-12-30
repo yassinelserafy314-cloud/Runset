@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230092554"></script>
-<script src="src/rs.js?v=20261230092554"></script>
-<script src="src/health.js?v=20261230092554"></script>
+<script src="vendor/supabase.js?v=20261230094423"></script>
+<script src="src/rs.js?v=20261230094423"></script>
+<script src="src/health.js?v=20261230094423"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1567,7 +1567,7 @@ function ckState(date){if(!ST('showCheck',true)||pauseOn(date))return'';
 function ckHTML(date){const st=ckState(date);if(!st)return'';
   if(st==='row')return'';
   const an=S.ck.anim;S.ck.anim=false;
-  return`<div class="cksheet${an?' anim':''}" role="dialog" aria-modal="true" aria-label="Morning check-in" data-a="ckclose"><div class="ckp" data-stop="1"><div class="grab"></div><div class="dhead"><h3>Morning check-in<small>10 seconds. It shapes today’s plan.</small></h3><button class="icon-btn" data-a="ckclose" aria-label="Close">×</button></div>${cCheck(date,true)}<button class="btn acc full" style="margin-top:12px" data-a="ckclose">${ckFull(date)?'Done':'Later'}</button></div></div>`}
+  return`<div class="cksheet${an?' anim':''}" role="dialog" aria-modal="true" aria-label="Morning check-in" data-a="ckclose"><div class="ckp" data-stop="1"><div class="grab"></div><div class="dhead"><h3>Morning check-in<small>10 seconds. It shapes today’s plan.</small></h3><button class="icon-btn" data-a="ckclose" aria-label="Close">×</button></div>${cCheck(date,true)}<button class="btn ${ckFull(date)?'acc':'ghost'} full" style="margin-top:12px" data-a="ckclose">${ckFull(date)?'Done':'Later'}</button></div></div>`}
 /* Low check-in without a watch score: the coach offers a lighter day (knowledge 2B). No AI call. */
 function ckNote(date,items){const l=L(date),c=l.check||{};if(pauseOn(date)||l.ckNo)return'';
   const hurt=watch().find(w=>+c[w.part]>=4);
@@ -1605,6 +1605,7 @@ function vToday(){
   const pz=!before&&pauseOn(date),weekNote=!before&&!pz&&weekCfg(w,date).note;
   const items=plan(date),l=L(date),mi=main(items),dn=mi.filter(p=>isDone(l,p.k)).length;
   const nextP=isToday?items.find(p=>!isDoneP(l,p)&&p.k!=='task'):null;S.nextK=nextP?nextP.k:null;
+  const firstOpen=items.find(p=>!isDoneP(l,p)&&p.k!=='task');S.limeK=isToday?S.nextK:(firstOpen?firstOpen.k:null);
   const allN=items.length,allDn=items.filter(p=>isDoneP(l,p)).length;
   if(isToday&&!pz){loadHealth(false);h+=doneHero(allN,allDn,mi.length);h+=rdyHTML(date,items);h+=ckNote(date,items);if(aiOn()||noPlan())h+=coachLine()}
   h+=`<div class="sec"><h2>${isToday?'Today’s plan':'Plan'}</h2>${mi.length?`<em>${dn} of ${mi.length} done</em>`:''}</div>`;
@@ -1614,12 +1615,11 @@ function vToday(){
   items.forEach(p=>{h+=p.k==='gym'?cGym(date,p.s,w):p.k==='run'?cRun(date):p.k==='task'?cTask(date,p.t):cSport(date,p.k)});
   const uo=dayOv(date);if(!before)sports().forEach(x=>{if(uo[x.id]!==false)return;const mv=mvOf(uo,x.id);
     h+=`<div class="card item off">${kr(x.id,'<span class="time">'+(mv?'Moved to '+esc(shortDay(mv)):'Cancelled')+'</span>')}<div class="head"><div><h3>No ${esc(x.name.toLowerCase())} today</h3><div class="mute">${mv?'Your session is on '+esc(shortDay(mv))+' instead.':'Doesn’t count against your week or streak.'}</div></div><button class="btn ghost sm" data-a="sundo" data-s="${esc(x.id)}" data-d="${date}">Undo</button></div></div>`});
-  if(!isToday)h+=progStrip(o,W,w,false);
   if(isToday){
     loadFriends(false); // keeps the Friends tab dot current: cheers, nudges and messages now live there
     if(todayPhase(hr,allN,allDn).tomorrow)h+=tomorrowRow(date)}
-  const dl=[ST('showCheck',true)&&!isToday&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean);
-  if(dl.length)h+=`<div class="sec"><h2>${isToday?'Also today':'Daily'}</h2><em>Bonus XP</em></div><div class="card daily">${dl.join('')}</div>`;
+  const dl=[ST('showCheck',true)&&date<today()&&cCheck(date),ST('showWater',true)&&cWater(date),ST('showHabits',true)&&cHabits(date),ST('showDesk',true)&&cDesk(date)].filter(Boolean);
+  if(dl.length)h+=`<div class="sec"><h2>Also ${isToday?'today':title==='Tomorrow'||title==='Yesterday'?title.toLowerCase():'on '+title}</h2><em>Bonus XP</em></div><div class="card daily">${dl.join('')}</div>`;
   if(isToday)h+=ckHTML(date);
   paint(h);
 }
@@ -1759,7 +1759,7 @@ function cGym(date,s,w){
     let n=0;Object.values(g.sets||{}).forEach(a=>a.forEach(x=>x&&x.done&&n++));
     return`<div class="card item done" data-k="gym">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${n} sets logged</div></div><button class="btn ghost sm" data-a="open" data-k="gym">View</button></div>${canCard()?'<button class="lnk shr" data-a="card" data-k="gym">Share a card</button>':''}</div>`;
   }
-  if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w,date).light?'lighter today (low recovery) · '+spareTxt(weekCfg(w,date).rir):weekCfg(w,date).deload?'lighter week':spareTxt(weekCfg(w,date).rir)}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn ${nx||date!==today()?'acc':'ghost'}" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
+  if(!open){const pv=S.open[date+'gympv'];return`<div class="card item ${nx?'next':''}">${kr('gym',tLabel('gym',date),nx)}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${exs.length} exercises · ${esc(sess.length||'50–55 min')} · ${weekCfg(w,date).light?'lighter today (low recovery) · '+spareTxt(weekCfg(w,date).rir):weekCfg(w,date).deload?'lighter week':spareTxt(weekCfg(w,date).rir)}</div></div></div>${focusBlk(sess)}${pv?gymPreview(date,s,w):''}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="pv" data-k="gym" aria-expanded="${pv?'true':'false'}">${pv?'Hide':'Preview'}</button><button class="btn ${S.limeK==='gym'?'acc':'ghost'}" style="flex:1" data-a="open" data-k="gym">Start session</button></div></div>`}
   let h=`<div class="card item">${kr('gym',tLabel('gym',date))}<div class="head"><div><h3>${esc(sess.name)}</h3><div class="mute">${spareTxt(weekCfg(w,date).rir)}${weekCfg(w,date).light?' · one set fewer today (low recovery)':weekCfg(w,date).deload?' · one set fewer this week':''}</div></div><button class="btn ghost sm" data-a="close" data-k="gym">Close</button></div>`;
   let tipOff=false;try{tipOff=!!localStorage.getItem('runset.tipRir')}catch(e){}
   if(!tipOff&&!(S.o&&S.o.n&&S.o.n.gym))h+=`<div class="tip"><b>First session?</b> End each set when you could still do about ${weekCfg(w,date).rir} more clean rep${weekCfg(w,date).rir==1?'':'s'}. Pick a weight that feels like that; the app remembers it. Tap <b>How to</b> on any exercise for a video.<button class="btn ghost sm" data-tip="rir">Got it</button></div>`;
@@ -1794,7 +1794,7 @@ function cRun(date){
   const desc=r.boss?esc(r.text):r.steady?`${r.min} min steady run${r.warm?' after a '+Math.round(r.warm/60)+' min brisk walk':''} · about ${Math.round(total/60)} min · easy pace`:`${r.reps} × (run ${mmss(r.run)}, walk ${mmss(r.walk)}) after a ${Math.round((r.warm||300)/60)} min brisk walk · about ${Math.round(total/60)} min · easy pace`;
   const title=r.boss?esc(r.title):r.steady?'Steady run':'Run / walk';
   const oth=plan(date).filter(q=>q.k!=='run'&&q.k!=='task').map(q=>itemName(q,date).split(' ·')[0]),solo=weekNoSolo(date),picked=solo&&runPick(date)===date;
-  const note=r.boss||!oth.length?'':r.short?`<p class="shortn"><b>Short run today</b> because you also have ${esc(oth[0])}. Next week still builds as planned.${solo?` Every run this week shares a day. <button class="lnk" data-a="runfull" data-d="${date}">Make this the full run this week</button>`:''}</p>`:picked?`<p class="shortn"><b>Full run</b> · your pick this week. <button class="lnk" data-a="runfull0" data-d="${date}">Undo</button></p>`:'';
+  const note=r.boss||!oth.length?'':r.short?`<p class="shortn"><b>Short run${date===today()?' today':''}</b> because you also have ${esc(oth[0])}. Next week still builds as planned.${solo?` Every run this week shares a day. <button class="lnk" data-a="runfull" data-d="${date}">Make this the full run this week</button>`:''}</p>`:picked?`<p class="shortn"><b>Full run</b> · your pick this week. <button class="lnk" data-a="runfull0" data-d="${date}">Undo</button></p>`:'';
   if(x.done&&!open)return`<div class="card item done" data-k="run">${kr('run',tLabel('run',date,' · outdoors'))}<div class="head"><div><h3>${title}</h3><div class="mute">${x.km?esc(x.km)+' km · ':''}${x.min?esc(x.min)+' min':''}${paceOf(x)?' · '+esc(paceOf(x)):''}${x.rpe?' · effort '+esc(x.rpe)+'/10':''}</div>${x.gps?routeSVG(x.gps):''}${x.ah?'<span class="srcl">Matched with Apple Health</span>':''}${x.rpe?'':'<div class="mute" style="font-size:var(--fs-fn);margin-top:6px">Tap Edit to add how hard it felt.</div>'}</div><button class="btn ghost sm" data-a="open" data-k="run">Edit</button></div>${canCard()?'<button class="lnk shr" data-a="card" data-k="run">Share a card</button>':''}</div>`;
   return`<div class="card item ${nx?'next':''}">${kr('run',tLabel('run',date,' · outdoors'),nx)}<h3>${title}</h3><p class="mute" style="margin:6px 0 12px">${desc}</p>${note}
   <div class="row" style="gap:8px;flex-wrap:wrap">${date===today()?'<button class="btn acc" data-a="track">Track run with map</button>':''}<button class="btn ${date===today()?'ghost':'acc'}" data-a="runtimer">Start interval timer</button></div>
@@ -1943,12 +1943,11 @@ function cRow(date,id){const sp=sportOf(id),r=rowPlan(sp),l=L(date),x=l[id]||{},
 function cSport(date,id){if(isRow(id))return cRow(date,id);
   const sp=sportOf(id),l=L(date),x=l[id]||{},open=S.open[date+id],nx=S.nextK===id,nm=esc(sp.name),dm=sp.min||60,fr=frOf(dayOv(date),id);
   if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${esc(x.min||dm)} min${x.rating?' · felt '+esc(x.rating)+'/5':''}${x.focus?' · '+esc(x.focus):''}</div></div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
-  const isT=date===today();
-  if(isT&&!open&&!x.done){const mo=S.smenu===date+id,lf=lateFix(date,id);
+  if(!open&&!x.done){const mo=S.smenu===date+id,lf=lateFix(date,id),lime=S.limeK===id;
     return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<div class="head"><div><h3>${nm}</h3><div class="mute">${esc(dm)} min${sp.place?' · '+esc(sp.place):''}</div></div>${lf.ok?`<button class="icon-btn more" data-a="smenu" data-k="${esc(id)}" aria-label="More for ${nm}" aria-expanded="${mo}">⋯</button>`:''}</div>
     ${mo&&lf.ok?`<div class="row smenu" style="margin-top:10px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(id)}" data-d="${date}">Cancelled</button><label class="btn ghost sm tmove" style="flex:1">Move day<input type="date" data-smove="${date}" data-s="${esc(id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>`:''}
-    <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="open" data-k="${esc(id)}">Details</button><button class="btn ${nx?'acc':'ghost'}" style="flex:1" data-a="done" data-k="${esc(id)}">Mark ${esc(sp.name.toLowerCase())} done</button></div>${fr?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`}
-  return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<div class="head"><div><h3>${nm}</h3>${sp.place?`<p class="mute" style="margin-top:2px">${esc(sp.place)}</p>`:''}</div>${isT&&!x.done?`<button class="btn ghost sm" data-a="close" data-k="${esc(id)}">Close</button>`:''}</div>
+    <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="open" data-k="${esc(id)}">Details</button><button class="btn ${lime?'acc':'ghost'}" style="flex:1" data-a="done" data-k="${esc(id)}">Mark ${esc(sp.name.toLowerCase())} done</button></div>${!lf.ok?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">${esc(lf.why)}</p>`:lf.late?'<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Missed it? You can fix one past day a week, until the end of the next day.</p>':lf.free?'<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">A plan change put this here, so fixing it never costs your streak.</p>':''}${fr?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`}
+  return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<div class="head"><div><h3>${nm}</h3>${sp.place?`<p class="mute" style="margin-top:2px">${esc(sp.place)}</p>`:''}</div>${!x.done?`<button class="btn ghost sm" data-a="close" data-k="${esc(id)}">Close</button>`:''}</div>
   <div class="q"><span>Minutes</span><input aria-label="Minutes" inputmode="numeric" data-in="${esc(id)}.min" value="${esc(x.min??dm)}"></div>
   <div class="q"><span>How it went</span><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${x.rating==v?'on':''}" data-a="seg" data-f="${esc(id)}.rating" data-v="${v}">${v}</button>`).join('')}</div></div>
   <div class="q"><span>Worked on</span><input aria-label="Worked on" data-in="${esc(id)}.focus" value="${esc(x.focus??'')}" placeholder="What you practised"></div>
@@ -1984,7 +1983,7 @@ function cCheck(date,raw){
   const sl=ws?(+ws.sleep_hours).toFixed(1):c.sleep;
   const full=ckFull(date);
   if(full)return`<details class="card chkin" ${S.chkEdit===date?'open':''}><summary><div class="dhead"><h3>Checked in ✓<small>${[sl!=null&&sl!==''?sl+' h sleep':'',c.energy!=null?'energy '+c.energy:'',c.sore!=null?'soreness '+c.sore:'',...W.map(w=>c[w.part]!=null?partName(w.part).toLowerCase()+' '+c[w.part]:'')].filter(Boolean).join(' · ')}</small></h3><span class="lnk">Edit</span></div></summary>${body}</details>`;
-  return`<div class="card"><div class="dhead"><h3>Morning check-in<small>10 seconds. It shapes today’s plan.</small></h3></div>${body}</div>`;
+  return`<div class="card"><div class="dhead"><h3>Morning check-in<small>${date<today()?'How you felt that morning.':'10 seconds. It shapes today’s plan.'}</small></h3></div>${body}</div>`;
 }
 function cHabits(date){
   const h=L(date).habits||{};
@@ -3441,7 +3440,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230092554';
+const RS_BUILD='20261230094423';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

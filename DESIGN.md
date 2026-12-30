@@ -18,10 +18,13 @@ Sources and reasoning: the UI and UX plan doc (Claude Docs, "Runset UI and UX au
 - The background track is `--soft`. Progress runs clockwise from the start of the top straight, in the zone colour, always paired with the zone word.
 - A number appears inside only when it is real (Whoop recovery). Check-in states fill the whole track in the state colour and show a word (Good, OK, Easy, Gentle). Before a check-in, the track itself is the Check in button.
 
-## Today
+## Today (and every other day)
+
+Every day uses the same layout. The readiness track, the done-for-today hero and the tomorrow row are today-only. On past days the check-in shows as a form under "Also" (to fill in or fix); future days have no check-in.
 
 - Order never changes with the time of day, only content: done-for-today hero (once everything planned is done, tasks included), readiness track, safety notes from the coach, the unread coach update (when the coach is on), plan (with any cancelled or moved cards), tomorrow row (after 17:00 or once today is done), Also today.
-- Lime only on the next session's main button; other sessions' buttons are grey until they are next. (Run cards keep their own buttons until phase D.)
+- Lime only on one session's main button: the next session today, the first unfinished one on other days. (Run cards keep their own buttons until phase D.)
+- The morning check-in sheet opens by itself once a day (Yassin: without it people don't check in); its Later button is grey.
 - On a collapsed sport card, rare actions (Cancelled, Move day) sit behind the ⋯ button and the form opens behind Details; the open form keeps them inline. The rowing card and run card get the same treatment in phase D.
 - Streak lives in the top-bar chip with the level: the session streak, or the week streak when that is zero, shown only once streak data has loaded and hidden when both are zero. Freezes show with the session streak in Progress.
 - Cheers, nudges and messages live on the Friends tab (its dot shows them), not on Today.

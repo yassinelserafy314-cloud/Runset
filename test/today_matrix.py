@@ -24,6 +24,8 @@ STATES = {
     'two_one_done':  dict(when='2026-12-31T19:00:00+02:00', today='2026-12-31', check={'energy': 4, 'sore': 2}, log={'run': {'done': True, 'km': 3.2, 'min': 22}}),
     'coach_on':      dict(when='2026-12-30T10:30:00+02:00', ai=True, dec=DEC),
     'menu_open':     dict(when='2026-12-30T10:30:00+02:00', check={'energy': 4, 'sore': 2}, menu=True),
+    'yesterday':     dict(when='2026-12-31T10:30:00+02:00', today='2026-12-31', go=-1, logday='2026-12-30'),
+    'tomorrow':      dict(when='2026-12-30T10:30:00+02:00', check={'energy': 4, 'sore': 2}, go=1),
     'paused':        dict(when='2026-12-30T10:30:00+02:00', pause={'from': '2026-12-29', 'to': '2027-01-03', 'kind': 'sick'}),
 }
 only = sys.argv[1:] or list(STATES)
@@ -58,6 +60,8 @@ with sync_playwright() as p:
             pg.route(re.compile(r'^https?://(?!localhost)'), lambda r: r.abort())
             pg.unroute(SB + '/**'); pg.route(SB + '/**', hh)
             pg.goto('http://localhost:8765/index.html#today'); settle(pg)
+            if st.get('go'):
+                pg.click('[data-a=day][data-v="%d"]' % st['go']); pg.wait_for_timeout(500)
             if st.get('menu'):
                 q = pg.query_selector('[data-a=smenu]')
                 if q: q.click(); pg.wait_for_timeout(300)
