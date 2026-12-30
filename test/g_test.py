@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.click('[data-fx=feedmore]'); pg.wait_for_timeout(400)
     if n() != 20: errors.append('second Show more gave %d, not 20' % n())
     if pg.query_selector('[data-fx=feedmore]'): errors.append('Show more still there at the end')
-    if 'last two weeks' not in pg.inner_text('.feed').lower() + pg.inner_text('#app').lower(): errors.append('no end-of-feed line')
+    if 'from the last two weeks' not in pg.inner_text('.feed').lower() + pg.inner_text('#app').lower(): errors.append('no end-of-feed line')
     # game elements off
     pg.evaluate("location.hash='#settings-profile'"); pg.wait_for_timeout(800)
     pg.click('[data-a=stog][data-k=game]'); pg.wait_for_timeout(600)
@@ -45,11 +45,12 @@ with sync_playwright() as p:
     else: errors.append('no tennis to mark done')
     if pg.query_selector('.sheet'): errors.append('new gear pop-up with game elements off')
     # sign-up preview
-    pg2 = b.new_page(viewport={'width': 390, 'height': 700})
+    pg2 = b.new_page(viewport={'width': 390, 'height': 844})
     pg2.add_init_script("try{localStorage.setItem('rs_intro','1')}catch(e){}")
     pg2.route(SB + '/**', handle); pg2.goto('http://localhost:8765/index.html'); pg2.wait_for_timeout(1500)
     if pg2.query_selector('#rsAuth [data-m=up]'): pg2.click('#rsAuth [data-m=up]'); pg2.wait_for_timeout(300)
-    if not pg2.query_selector('#rsAuth .pv'): errors.append('no Today preview on sign-up')
+    if not (pg2.query_selector('#rsAuth .pv') and pg2.is_visible('#rsAuth .pv')): errors.append('no Today preview on sign-up')
+    if not pg2.evaluate("document.querySelector('#rsAuth .go').getBoundingClientRect().bottom<=innerHeight"): errors.append('Create account below the fold on a 390x844 phone')
     go = pg2.query_selector('#rsAuth .go'); pg2.evaluate("document.querySelector('#rsAuth').scrollTop=9999"); pg2.wait_for_timeout(200)
     if not go.is_visible(): errors.append('Create account not reachable on a short screen')
     pg2.screenshot(path='/tmp/ux/G_signup.png', full_page=False)

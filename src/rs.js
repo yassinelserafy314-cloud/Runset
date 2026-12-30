@@ -77,6 +77,7 @@ const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:c
 #rsAuth .pvc{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft,#eceee6)}
 #rsAuth .pvc b{display:block;font-size:var(--fs-sub,0.9375rem)}#rsAuth .pvc small{color:var(--mute,#62635b);font-size:var(--fs-cap,.75rem)}
 #rsAuth .pvc i{font-style:normal;font-weight:700;font-size:var(--fs-cap,.75rem);padding:8px 12px;border-radius:999px;background:var(--lime,#c8ee27);color:#111;white-space:nowrap}
+@media (max-height:760px){#rsAuth .pvc{display:none}#rsAuth .pv{padding:10px 14px}}@media (max-height:700px){#rsAuth .pv{display:none}}
 #rsAuth input{font:inherit;font-size:var(--fs-body,1.0625rem);color:inherit;border:0;border-radius:14px;padding:14px;background:rgba(118,118,128,.12);width:100%;box-sizing:border-box}
 #rsAuth button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px;cursor:pointer}
 #rsAuth .go{background:#c8ee27;color:#0e0f0c;min-height:50px}
