@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230120727"></script>
-<script src="src/rs.js?v=20261230120727"></script>
-<script src="src/health.js?v=20261230120727"></script>
+<script src="vendor/supabase.js?v=20261230122741"></script>
+<script src="src/rs.js?v=20261230122741"></script>
+<script src="src/health.js?v=20261230122741"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2325,7 +2325,7 @@ function vProgress(){
   h+=`<div class="sec"><h2>Last 7 days</h2></div><div class="stats2"><div><div class="num">${wd.length?(wd.reduce((a,b)=>a+b,0)/wd.length*bottleL()).toFixed(1):'–'}</div><span>Avg water (L), days logged</span></div><div><div class="num">${avg('sleep')}</div><span>Avg sleep (h)</span></div><div><div class="num">${avg('energy')}</div><span>Avg energy /5</span></div>${watch().map(w=>`<div><div class="num">${avg(w.part)}</div><span>Avg ${esc(partName(w.part).toLowerCase())} pain /5</span></div>`).join('')}</div>`;
   h+=`<p class="mute" style="font-size:var(--fs-fn);margin:12px 2px 0">${tot} sessions in total · ${o.total.toLocaleString()} XP</p>`;
     }
-    paint(h.replace(/<div class="sec"><h2>(Strength|Runs|Consistency)<\/h2>/,'<div class="sec" style="margin-top:6px"><h2 class="vh">$1</h2>'));return}
+    paint(h.replace(/<div class="sec"><h2>(Strength|Runs|Consistency|Goals|Muscles this week)<\/h2>/,'<div class="sec" style="margin-top:6px"><h2 class="vh">$1</h2>'));return}
   h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false,'#you');
   const pl=progLines(o,c);if(pl.length)h+=`<div class="card plain"><small>In short</small><ul>${pl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   const tot=o.n.gym+o.n.run+o.n.sport;
@@ -2355,7 +2355,7 @@ function vSettings(){
     if(sd==='pause'){h+=pauseHTML();
   }
     else if(sd==='training'){  h+=`<div class="sec"><h2>Session times</h2></div><div class="card">${[['run','Run'],['gym','Gym'],...sports().map(x=>[x.id,x.name])].map(([k,n])=>`<div class="srow"><div><b>${esc(n)}</b><small>Usual start time</small></div><input type="time" data-dt="${esc(k)}" value="${esc(baseT(k).v)}" aria-label="${esc(n)} usual time"></div>`).join('')}<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">To move just one day, tap the time on that day’s card.</p></div>`;
-  h+=`<div class="sec"><h2>Sports</h2><a href="#build">Edit</a></div><div class="card">${sports().length?sports().map(x=>`<div class="srow"><div><b>${esc((x.emoji||'')+' '+x.name)}</b><small>${(x.days||[]).length?(x.days||[]).map(i=>DOW[i].slice(0,3)).join(', '):'No usual days'}</small></div></div>`).join(''):'<p class="mute">No sports yet.</p>'}<a class="btn ghost sm full" style="margin-top:10px" href="#build">Add or edit sports</a></div>`;
+  h+=`<div class="sec"><h2>Sports</h2><a href="#build-sports">Edit</a></div><div class="card">${sports().length?sports().map(x=>`<div class="srow"><div><b>${esc((x.emoji||'')+' '+x.name)}</b><small>${(x.days||[]).length?(x.days||[]).map(i=>DOW[i].slice(0,3)).join(', '):'No usual days'}</small></div></div>`).join(''):'<p class="mute">No sports yet.</p>'}<a class="btn ghost sm full" style="margin-top:10px" href="#build-sports">Add or edit sports</a></div>`;
   h+=`<div class="sec"><h2>Program</h2></div><div class="card"><div class="srow"><div><b>Block ${esc(c.block)}</b><small>Started ${pd(c.start).getDate()} ${MON[pd(c.start).getMonth()]} · ${c.weeks.length} weeks</small></div></div><a class="btn ghost sm full" style="margin-top:8px" href="#build">Edit program</a></div>`;
   h+=`<div class="sec"><h2>My weights</h2></div><div class="card"><div class="srow"><div><b>Default unit</b><small>Change one exercise by tapping kg or lb on its sets</small></div><div class="seg">${['kg','lb'].map(u=>`<button class="${(S.set&&S.set.lb?'lb':'kg')===u?'on':''}" data-a="unitdef" data-v="${u}">${u}</button>`).join('')}</div></div><p class="mute" style="font-size:var(--fs-fn);margin:0 0 6px">The weights you actually have, so the next weight is always one you can pick up. Separate with commas. Leave empty to use standard steps.</p>${[['db','Dumbbells (kg)','e.g. 5, 10, 12.5, 15, 17.5, 20'],['kb','Kettlebells (kg)','e.g. 8, 12, 16'],['bb','Barbell loads (kg)','leave empty for 2.5 kg steps']].map(([k,n,ph])=>`<div class="srow"><div><b>${n}</b></div><input type="text" inputmode="decimal" data-wt="${k}" value="${esc((((S.set&&S.set.weights)||{})[k]||[]).join(', '))}" placeholder="${ph}" aria-label="${n}"></div>`).join('')}</div>`;
   h+=`<div class="sec"><h2>Session timer</h2></div><div class="card">${tog('sound',true,'Sounds','Timer beeps and pup sounds')}${tog('awake',true,'Keep screen on','While a timer is running')}</div>`;
@@ -2528,9 +2528,9 @@ function bdSet(path,raw,lim,txt){const c=S.bd,parts=path.split('.');let key=part
 }
 async function bdSave(){
   const c=S.bd;
-  for(const [k,x] of Object.entries(c.sessions)){if(estMin(x)>180){toast((x.name||'A session')+' is over 3 hours. Shorten it to save.');return}
+  for(const [k,x] of Object.entries(c.sessions)){if(estMin(x)>180){toast((x.name||'A session')+' is over 3 hours. Shorten it to save.');S.bdStep='gym';S.bdOpen=k;render();return}
     if(!x.name)x.name='Session '+k;if(!x.short)x.short=x.name.slice(0,14)}
-  for(let i=0;i<c.runs.length;i++)if(runTotal(c.runs[i])>240){toast('Week '+(i+1)+' run is over 4 hours.');return}
+  for(let i=0;i<c.runs.length;i++)if(runTotal(c.runs[i])>240){toast('Week '+(i+1)+' run is over 4 hours.');S.bdStep='runs';S.bdRunWk=i;render();return}
   c.sports=c.sports.filter(x=>x.name);c.sports.forEach(x=>{if(!x.emoji)x.emoji='🏅';if(x.kind==='row'){const r=x.row=rowPlan(x);if(r.unit==='m'&&r.on<100)r.on=100;if(r.unit!=='m'&&r.on>90)r.on=90;x.min=rowMin(r)}});
   delete c.tennisDays;if(c.times)delete c.times.tennis;
   try{await S.db.doc('config/program').set(c);S.cfg=clone(c);S.bdDirty=false;S.bd=null;S.bdOpen=null;S.bdPick=null;toast('Program saved');location.hash=S.bdFrom||'#week'}
@@ -2622,7 +2622,7 @@ function cleanShared(p){p=p&&typeof p==='object'?p:{};const str=(v,n)=>typeof v=
 function friendPet(p,lv){p=p||{};const breed=BREEDS[p.breed]?p.breed:'golden';return{name:p.name||'Pup',breed,coat:coatOf(breed,p.coat).key,equip:(()=>{const e=p.equip&&typeof p.equip==='object'?p.equip:{neck:'collar'},o={};Object.keys(e).forEach(k=>{if(typeof e[k]==='string'&&Object.prototype.hasOwnProperty.call(ACC,e[k]))o[k]=e[k]});return o})(),stage:stageOf(lv||1)}}
 const unreadCount=()=>FR.threads.reduce((a,t)=>a+(t.unread||0),0);
 const unreadOf=id=>{const t=FR.threads.find(x=>x.friend===id);return t&&t.unread||0};
-document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.keep;if(k)S[k]=e.target.open},true);
+document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.fold;if(k)S[k]=e.target.open},true);
 const nameOf=id=>{if(id===myId())return'You';const r=(FR.board||[]).find(x=>x.user_id===id);return r?(r.name||'A friend'):'A friend'};
 const rowOf=id=>(FR.board||[]).find(x=>x.user_id===id);
 function ago2(t){const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'}
@@ -2707,7 +2707,7 @@ function vFriends(){
   const rows=[...FR.board].map(r=>{const fresh=r.week_start===weekStartOf(today());return{...r,done:fresh?r.week_done:0,planned:fresh?r.week_planned:0}})
     .sort((a,b)=>(b.planned?b.done/b.planned:0)-(a.planned?a.done/a.planned:0)||b.done-a.done||b.xp-a.xp);
   h+=`<div class="sec"><h2>This week</h2><em>${rows.length} ${rows.length===1?'person':'people'}</em></div><div class="card"><ul class="fb">${rows.map((r,i)=>{const pct=r.planned?Math.min(1,r.done/r.planned):0,id=r.user_id;
-    return`<li class="${r.is_me?'me':''}"><span class="rk">${i+1}</span><span class="fav">${pupSVG(friendPet(r.pet,r.level),{mini:true,still:true})}</span><div class="fm">${r.is_me?'<b>You</b>':`<a class="fname" href="#chat-${id}" aria-label="Chat with ${esc(r.name||'Friend')}"><b>${esc(r.name||'Friend')}</b>${unreadOf(id)?`<span class="ub">${unreadOf(id)}</span>`:''}</a>`}<small>Level ${r.level}${r.streak?' · '+r.streak+'-week streak':''}${r.planned?` · ${r.done} of ${r.planned} sessions`:''}</small>${r.planned?`<div class="fbar"><i style="width:${(pct*100).toFixed(0)}%"></i></div>`:''}${r.last_session&&!r.is_me?`<small>Last: ${esc(r.last_session.text)}</small>`:''}
+    return`<li class="${r.is_me?'me':''}"><span class="rk">${i+1}</span><span class="fav">${pupSVG(friendPet(r.pet,r.level),{mini:true,still:true})}</span><div class="fm">${r.is_me?'<b>You</b>':`<a class="fname" href="#chat-${id}" aria-label="Chat with ${esc(r.name||'Friend')}"><b>${esc(r.name||'Friend')}</b>${unreadOf(id)?`<span class="ub">${unreadOf(id)}</span>`:''}</a>`}<small>Level ${r.level}${r.streak?' · '+r.streak+'-week streak':''}${r.planned?` · ${r.done} of ${r.planned} sessions`:''}</small>${r.planned?`<div class="fbar"><i style="width:${(pct*100).toFixed(0)}%"></i></div>`:''}${r.last_session&&!r.is_me?`<small>Last: ${esc(r.last_session.text)}</small>`:''}${r.prs&&r.prs.length&&!r.is_me?`<small>Best: ${esc(r.prs[0].text)}</small>`:''}
       ${r.is_me?'':`<div class="facts"><button class="cheerbtn ${FR.sent[id+'cheer']?'on':''}" data-fx="cheer" data-id="${id}" aria-label="Cheer ${esc(r.name)}">👏<small>Cheer</small></button><button class="cheerbtn more" data-fx="fmenu" data-id="${id}" aria-expanded="${S.fmenu===id}" aria-label="More for ${esc(r.name)}">⋯</button></div>
       ${S.fmenu===id?`<div class="facts fmenu"><a class="cheerbtn" href="#chat-${id}">💬<small>Chat</small></a><button class="cheerbtn ${FR.sent[id+'nudge']?'on':''}" data-fx="nudge" data-id="${id}" aria-label="Nudge ${esc(r.name)}">👋<small>Nudge</small></button><button class="cheerbtn" data-fx="team" data-id="${id}" data-n="${esc(r.name)}" aria-label="Start a group streak with ${esc(r.name)}">🔥<small>Group streak</small></button>${(r.sessions||[]).length?`<button class="cheerbtn" data-fx="ask" data-id="${id}" aria-label="Ask ${esc(r.name)} for a workout">📋<small>Ask workout</small></button>`:''}</div>`:''}`}</div></li>
     ${S.ask===id?`<li><div class="fm"><small>Ask ${esc(r.name)} for a copy of:</small><div class="pills sm" style="margin-top:6px">${r.sessions.map(s=>`<button class="pill" data-fx="askgo" data-id="${id}" data-k="${esc(s.key)}" data-n="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div></div></li>`:''}`}).join('')}</ul>
@@ -2720,15 +2720,15 @@ function vFriends(){
   h+=FR.tab==='chats'?chatsHTML():feedHTML();
   // invite + sharing
   h+=`<div class="sec"><h2>Invite</h2></div><div class="card">${FR.invite?`<p class="mute" style="font-size:var(--fs-sub);margin-bottom:10px">Anyone who signs in with this link becomes your friend.</p><div class="invite"><input readonly value="${esc(inviteURL())}" aria-label="Invite link"><button class="btn sm" data-fx="shareinv">Share</button></div>`:`<button class="btn full" data-fx="mkinv">Create invite link</button>`}</div>`;
-  h+=`<details class="card" style="margin-top:16px" ${S.frSee?'open':''} data-keep="frSee"><summary>What friends see</summary><div class="srow"><div><b>Always</b><small>Pup, level, streak, sessions, and posts like “finished a gym session”</small></div></div>
+  h+=`<details class="card" style="margin-top:16px" ${S.frSee?'open':''} data-fold="frSee"><summary>What friends see</summary><div class="srow"><div><b>Always</b><small>Pup, level, streak, sessions, and posts like “finished a gym session”</small></div></div>
     <div class="srow"><div><b>Session names</b><small>Show “Upper + posture” instead of just “Gym”</small></div><button class="tog ${FR.share.names?'on':''}" data-fx="sh" data-k="names" role="switch" aria-checked="${!!FR.share.names}" aria-label="Share session names"></button></div>
     <div class="srow"><div><b>Personal records</b><small>Your best lifts</small></div><button class="tog ${FR.share.prs?'on':''}" data-fx="sh" data-k="prs" role="switch" aria-checked="${!!FR.share.prs}" aria-label="Share personal records"></button></div>
     <div class="srow"><div><b>Session details</b><small>Distances, times and sets in your posts</small></div><button class="tog ${FR.share.details?'on':''}" data-fx="sh" data-k="details" role="switch" aria-checked="${!!FR.share.details}" aria-label="Share session details"></button></div>
 
     <p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Check-ins (sleep, energy, pain) are never shared. Chats are only between the two of you.</p></details>`;
   const fr=rows.filter(r=>!r.is_me);
-  if(fr.length)h+=`<details class="card" style="margin-top:16px" ${S.frMan?'open':''} data-keep="frMan"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><span><button class="lnk" data-fx="report" data-id="${r.user_id}">Report</button> <button class="lnk" data-fx="block" data-id="${r.user_id}">Block</button> <button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></span></div>`).join('')}</details>`;
-  if((FR.blocked||[]).length)h+=`<details class="card" style="margin-top:12px" ${S.frBlk?'open':''} data-keep="frBlk"><summary>Blocked (${FR.blocked.length})</summary>${FR.blocked.map(b=>`<div class="req"><b>${esc(b.blocked_name||'Someone')}</b><button class="lnk" data-fx="unblock" data-id="${esc(b.blocked)}">Unblock</button></div>`).join('')}</details>`;
+  if(fr.length)h+=`<details class="card" style="margin-top:16px" ${S.frMan?'open':''} data-fold="frMan"><summary>Manage friends</summary>${fr.map(r=>`<div class="req"><b>${esc(r.name||'Friend')}</b><span><button class="lnk" data-fx="report" data-id="${r.user_id}">Report</button> <button class="lnk" data-fx="block" data-id="${r.user_id}">Block</button> <button class="lnk" style="color:var(--red)" data-fx="unfriend" data-id="${r.user_id}">Remove</button></span></div>`).join('')}</details>`;
+  if((FR.blocked||[]).length)h+=`<details class="card" style="margin-top:12px" ${S.frBlk?'open':''} data-fold="frBlk"><summary>Blocked (${FR.blocked.length})</summary>${FR.blocked.map(b=>`<div class="req"><b>${esc(b.blocked_name||'Someone')}</b><button class="lnk" data-fx="unblock" data-id="${esc(b.blocked)}">Unblock</button></div>`).join('')}</details>`;
   paint(h);
 }
 
@@ -2984,7 +2984,7 @@ async function sendAI(t){t=t.trim();if(!t||AI.busy)return;AI.msgs=AI.msgs||[];AI
   catch(e){AI.msgs.push({role:'assistant',content:'⚠️ '+e.message})}
   AI.busy=false;if(S.view==='coach')vCoach()}
 document.addEventListener('focusin',e=>{if(e.target.id==='aitxt')document.body.classList.add('typing')});
-document.addEventListener('focusout',e=>{if(e.target.id==='aitxt')document.body.classList.remove('typing')});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#aif'))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#aif')))document.body.classList.remove('typing')},250)});
 document.addEventListener('submit',e=>{if(e.target.id!=='aif')return;e.preventDefault();const ta=document.getElementById('aitxt');const v=ta.value;ta.value='';sendAI(v)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(b)sendAI(b.dataset.aq)});
 document.addEventListener('keydown',e=>{if(e.target.id==='aitxt'&&e.key==='Enter'&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();document.getElementById('aif').requestSubmit()}});
@@ -3424,7 +3424,7 @@ document.getElementById('timer').addEventListener('click',e=>{const b=e.target.c
 
 /* ---------- routing ---------- */
 const SCR={};
-function route(){S.chkEdit=null;const prevV=S.view;if(prevV)SCR[prevV]=window.scrollY;let v=(location.hash||'#today').slice(1);S.pd=null;if(v.startsWith('progress-')){S.pd=v.slice(9);v='progress'}S.sd=null;if(v.startsWith('settings-')){S.sd=v.slice(9);v='settings'}S.view=['week','progress','settings','pup','build','friends','coach','intake','you'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='build'&&prevV!=='build'){S.bdStep=null;S.bdRunWk=null}if(S.view==='build'&&prevV!=='build')S.bdFrom=['today','week','settings','progress','pup','friends','you'].includes(prevV)?'#'+prevV:'#week';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',S.view==='chat'||S.view==='intake');document.body.classList.toggle('coachtab',S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
+function route(){S.chkEdit=null;const prevV=S.view;if(prevV)SCR[prevV]=window.scrollY;let v=(location.hash||'#today').slice(1);S.pd=null;if(v.startsWith('progress-')){S.pd=v.slice(9);v='progress'}S.sd=null;if(v.startsWith('settings-')){S.sd=v.slice(9);v='settings'}let bst=null;if(v.startsWith('build-')){bst=v.slice(6);v='build'}S.view=['week','progress','settings','pup','build','friends','coach','intake','you'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='build'&&(prevV!=='build'||bst)){S.bdStep=bst;S.bdRunWk=null}if(S.view==='build'&&prevV!=='build')S.bdFrom=['today','week','settings','progress','pup','friends','you'].includes(prevV)?'#'+prevV:'#week';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',S.view==='chat'||S.view==='intake');document.body.classList.toggle('coachtab',S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
   document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='intake'?'today':['pup','progress','settings'].includes(S.view)?'you':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();
   /* going back to a screen returns to where you were on it */
   const y=S.view!=='chat'&&S.view!=='coach'&&S.view!==prevV?SCR[S.view]:0;window.scrollTo(0,y||0);if(y)requestAnimationFrame(()=>window.scrollTo(0,y))}
@@ -3580,7 +3580,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230120727';
+const RS_BUILD='20261230122741';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
@@ -3653,7 +3653,7 @@ new MutationObserver(async()=>{const bt=document.getElementById('whoopbtn');if(!
   try{const r=await RS.sb.rpc('whoop_status');const w=r.data&&r.data[0];if(w&&w.connected){bt.dataset.on='1';bt.textContent='Connected ✓';document.getElementById('whooprow2').style.display='';
     document.getElementById('whoopst').textContent=w.last_error?'Last sync had a problem: '+w.last_error.slice(0,80):w.last_sync?'Last synced '+new Date(w.last_sync).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'Connected, first sync pending'}}catch(x){}
 }).observe(document.getElementById('app'),{childList:true});
-(function(){const q=new URLSearchParams(location.search),w=q.get('whoop');if(!w)return;history.replaceState(null,'',location.pathname+location.hash);
+(function(){const q=new URLSearchParams(location.search),w=q.get('whoop');if(!w)return;history.replaceState(null,'',location.pathname+(location.hash==='#settings'?'#settings-connections':location.hash));window.dispatchEvent(new HashChangeEvent('hashchange')); // Whoop returns to #settings; its row now lives under Connections
   const show=m=>setTimeout(()=>toast(m,{ms:3500}),1200);
   const M={connected:'Whoop connected. Recovery shows on Today.',cancelled:'Whoop connection cancelled.',expired:'That Whoop link expired. Try Connect again.',error:'Whoop connection failed. Try again.',mismatch:'That Whoop link was started from a different Runset account, so it wasn’t connected.'};
   if(w==='confirm'){const c=q.get('c')||'';if(!/^[A-Za-z0-9]{16,64}$/.test(c))return show(M.error);

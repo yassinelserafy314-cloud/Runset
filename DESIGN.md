@@ -134,7 +134,7 @@ Sports and runs ask "Effort" with four buttons: Easy, Medium, Hard, Max (two row
 - You is a hub: the pup with level and XP, then rows for Progress, Pup and gear, Settings. Those screens have "‹ You" above the title. Settings left the top bar.
 - The top bar holds the Runset mark and the level chip only.
 - The program builder stays under Plan ("Edit program"); its step flow comes in phase F.
-- Friend chats and the first-run intake still hide the tab bar; they are pushed screens, not tabs.
+- Friend chats and the plan questions hide the tab bar; they are pushed screens with their own back or close button.
 
 ## Other screens (phase F)
 - Progress: "In short", this week against last week, one chart (sessions per week), then rows that open Goals, Muscles, Strength, Runs, Consistency and More stats (#progress-<name>, "‹ Progress").
