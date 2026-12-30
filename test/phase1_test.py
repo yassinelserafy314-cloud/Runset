@@ -45,6 +45,8 @@ with sync_playwright() as p:
     res['fin_sheet']=pg.evaluate("(document.querySelector('.finsheet h2')||{}).textContent||''")
     res['fin_sets']=pg.evaluate("(document.querySelector('.finst b')||{}).textContent||''")
     res['share_link']=bool(pg.query_selector('.finsheet [data-a=card][data-k=gym]'))
+    if res['fin_sheet']!='Session done': errs.append('no finish sheet after Finish session')
+    if not res['share_link']: errs.append('finish sheet has no share button')
     pg.screenshot(path=OUT+'/gym_done.png',clip={'x':0,'y':0,'width':390,'height':700})
     # share card -> fallback sheet (no navigator.share files in headless)
     pg.click('.finsheet [data-a=card][data-k=gym]');pg.wait_for_timeout(2500)

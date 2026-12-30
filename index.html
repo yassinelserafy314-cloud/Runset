@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230103005"></script>
-<script src="src/rs.js?v=20261230103005"></script>
-<script src="src/health.js?v=20261230103005"></script>
+<script src="vendor/supabase.js?v=20261230105807"></script>
+<script src="src/rs.js?v=20261230105807"></script>
+<script src="src/health.js?v=20261230105807"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1527,6 +1527,7 @@ function morphNode(el,nw){if(el.nodeType!==1){if(el.nodeValue!==nw.nodeValue)el.
   morphKids(el,nw);
   if(tag==='SELECT'){const so=nw.querySelector('option[selected]');el.value=so?so.value:(el.options[0]&&el.options[0].value)||''}}
 function render(){fabUpdate();
+  if(S.fin&&(S.view!=='today'||S.date!==S.fin.date))S.fin=null;
   S.o=compute();
   checkUnlocks();
   if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
@@ -1658,6 +1659,7 @@ function vClose(){const o=document.getElementById('vsheet');if(o)o.remove();docu
 function vKey(e){if(e.key==='Escape')vClose()}
 /* Escape closes the morning check-in and the new-gear sheet, like their close buttons (keyboards, iPad).
    The buddy-naming sheet and the coach and terms questions need an answer, so Escape leaves those open. */
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&t.tagName!=='BUTTON'){e.preventDefault();t.click()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||document.getElementById('vsheet')||gateOpen())return;
   const c=app.querySelector('.finsheet [data-a=finclose]')||app.querySelector('.cksheet[data-a=ckclose]')||app.querySelector('.sheet [data-a=shclose]');if(c){e.preventDefault();c.click()}});
 const WUV=[[/pull.?apart/i,'54d4TFnM2Z8'],[/wall slide/i,'W_p73Vqhs-8'],[/open book/i,'917w2gqZwZQ'],[/greatest stretch/i,'-CiWQ2IvY34'],[/bodyweight squat|air squat/i,'ZLJBfYF_oO0']];
@@ -1825,7 +1827,7 @@ function cRun(date){
   return`<div class="card item ${nx?'next':''}">${kr('run',tLabel('run',date,' · outdoors'),nx)}<div class="head"><div><h3>${title}</h3></div>${!x.done?'<button class="btn ghost sm" data-a="close" data-k="run">Close</button>':''}</div><p class="mute" style="margin:6px 0 12px">${desc}</p>${note}
   <div class="row" style="gap:8px;flex-wrap:wrap">${date===today()?'<button class="btn ghost" data-a="track">Track run with map</button>':''}<button class="btn ghost" data-a="runtimer">Start interval timer</button></div>
   <div class="grid2"><label>Distance<input inputmode="decimal" data-in="run.km" value="${esc(x.km??'')}" placeholder="km"></label><label>${r.boss?'Minutes run':'Minutes'}<input inputmode="numeric" data-in="run.min" value="${esc(x.min??'')}" placeholder="min"></label></div>${runEffortRow(x)}
-  <button class="btn ${S.limeK==='run'&&!x.done?'acc':''} full" data-a="done" data-k="run">${x.done?'Save changes':'Mark run done'}</button></div>`;
+  <button class="btn ${S.limeK==='run'&&!x.done?'acc':'ghost'} full" data-a="done" data-k="run">${x.done?'Save changes':'Mark run done'}</button></div>`;
 }
 /* ---------- run tracking (GPS + map) ----------
    Tracks a run while the app is open: live map, time, distance and pace; the screen stays on while tracking.
@@ -1977,7 +1979,7 @@ function cRow(date,id){const sp=sportOf(id),r=rowPlan(sp),l=L(date),x=l[id]||{},
   ${effortRow(id,x)}
   <div class="q"><span>Notes</span><input data-in="${esc(id)}.focus" value="${esc(x.focus??'')}" placeholder="Water, wind, technique" aria-label="Notes"></div>
   <p class="mute" style="font-size:var(--fs-fn);margin:4px 0 0">Rowing with RowingCoach or your watch? Distance and time fill in from Apple Health after you finish.</p>
-  <button class="btn ${S.limeK===id&&!x.done?'acc':''} full" data-a="done" data-k="${esc(id)}">${x.done?'Save changes':'Mark '+esc(sp.name.toLowerCase())+' done'}</button></div>`}
+  <button class="btn ${S.limeK===id&&!x.done?'acc':'ghost'} full" data-a="done" data-k="${esc(id)}">${x.done?'Save changes':'Mark '+esc(sp.name.toLowerCase())+' done'}</button></div>`}
 function cSport(date,id){if(isRow(id))return cRow(date,id);
   const sp=sportOf(id),l=L(date),x=l[id]||{},open=S.open[date+id],nx=S.nextK===id,nm=esc(sp.name),dm=sp.min||60,fr=frOf(dayOv(date),id);
   if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${esc(x.min||dm)} min${effortTxt(x)?' · '+effortTxt(x):''}${x.focus?' · '+esc(x.focus):''}</div></div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
@@ -2072,6 +2074,8 @@ function vWeek(){
 function newIds(){const p=S.set&&S.set.pet;if(!p||!S.cfg)return[];const seen=p.seen||[];return unlockedIds(S.o).filter(i=>!seen.includes(i))}
 function checkUnlocks(){
   if(!S.cfg||!S.setReady||!S.logsReady||S.sheet)return;
+  // new gear waits until the gym session and its finish sheet are closed, so it never covers logging or stacks on the sheet
+  if(S.set&&S.set.pet&&(S.fin||Object.keys(S.open||{}).some(k=>/gym$/.test(k)&&S.open[k])))return;
   if(!(S.set&&S.set.pet)){S.sheet={k:'hello',breed:'golden',coat:'golden'};return}
   const nw=newIds();if(nw.length&&!S.unlockShown){S.unlockShown=true;S.sheet={k:'unlock',ids:nw}}
 }
@@ -3095,9 +3099,11 @@ function doneHero(n,dn,ns){if(!todayPhase(0,n,dn).done||!S.o)return'';const o=S.
 /* Finish sheet (phase D): opens once, when a session is first marked done. XP is what this session added: the total
    now minus the total with this session left out, so it includes new bests, early and streak bonuses. Distance,
    minutes and effort that were not entered yet can be filled in here. */
-function finStart(date,k){const keep=S.logs[date],after=compute();let base=after;
+function finStart(date,k){if(!(k==='gym'||k==='run'||isSp(k)))return;const keep=S.logs[date],after=compute();let base=after;
   try{const c={...keep};delete c[k];S.logs[date]=c;base=compute()}finally{S.logs[date]=keep}
-  S.ck=S.ck&&S.ck.st==='open'?{...S.ck,st:'row'}:S.ck;S.fin={date,k,xp:Math.max(0,after.total-base.total),lv0:base.level,anim:true};haptic('success')}
+  S.ck=S.ck&&S.ck.st==='open'?{...S.ck,st:'row'}:S.ck;const xp=Math.max(0,after.total-base.total);haptic('success');
+  if(S.view!=='today'||S.date!==date){toast('Saved · +'+xp+' XP');return}
+  S.fin={date,k,xp,lv0:base.level,anim:true}}
 function finHTML(date){const f=S.fin;if(!f||f.date!==date||!S.o)return'';
   const o=S.o,k=f.k,l=L(date),an=f.anim,lv=o.level,cx=o.total-lvlXP(lv),nxp=lvlXP(lv+1)-lvlXP(lv),pct=Math.max(3,Math.min(100,Math.round(100*cx/nxp)));
   let title,sub='',body='';
@@ -3320,7 +3326,7 @@ app.addEventListener('click',e=>{
   if(a==='pzdel'){const before=pauses();S.set={...(S.set||{}),pauses:before.filter(p=>p.id!==b.dataset.id)};saveSet();render();toast('Pause cancelled',{undo:()=>{S.set={...(S.set||{}),pauses:before};saveSet();render()}});return}
   if(a==='tripdone'){const d0=b.dataset.d||date,l=M(d0);if(l.trip&&l.trip.done)delete l.trip;else l.trip={done:true,ts:Date.now()};touch(d0);render();return}
   if(a==='runfull'||a==='runfull0'){const d0=b.dataset.d||date,ws=weekStartOf(d0),m={...((S.set&&S.set.runFull)||{})};if(a==='runfull')m[ws]=d0;else delete m[ws];S.set={...(S.set||{}),runFull:m};saveSet();toast(a==='runfull'?'This is your full run this week':'Back to a short run');render();return}
-  if(a==='rowtimer'){const id=b.dataset.s,r=rowPlan(sportOf(id));startTimer(rowPhases(r),()=>{const l=M(date);l[id]=l[id]||{};if(l[id].min==null){l[id].min=rowMin(r);touch(date);render()}toast('Pieces done. Add your distance.')},sportOf(id).name);return}
+  if(a==='rowtimer'){const id=b.dataset.s,r=rowPlan(sportOf(id));startTimer(rowPhases(r),()=>{const l=M(date);l[id]=l[id]||{};if(l[id].min==null){l[id].min=rowMin(r);touch(date)}S.open[date+id]=true;render();toast('Pieces done. Add your distance.')},sportOf(id).name);return}
   if(a==='track'){trkOpen(date);return}
   if(a==='runtimer'){const r=runFor(date);startTimer(runPhases(r),()=>{const l=M(date);l.run=l.run||{};if(l.run.min==null){l.run.min=Math.round(runPhases(r).reduce((x,p)=>x+p.s,0)/60);touch(date);render()}toast('Intervals done. Log your distance.')},itemName({k:'run'},date));return}
   if(a==='ahon'){(async()=>{const ok=await RSHealth.connect();if(ok){S.set={...(S.set||{}),ahOn:true};saveSet();toast('Apple Health connected');syncRuns(true)}else toast('Apple Health wasn’t connected. Try again from Settings.');render()})();return}
@@ -3506,7 +3512,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230103005';
+const RS_BUILD='20261230105807';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

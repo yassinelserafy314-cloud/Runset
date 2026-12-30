@@ -31,6 +31,8 @@ with sync_playwright() as p:
             if q and q.is_visible():
                 try: q.click(timeout=1000); pg.wait_for_timeout(500)
                 except Exception: pass
+                c = pg.query_selector('.finsheet [data-a=finclose]')
+                if c: c.click(); pg.wait_for_timeout(300)
         pg.wait_for_timeout(1500)
         txt = pg.inner_text('#app')
         if re.search(r'Loading…|Loading your program', txt) and not re.search(r'Can’t|Couldn’t|connection', txt):
