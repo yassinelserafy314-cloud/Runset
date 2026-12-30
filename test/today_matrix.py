@@ -65,8 +65,11 @@ with sync_playwright() as p:
               const words=t=>(t.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,:%/+-]*/gu)||[]).length;let fv=0;
               const w=document.createTreeWalker(document.querySelector('#app'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(e&&vis(e)&&getComputedStyle(e).visibility!=='hidden')fv+=words(n.textContent)}
               const lime=[...document.querySelectorAll('#app .btn,#app button')].filter(e=>vis(e)&&/rgb\(200, 238, 39\)/.test(getComputedStyle(e).backgroundColor)).map(e=>e.innerText.trim().slice(0,24));
-              const tw=document.querySelector('.trkv');return {firstViewWords:fv,limeFirstView:lime,track:tw?tw.innerText:null,sheet:!!document.querySelector('.cksheet'),
+              const tw=document.querySelector('.rtkv');return {firstViewWords:fv,limeFirstView:lime,track:tw?tw.innerText:null,sheet:!!document.querySelector('.cksheet'),
               overflow:document.scrollingElement.scrollWidth>innerWidth}})()""")
+            pg.add_script_tag(content=AXE)
+            ax = pg.evaluate("(async()=>{const r=await axe.run(document,{resultTypes:['violations']});return r.violations.map(v=>v.id+':'+v.nodes.length+':'+v.nodes.map(n=>n.html.slice(0,140)).join(' | '))})()")
+            info['axe'] = ax
             res[th + '_' + name] = info
             pg.screenshot(path=f'{OUT}/tm_{th}_{name}.png', full_page=True); pg.close()
     b.close()

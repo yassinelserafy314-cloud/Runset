@@ -22,7 +22,7 @@ Sources and reasoning: the UI and UX plan doc (Claude Docs, "Runset UI and UX au
 
 - Order never changes with the time of day, only content: done-for-today hero (once everything planned is done, tasks included), readiness track, safety notes from the coach, the unread coach update (when the coach is on), plan (with any cancelled or moved cards), tomorrow row (after 17:00 or once today is done), Also today.
 - Lime only on the next session's main button; other sessions' buttons are grey until they are next. (Run cards keep their own buttons until phase D.)
-- Rare actions (Cancelled, Move day) sit behind the ⋯ button on the card. Forms open behind Details.
+- On a collapsed sport card, rare actions (Cancelled, Move day) sit behind the ⋯ button and the form opens behind Details; the open form keeps them inline. The rowing card and run card get the same treatment in phase D.
 - Streak lives in the top-bar chip with the level: the session streak, or the week streak when that is zero, shown only once streak data has loaded and hidden when both are zero. Freezes show with the session streak in Progress.
 - Cheers, nudges and messages live on the Friends tab (its dot shows them), not on Today.
 

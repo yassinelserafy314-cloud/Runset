@@ -22,7 +22,7 @@ with sync_playwright() as p:
         if got != want: errors.append('phase %s: %s != %s' % ((hr, n, dn), got, want))
     r = pg.evaluate("""(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.top<innerHeight&&r.bottom>0};
       const lime=[...document.querySelectorAll('#app button,#app .btn')].filter(e=>vis(e)&&/rgb\\(200, 238, 39\\)/.test(getComputedStyle(e).backgroundColor)).length;
-      return {track:!!document.querySelector('.rdy .trk'),lime,cancelHidden:!document.querySelector('[data-a=scancel]'),menu:!!document.querySelector('[data-a=smenu]'),
+      return {track:!!document.querySelector('.rdy .rtk'),lime,cancelHidden:!document.querySelector('[data-a=scancel]'),menu:!!document.querySelector('[data-a=smenu]'),
       tomorrow:!!document.querySelector('.tmrw'),progStrip:!!document.querySelector('.pstrip'),social:!!document.querySelector('.soline')}})()""")
     if not r['track']: errors.append('no readiness track')
     if r['lime'] != 1: errors.append('lime actions in first view: %d' % r['lime'])
@@ -31,8 +31,27 @@ with sync_playwright() as p:
     if r['progStrip'] or r['social']: errors.append('old streak card or social line still on Today')
     pg.click('[data-a=smenu]'); pg.wait_for_timeout(300)
     if not pg.query_selector('[data-a=scancel]'): errors.append('menu does not reveal Cancelled')
+    pg.click('[data-a=scancel]'); pg.wait_for_timeout(500)
+    u = pg.query_selector('[data-a=sundo]')
+    if u: u.click(); pg.wait_for_timeout(500)
+    else: errors.append('no Undo after Cancelled')
+    if pg.query_selector('[data-a=scancel]'): errors.append('menu still open after Cancelled then Undo')
+    # an unchecked task keeps the done hero away
+    pg.evaluate("(()=>{const R=window.rsToday,S=R.S(),t=R.today();S.cfg.overrides=S.cfg.overrides||{};S.cfg.overrides[t]={...(S.cfg.overrides[t]||{}),tasks:[{id:'tx',short:'Physio',title:'Book physio',text:'Call the clinic',time:''}]};R.render()})()")
     pg.click('[data-a=done]'); pg.wait_for_timeout(800)
-    if not pg.query_selector('.dhero'): errors.append('no done hero after marking the only session done')
+    hasTask = pg.evaluate("window.rsToday.plan(window.rsToday.today()).some(p=>p.k==='task')")
+    if hasTask and pg.query_selector('.dhero'): errors.append('done hero shows while a task is unchecked')
+    if hasTask:
+        pg.click('[data-a=task]'); pg.wait_for_timeout(600)
+    if not pg.query_selector('.dhero'): errors.append('no done hero after everything is done')
+    # low energy with everything done: no offer to make today lighter
+    pg.evaluate("(()=>{const R=window.rsToday;R.M(R.today()).check={energy:1,sore:2};R.render()})()"); pg.wait_for_timeout(400)
+    if pg.query_selector('[data-a=cklight]'): errors.append('offers a lighter session after the day is done')
     if not pg.query_selector('.tmrw'): errors.append('no tomorrow row once today is done')
+    # run + gym day: lime only on the next session's main button
+    pg.clock.set_system_time(datetime.datetime.fromisoformat('2026-12-31T06:30:00+02:00')); pg.evaluate("(()=>{const R=window.rsToday;R.S().date=R.today();R.render()})()"); pg.wait_for_timeout(600)
+    lime = pg.evaluate("""[...document.querySelectorAll('#app .item .btn')].filter(e=>/rgb\\(200, 238, 39\\)/.test(getComputedStyle(e).backgroundColor)).map(e=>e.closest('.item').querySelector('h3').innerText.trim()+': '+e.innerText.trim())""")
+    gymLime = [x for x in lime if x.startswith('Gym')]
+    if gymLime: errors.append('gym button lime while the run is next: %s' % lime)
     b.close()
 print('errors:', errors)
