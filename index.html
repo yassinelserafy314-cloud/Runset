@@ -15,15 +15,17 @@ function th(){var t='light';try{t=localStorage.getItem('rs_theme')||'light'}catc
 window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('change',th);document.addEventListener('visibilitychange',function(){if(!document.hidden)sz()});})();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230135452"></script>
-<script src="src/rs.js?v=20261230135452"></script>
-<script src="src/health.js?v=20261230135452"></script>
+<script>/* The Runset logo (readiness lap + wordmark), shared by the app, sign-in and the intro. Colours come from --lg-a and --lg-w. */window.RS_LG='<svg class="lg lg-full" viewBox="0 0 717.26 138" role="img" aria-label="Runset"><path class="lgr" d="M2.08 99.18C-3.78 77.79 2.93 52.56 19.83 32.4C36.72 12.24 61.43 0 85.21 0L121.21 0C111.82 0 102.59 7.61 100.59 17C98.6 26.39 104.59 34 113.98 34L77.98 34C65.92 34 53.39 40.21 44.82 50.44C36.25 60.66 32.84 73.46 35.81 84.31C33.5 75.86 24.08 72.35 14.76 76.45C5.44 80.56 -0.24 90.73 2.08 99.18Z"/><path class="lgl" d="M121.21 0L157.21 0C195.32 0 219.64 30.89 211.54 69C203.44 107.11 165.98 138 127.88 138L55.88 138C29.47 138 8.58 122.93 2.08 99.18C-0.24 90.73 5.44 80.56 14.76 76.45C24.08 72.35 33.5 75.86 35.81 84.31C39.11 96.35 49.71 104 63.1 104L135.1 104C154.43 104 173.43 88.33 177.54 69C181.65 49.67 169.31 34 149.98 34L113.98 34C104.59 34 98.6 26.39 100.59 17C102.59 7.61 111.82 0 121.21 0Z"/><path class="lgw" d="M246.77 100.86L253.54 69C257.28 51.4 274.58 37.14 292.17 37.14L306.92 37.14L303.04 55.43L290.06 55.43C283.54 55.43 277.13 60.71 275.75 67.23L268.6 100.86ZM330.01 102.28Q316.56 102.28 311.11 95.73Q305.66 89.18 308.42 76.2L316.42 38.56H338.13L330.78 73.13Q330.1 76.32 330.52 78.79Q330.94 81.27 332.31 82.87Q333.68 84.46 336.06 85.22Q338.43 85.99 341.62 85.99Q346.34 85.99 350.57 84.1Q354.81 82.22 357.77 78.85Q360.72 75.49 361.65 71.12L368.57 38.56H390.4L377.16 100.86H359.58L360.25 90.48H359.19Q354.96 94.84 350.05 97.38Q345.15 99.92 340.06 101.1Q334.97 102.28 330.01 102.28ZM392.5 100.86 405.74 38.56H423.44L422.65 48.94H423.71Q427.95 44.57 432.85 42.04Q437.76 39.5 442.9 38.32Q448.05 37.14 452.89 37.14Q461.98 37.14 467.38 40.03Q472.78 42.92 474.55 48.76Q476.32 54.6 474.46 63.34L466.49 100.86H444.77L452.12 66.29Q452.8 63.1 452.43 60.68Q452.06 58.26 450.69 56.67Q449.31 55.08 446.95 54.25Q444.59 53.42 441.29 53.42Q436.68 53.42 432.45 55.31Q428.21 57.2 425.2 60.56Q422.18 63.93 421.23 68.41L414.33 100.86ZM515.27 102.28Q508.31 102.28 501.88 101.16Q495.45 100.03 490.57 97.73Q485.69 95.43 483.28 91.77Q480.88 88.12 481.95 83.04Q482.06 82.57 482.21 82.1Q482.37 81.63 482.59 81.15H505.01Q504.82 81.51 504.76 81.8Q504.69 82.1 504.64 82.33Q504.12 84.81 505.91 86.35Q507.71 87.88 510.92 88.59Q514.14 89.3 518.15 89.3Q521.45 89.3 525.26 88.88Q529.06 88.47 531.85 87.29Q534.64 86.11 535.17 83.63Q535.74 80.92 532.6 79.86Q529.47 78.79 524 78.15Q518.53 77.5 511.65 76.55Q506.49 75.84 502.04 74.6Q497.58 73.37 494.39 71.18Q491.19 69 489.84 65.64Q488.49 62.27 489.52 57.44Q490.73 51.77 494.33 47.88Q497.93 43.98 503.38 41.62Q508.84 39.26 515.68 38.2Q522.51 37.14 530.18 37.14Q536.91 37.14 542.87 38.2Q548.84 39.26 553.28 41.45Q557.71 43.63 559.83 46.99Q561.94 50.36 560.97 54.96Q560.87 55.43 560.77 55.9Q560.67 56.37 560.47 56.73H538.17L538.35 55.9Q538.77 53.9 537.21 52.66Q535.64 51.42 532.99 50.83Q530.35 50.24 527.16 50.24Q525.86 50.24 523.49 50.3Q521.12 50.36 518.54 50.83Q515.96 51.3 514.05 52.24Q512.14 53.19 511.76 54.96Q511.28 57.2 513.96 58.2Q516.64 59.21 521.32 59.68Q526 60.15 531.39 60.86Q536.93 61.45 542.19 62.51Q547.45 63.57 551.32 65.64Q555.19 67.7 556.95 71.36Q558.71 75.02 557.48 80.8Q556.18 86.94 552.52 91.07Q548.87 95.2 543.27 97.67Q537.67 100.15 530.54 101.21Q523.41 102.28 515.27 102.28ZM604.48 102.28Q591.74 102.28 583.02 98.85Q574.31 95.43 570.6 88.18Q566.89 80.92 569.28 69.71Q571.58 58.85 578.26 51.59Q584.94 44.34 594.96 40.74Q604.99 37.14 617.38 37.14Q630.36 37.14 638.75 40.68Q647.15 44.22 650.48 51.3Q653.81 58.38 651.56 69L650.48 74.07H591.24Q590.42 79.03 592.11 82.22Q593.79 85.4 597.78 86.88Q601.78 88.35 607.68 88.35Q610.86 88.35 613.95 87.7Q617.04 87.05 619.71 85.87Q622.38 84.69 624.23 82.92Q626.08 81.15 626.77 79.03H649.19Q648.06 84.34 644.19 88.65Q640.33 92.95 634.37 96.02Q628.4 99.09 620.75 100.68Q613.09 102.28 604.48 102.28ZM593.7 62.51H629.69Q630.24 59.91 629.45 57.79Q628.67 55.67 626.68 54.19Q624.69 52.72 621.74 51.89Q618.79 51.06 615.13 51.06Q609.58 51.06 605.21 52.48Q600.84 53.9 597.93 56.49Q595.02 59.09 593.7 62.51ZM688.26 102.28Q680.47 102.28 675.6 100.51Q670.72 98.74 668.94 94.37Q667.15 90 668.81 82.22L674.93 53.42H662.77L665.93 38.56H678.91L687.22 20.03H703.85L699.92 38.56H717.26L714.1 53.42H696.76L691.49 78.2Q690.54 82.69 691.91 85.11Q693.28 87.53 699.18 87.53H706.85L704.17 100.15Q702.39 100.74 699.4 101.21Q696.41 101.69 693.4 101.98Q690.38 102.28 688.26 102.28Z"/></svg>';window.RS_LGM='<svg class="lg lg-mark" viewBox="0 0 213.08 138" aria-hidden="true"><path class="lgr" d="M2.08 99.18C-3.78 77.79 2.93 52.56 19.83 32.4C36.72 12.24 61.43 0 85.21 0L121.21 0C111.82 0 102.59 7.61 100.59 17C98.6 26.39 104.59 34 113.98 34L77.98 34C65.92 34 53.39 40.21 44.82 50.44C36.25 60.66 32.84 73.46 35.81 84.31C33.5 75.86 24.08 72.35 14.76 76.45C5.44 80.56 -0.24 90.73 2.08 99.18Z"/><path class="lgl" d="M121.21 0L157.21 0C195.32 0 219.64 30.89 211.54 69C203.44 107.11 165.98 138 127.88 138L55.88 138C29.47 138 8.58 122.93 2.08 99.18C-0.24 90.73 5.44 80.56 14.76 76.45C24.08 72.35 33.5 75.86 35.81 84.31C39.11 96.35 49.71 104 63.1 104L135.1 104C154.43 104 173.43 88.33 177.54 69C181.65 49.67 169.31 34 149.98 34L113.98 34C104.59 34 98.6 26.39 100.59 17C102.59 7.61 111.82 0 121.21 0Z"/></svg>';window.RS_LGCARD='<svg viewBox="0 0 717.26 138"><path d="M2.08 99.18C-3.78 77.79 2.93 52.56 19.83 32.4C36.72 12.24 61.43 0 85.21 0L121.21 0C111.82 0 102.59 7.61 100.59 17C98.6 26.39 104.59 34 113.98 34L77.98 34C65.92 34 53.39 40.21 44.82 50.44C36.25 60.66 32.84 73.46 35.81 84.31C33.5 75.86 24.08 72.35 14.76 76.45C5.44 80.56 -0.24 90.73 2.08 99.18Z" fill="#bbbcb7"/><path d="M121.21 0L157.21 0C195.32 0 219.64 30.89 211.54 69C203.44 107.11 165.98 138 127.88 138L55.88 138C29.47 138 8.58 122.93 2.08 99.18C-0.24 90.73 5.44 80.56 14.76 76.45C24.08 72.35 33.5 75.86 35.81 84.31C39.11 96.35 49.71 104 63.1 104L135.1 104C154.43 104 173.43 88.33 177.54 69C181.65 49.67 169.31 34 149.98 34L113.98 34C104.59 34 98.6 26.39 100.59 17C102.59 7.61 111.82 0 121.21 0Z" fill="#0e0f0c"/><path d="M246.77 100.86L253.54 69C257.28 51.4 274.58 37.14 292.17 37.14L306.92 37.14L303.04 55.43L290.06 55.43C283.54 55.43 277.13 60.71 275.75 67.23L268.6 100.86ZM330.01 102.28Q316.56 102.28 311.11 95.73Q305.66 89.18 308.42 76.2L316.42 38.56H338.13L330.78 73.13Q330.1 76.32 330.52 78.79Q330.94 81.27 332.31 82.87Q333.68 84.46 336.06 85.22Q338.43 85.99 341.62 85.99Q346.34 85.99 350.57 84.1Q354.81 82.22 357.77 78.85Q360.72 75.49 361.65 71.12L368.57 38.56H390.4L377.16 100.86H359.58L360.25 90.48H359.19Q354.96 94.84 350.05 97.38Q345.15 99.92 340.06 101.1Q334.97 102.28 330.01 102.28ZM392.5 100.86 405.74 38.56H423.44L422.65 48.94H423.71Q427.95 44.57 432.85 42.04Q437.76 39.5 442.9 38.32Q448.05 37.14 452.89 37.14Q461.98 37.14 467.38 40.03Q472.78 42.92 474.55 48.76Q476.32 54.6 474.46 63.34L466.49 100.86H444.77L452.12 66.29Q452.8 63.1 452.43 60.68Q452.06 58.26 450.69 56.67Q449.31 55.08 446.95 54.25Q444.59 53.42 441.29 53.42Q436.68 53.42 432.45 55.31Q428.21 57.2 425.2 60.56Q422.18 63.93 421.23 68.41L414.33 100.86ZM515.27 102.28Q508.31 102.28 501.88 101.16Q495.45 100.03 490.57 97.73Q485.69 95.43 483.28 91.77Q480.88 88.12 481.95 83.04Q482.06 82.57 482.21 82.1Q482.37 81.63 482.59 81.15H505.01Q504.82 81.51 504.76 81.8Q504.69 82.1 504.64 82.33Q504.12 84.81 505.91 86.35Q507.71 87.88 510.92 88.59Q514.14 89.3 518.15 89.3Q521.45 89.3 525.26 88.88Q529.06 88.47 531.85 87.29Q534.64 86.11 535.17 83.63Q535.74 80.92 532.6 79.86Q529.47 78.79 524 78.15Q518.53 77.5 511.65 76.55Q506.49 75.84 502.04 74.6Q497.58 73.37 494.39 71.18Q491.19 69 489.84 65.64Q488.49 62.27 489.52 57.44Q490.73 51.77 494.33 47.88Q497.93 43.98 503.38 41.62Q508.84 39.26 515.68 38.2Q522.51 37.14 530.18 37.14Q536.91 37.14 542.87 38.2Q548.84 39.26 553.28 41.45Q557.71 43.63 559.83 46.99Q561.94 50.36 560.97 54.96Q560.87 55.43 560.77 55.9Q560.67 56.37 560.47 56.73H538.17L538.35 55.9Q538.77 53.9 537.21 52.66Q535.64 51.42 532.99 50.83Q530.35 50.24 527.16 50.24Q525.86 50.24 523.49 50.3Q521.12 50.36 518.54 50.83Q515.96 51.3 514.05 52.24Q512.14 53.19 511.76 54.96Q511.28 57.2 513.96 58.2Q516.64 59.21 521.32 59.68Q526 60.15 531.39 60.86Q536.93 61.45 542.19 62.51Q547.45 63.57 551.32 65.64Q555.19 67.7 556.95 71.36Q558.71 75.02 557.48 80.8Q556.18 86.94 552.52 91.07Q548.87 95.2 543.27 97.67Q537.67 100.15 530.54 101.21Q523.41 102.28 515.27 102.28ZM604.48 102.28Q591.74 102.28 583.02 98.85Q574.31 95.43 570.6 88.18Q566.89 80.92 569.28 69.71Q571.58 58.85 578.26 51.59Q584.94 44.34 594.96 40.74Q604.99 37.14 617.38 37.14Q630.36 37.14 638.75 40.68Q647.15 44.22 650.48 51.3Q653.81 58.38 651.56 69L650.48 74.07H591.24Q590.42 79.03 592.11 82.22Q593.79 85.4 597.78 86.88Q601.78 88.35 607.68 88.35Q610.86 88.35 613.95 87.7Q617.04 87.05 619.71 85.87Q622.38 84.69 624.23 82.92Q626.08 81.15 626.77 79.03H649.19Q648.06 84.34 644.19 88.65Q640.33 92.95 634.37 96.02Q628.4 99.09 620.75 100.68Q613.09 102.28 604.48 102.28ZM593.7 62.51H629.69Q630.24 59.91 629.45 57.79Q628.67 55.67 626.68 54.19Q624.69 52.72 621.74 51.89Q618.79 51.06 615.13 51.06Q609.58 51.06 605.21 52.48Q600.84 53.9 597.93 56.49Q595.02 59.09 593.7 62.51ZM688.26 102.28Q680.47 102.28 675.6 100.51Q670.72 98.74 668.94 94.37Q667.15 90 668.81 82.22L674.93 53.42H662.77L665.93 38.56H678.91L687.22 20.03H703.85L699.92 38.56H717.26L714.1 53.42H696.76L691.49 78.2Q690.54 82.69 691.91 85.11Q693.28 87.53 699.18 87.53H706.85L704.17 100.15Q702.39 100.74 699.4 101.21Q696.41 101.69 693.4 101.98Q690.38 102.28 688.26 102.28Z" fill="#0e0f0c"/></svg>';</script>
+<script src="vendor/supabase.js?v=20261230183207"></script>
+<script src="src/rs.js?v=20261230183207"></script>
+<script src="src/health.js?v=20261230183207"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,32 +152,28 @@ details.sgrp:not([open]){padding-bottom:4px}details.sgrp .sec:first-child{margin
 [data-theme=dark] .tog::after{background:#f1f3ea}
 [data-theme=dark] .lnk.shr{color:var(--limeink)!important}
 [data-theme=dark] .plain li::before{box-shadow:none}
-[data-theme=dark] .brand svg g[stroke]{stroke:#f1f3ea}
 </style>
 </head>
 <body>
 <style>
-/* Startup intro. It starts exactly where the iPhone launch screen leaves off (same dark background, same logo
-   position). First open: the speed lines streak off, the ball spins and settles into the Runset wordmark.
-   Then, once the next screen is ready, the logo flies to where it sits on that screen (the sign-in wordmark, or
-   the top bar on Today), a circle opens around the ball to reveal the screen, and its content rises into place.
-   Later app launches skip the wordmark step. Tap to skip. Reduce Motion gets a simple crossfade. */
+/* Startup intro. It starts exactly where the iPhone launch screen leaves off: the same dark background and the
+   faded lap of the Runset mark in the same place. First open: the lime runs round 70 % of the lap (the faded
+   rest is the r), the mark moves aside and the wordmark slides in. Then, once the next screen is ready, the logo
+   flies to where it sits on that screen (the sign-in logo, or the top bar on Today), a circle opens around the
+   mark to reveal the screen, and its content rises into place. Later app launches only fill the lap.
+   Tap to skip. Reduce Motion gets a simple crossfade. */
 #intro{position:fixed;inset:0;z-index:3000;background:#111;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
 #intro .rsi-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#intro .rsi-g{position:absolute;inset:0}
-#intro .rsi-b,#intro .rsi-l,#intro .rsi-t{position:absolute;will-change:transform,opacity}
-#intro .rsi-g svg{display:block;width:100%;height:100%;overflow:visible}
-#intro .rsi-t{opacity:0}
+#intro .rsi-c{position:absolute;will-change:transform}
+#intro .rsi-c svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#intro .rsi-w{opacity:0}
 #intro.gone{display:none}
-html.rsi-hide #app .bar .brand,html.rsi-hide #rsAuth img{visibility:hidden}
+html.rsi-hide #app .bar .brand,html.rsi-hide #rsAuth .lg{visibility:hidden}
 </style>
 <div id="intro" aria-hidden="true">
 <svg class="rsi-bg"><defs><mask id="rsimask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="#fff"/><circle id="rsihole" cx="0" cy="0" r="0" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="#111" mask="url(#rsimask)"/></svg>
-<div class="rsi-g">
-<div class="rsi-l"><svg viewBox="0 32 40 36"><g stroke="#c8ee27" stroke-width="7" stroke-linecap="round"><path d="M8 36H34"/><path d="M4 50H36"/><path d="M14 64H34"/></g></svg></div>
-<div class="rsi-b"><svg viewBox="44 4 92 92"><circle cx="90" cy="50" r="46" fill="#c8ee27"/><clipPath id="inclip"><circle cx="90" cy="50" r="46"/></clipPath><g fill="none" stroke="#111" stroke-width="6" clip-path="url(#inclip)"><path d="M62 0Q86 50 62 100"/><path d="M118 0Q94 50 118 100"/></g></svg></div>
-<div class="rsi-t"><svg viewBox="47 -683 2318 695"><path fill="#f1f3ea" d="M47 0V-527H168L177 -453H182Q192 -480 205 -499Q219 -518 238 -529Q257 -540 280 -540Q291 -540 302 -538Q312 -535 320 -532V-389H272Q250 -389 234 -380Q218 -372 209 -355Q200 -339 195 -314Q191 -289 191 -257V0Z M462 12Q395 12 363 -27Q332 -66 332 -143V-527H477V-178Q477 -163 480 -152Q483 -141 489 -133Q494 -125 503 -121Q512 -117 524 -117Q546 -117 560 -130Q574 -143 581 -167Q588 -190 588 -221V-527H733V0H609L601 -67H596Q582 -41 562 -23Q542 -6 517 3Q493 12 462 12Z M797 0V-527H920L929 -461H934Q949 -487 968 -505Q987 -522 1011 -531Q1036 -539 1066 -539Q1112 -539 1141 -522Q1169 -504 1183 -470Q1197 -436 1197 -384V0H1052V-349Q1052 -364 1050 -375Q1047 -386 1041 -394Q1035 -402 1026 -407Q1017 -411 1004 -411Q984 -411 970 -398Q956 -385 948 -361Q941 -338 941 -306V0Z M1430 12Q1380 12 1343 1Q1307 -10 1283 -31Q1260 -52 1248 -81Q1237 -110 1237 -145Q1237 -150 1237 -156Q1238 -163 1238 -169H1370Q1369 -163 1369 -158Q1369 -154 1369 -149Q1369 -132 1376 -119Q1383 -105 1397 -98Q1411 -91 1430 -91Q1447 -91 1460 -96Q1473 -101 1481 -113Q1489 -124 1489 -142Q1489 -165 1474 -178Q1459 -190 1435 -199Q1411 -208 1384 -217Q1359 -225 1335 -236Q1310 -247 1289 -265Q1269 -283 1256 -310Q1244 -337 1244 -378Q1244 -421 1259 -452Q1274 -482 1301 -502Q1327 -521 1362 -530Q1397 -539 1436 -539Q1474 -539 1507 -531Q1540 -522 1565 -504Q1590 -487 1603 -461Q1617 -435 1617 -401Q1617 -394 1617 -386Q1616 -377 1615 -372H1485V-388Q1485 -404 1478 -415Q1472 -425 1460 -431Q1448 -436 1432 -436Q1422 -436 1412 -433Q1402 -431 1395 -425Q1388 -420 1384 -412Q1380 -404 1380 -392Q1380 -374 1393 -363Q1405 -351 1426 -343Q1448 -336 1472 -327Q1498 -319 1526 -309Q1554 -298 1578 -282Q1601 -265 1616 -237Q1631 -210 1631 -167Q1631 -118 1616 -84Q1600 -50 1573 -29Q1546 -8 1510 2Q1473 12 1430 12Z M1872 12Q1799 12 1751 -16Q1703 -44 1680 -105Q1656 -166 1656 -264Q1656 -363 1681 -423Q1706 -484 1754 -512Q1803 -539 1874 -539Q1945 -539 1991 -514Q2037 -488 2060 -430Q2082 -371 2082 -271V-237H1804Q1804 -189 1811 -158Q1817 -126 1832 -111Q1847 -96 1873 -96Q1890 -96 1902 -102Q1914 -107 1922 -118Q1930 -129 1934 -147Q1937 -164 1938 -188H2081Q2081 -137 2067 -100Q2054 -62 2028 -37Q2002 -13 1963 0Q1924 12 1872 12ZM1805 -314H1933Q1933 -346 1930 -369Q1927 -391 1920 -405Q1913 -419 1902 -425Q1890 -431 1873 -431Q1849 -431 1834 -418Q1820 -406 1813 -380Q1806 -354 1805 -314Z M2268 12Q2227 12 2200 -2Q2173 -16 2160 -44Q2147 -72 2147 -112V-413H2096V-527H2152L2178 -683H2292V-527H2365V-413H2292V-149Q2292 -126 2299 -115Q2306 -104 2326 -104H2365V-4Q2349 0 2332 4Q2315 8 2299 10Q2282 12 2268 12Z"/></svg></div>
-</div></div>
+<div class="rsi-c"><svg class="rsi-m" viewBox="0 0 717.26 138"><g transform="translate(-21.458 -59.000) matrix(1 0 -0.21256 1 27.2072 0)" fill="none" stroke-width="34"><path class="rsi-r" d="M128 76H164A52 52 0 0 1 164 180H92A52 52 0 0 1 92 76Z" stroke="#c8ee27" stroke-opacity=".25"/><path class="rsi-l" d="M128 76H164A52 52 0 0 1 164 180H92A52 52 0 0 1 92 76Z" stroke="#c8ee27" stroke-linecap="round" pathLength="1" stroke-dasharray=".7 2" stroke-dashoffset=".705"/></g></svg><svg class="rsi-w" viewBox="0 0 717.26 138"><path d="M246.77 100.86L253.54 69C257.28 51.4 274.58 37.14 292.17 37.14L306.92 37.14L303.04 55.43L290.06 55.43C283.54 55.43 277.13 60.71 275.75 67.23L268.6 100.86ZM330.01 102.28Q316.56 102.28 311.11 95.73Q305.66 89.18 308.42 76.2L316.42 38.56H338.13L330.78 73.13Q330.1 76.32 330.52 78.79Q330.94 81.27 332.31 82.87Q333.68 84.46 336.06 85.22Q338.43 85.99 341.62 85.99Q346.34 85.99 350.57 84.1Q354.81 82.22 357.77 78.85Q360.72 75.49 361.65 71.12L368.57 38.56H390.4L377.16 100.86H359.58L360.25 90.48H359.19Q354.96 94.84 350.05 97.38Q345.15 99.92 340.06 101.1Q334.97 102.28 330.01 102.28ZM392.5 100.86 405.74 38.56H423.44L422.65 48.94H423.71Q427.95 44.57 432.85 42.04Q437.76 39.5 442.9 38.32Q448.05 37.14 452.89 37.14Q461.98 37.14 467.38 40.03Q472.78 42.92 474.55 48.76Q476.32 54.6 474.46 63.34L466.49 100.86H444.77L452.12 66.29Q452.8 63.1 452.43 60.68Q452.06 58.26 450.69 56.67Q449.31 55.08 446.95 54.25Q444.59 53.42 441.29 53.42Q436.68 53.42 432.45 55.31Q428.21 57.2 425.2 60.56Q422.18 63.93 421.23 68.41L414.33 100.86ZM515.27 102.28Q508.31 102.28 501.88 101.16Q495.45 100.03 490.57 97.73Q485.69 95.43 483.28 91.77Q480.88 88.12 481.95 83.04Q482.06 82.57 482.21 82.1Q482.37 81.63 482.59 81.15H505.01Q504.82 81.51 504.76 81.8Q504.69 82.1 504.64 82.33Q504.12 84.81 505.91 86.35Q507.71 87.88 510.92 88.59Q514.14 89.3 518.15 89.3Q521.45 89.3 525.26 88.88Q529.06 88.47 531.85 87.29Q534.64 86.11 535.17 83.63Q535.74 80.92 532.6 79.86Q529.47 78.79 524 78.15Q518.53 77.5 511.65 76.55Q506.49 75.84 502.04 74.6Q497.58 73.37 494.39 71.18Q491.19 69 489.84 65.64Q488.49 62.27 489.52 57.44Q490.73 51.77 494.33 47.88Q497.93 43.98 503.38 41.62Q508.84 39.26 515.68 38.2Q522.51 37.14 530.18 37.14Q536.91 37.14 542.87 38.2Q548.84 39.26 553.28 41.45Q557.71 43.63 559.83 46.99Q561.94 50.36 560.97 54.96Q560.87 55.43 560.77 55.9Q560.67 56.37 560.47 56.73H538.17L538.35 55.9Q538.77 53.9 537.21 52.66Q535.64 51.42 532.99 50.83Q530.35 50.24 527.16 50.24Q525.86 50.24 523.49 50.3Q521.12 50.36 518.54 50.83Q515.96 51.3 514.05 52.24Q512.14 53.19 511.76 54.96Q511.28 57.2 513.96 58.2Q516.64 59.21 521.32 59.68Q526 60.15 531.39 60.86Q536.93 61.45 542.19 62.51Q547.45 63.57 551.32 65.64Q555.19 67.7 556.95 71.36Q558.71 75.02 557.48 80.8Q556.18 86.94 552.52 91.07Q548.87 95.2 543.27 97.67Q537.67 100.15 530.54 101.21Q523.41 102.28 515.27 102.28ZM604.48 102.28Q591.74 102.28 583.02 98.85Q574.31 95.43 570.6 88.18Q566.89 80.92 569.28 69.71Q571.58 58.85 578.26 51.59Q584.94 44.34 594.96 40.74Q604.99 37.14 617.38 37.14Q630.36 37.14 638.75 40.68Q647.15 44.22 650.48 51.3Q653.81 58.38 651.56 69L650.48 74.07H591.24Q590.42 79.03 592.11 82.22Q593.79 85.4 597.78 86.88Q601.78 88.35 607.68 88.35Q610.86 88.35 613.95 87.7Q617.04 87.05 619.71 85.87Q622.38 84.69 624.23 82.92Q626.08 81.15 626.77 79.03H649.19Q648.06 84.34 644.19 88.65Q640.33 92.95 634.37 96.02Q628.4 99.09 620.75 100.68Q613.09 102.28 604.48 102.28ZM593.7 62.51H629.69Q630.24 59.91 629.45 57.79Q628.67 55.67 626.68 54.19Q624.69 52.72 621.74 51.89Q618.79 51.06 615.13 51.06Q609.58 51.06 605.21 52.48Q600.84 53.9 597.93 56.49Q595.02 59.09 593.7 62.51ZM688.26 102.28Q680.47 102.28 675.6 100.51Q670.72 98.74 668.94 94.37Q667.15 90 668.81 82.22L674.93 53.42H662.77L665.93 38.56H678.91L687.22 20.03H703.85L699.92 38.56H717.26L714.1 53.42H696.76L691.49 78.2Q690.54 82.69 691.91 85.11Q693.28 87.53 699.18 87.53H706.85L704.17 100.15Q702.39 100.74 699.4 101.21Q696.41 101.69 693.4 101.98Q690.38 102.28 688.26 102.28Z" fill="#f1f3ea"/></svg></div>
+</div>
 <script>
 (function(){var el=document.getElementById('intro');if(!el)return;var over=false,R0=document.documentElement;
 function done(){if(over)return;over=true;R0.classList.remove('rsi-hide');el.classList.add('gone');try{el.remove()}catch(e){}}
@@ -186,70 +184,61 @@ try{
   if(!mode||!el.animate){done();return}
   try{localStorage.setItem('rs_intro','1')}catch(e){}
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W=innerWidth,H=innerHeight,u=Math.max(W,H)/2732,ox=(W-2732*u)/2,oy=(H-2732*u)/2,k=5.196,X0=1002.4,Y0=1104.2;
-  function sp(x,y){return[ox+u*(X0+k*x),oy+u*(Y0+k*y)]} /* logo units -> where the launch screen draws them */
-  var b0=sp(44,4),bS=u*k*92,l0=sp(0,32),lW=u*k*40;
-  var B=Math.round(Math.min(64,W*.15)),T=2.6*B,TH=T*695/2318,gw=136/92*B,tot=gw+.16*B+T,gx=(W-tot)/2,cy=H/2;
-  var ib=el.querySelector('.rsi-b'),il=el.querySelector('.rsi-l'),it=el.querySelector('.rsi-t'),bs=ib.firstChild;
-  var lineG=il.querySelector('g'),textP=it.querySelector('path'),hole=document.getElementById('rsihole');
-  function box(n,x,y,w,h){n.style.left=x+'px';n.style.top=y+'px';n.style.width=w+'px';n.style.height=h+'px';n.style.transformOrigin='0 0'}
-  var bx=gx+44/92*B,by=cy-B/2,lx=gx,ly=by+28/92*B,lw=40/92*B,lh=36/92*B,tx=gx+gw+.16*B,ty=cy-TH/2+.03*B;
-  box(ib,bx,by,B,B);box(il,lx,ly,lw,lh);box(it,tx,ty,T,TH);
-  /* transform that draws a box laid out at (nx,ny,nw) at (x,y,w); sy stretches height */
-  function tr(nx,ny,nw,x,y,w,sy){var s=w/nw;return'translate('+(x-nx)+'px,'+(y-ny)+'px) scale('+s+','+(s*(sy||1))+')'}
-  var ballS=tr(bx,by,B,b0[0],b0[1],bS),lineS=tr(lx,ly,lw,l0[0],l0[1],lW);
-  ib.style.transform=ballS;il.style.transform=lineS;
+  /* the launch screen is a 2732 px square, scaled to fill the screen; it draws the mark 640 px wide, centred */
+  var VW=717.26,MW=213.083,MF=MW/VW,W=innerWidth,H=innerHeight,u=Math.max(W,H)/2732,ox=(W-2732*u)/2,oy=(H-2732*u)/2;
+  var sw=640*u,sh=sw*138/MW,sx=ox+u*1366-sw/2,sy=oy+u*1366-sh/2;
+  /* the logo as it settles in the middle of the intro */
+  var LW=Math.round(Math.min(W*.62,280)),LH=LW*138/VW,lx=(W-LW)/2,ly=(H-LH)/2;
+  var c=el.querySelector('.rsi-c'),lap=el.querySelector('.rsi-l'),rest=el.querySelector('.rsi-r'),wd=el.querySelector('.rsi-w'),wp=wd.querySelector('path'),hole=document.getElementById('rsihole');
+  c.style.left=lx+'px';c.style.top=ly+'px';c.style.width=LW+'px';c.style.height=LH+'px';c.style.transformOrigin='0 0';
+  /* transform that draws the logo box laid out at (lx,ly) with its mark w wide at (x,y), mark mw wide */
+  function tr(x,y,mw){var s=mw/(LW*MF);return'translate('+(x-lx)+'px,'+(y-ly)+'px) scale('+s+')'}
+  var atSplash=tr(sx,sy,sw);c.style.transform=atSplash;
   var E='cubic-bezier(.65,0,.35,1)',O='cubic-bezier(.22,1,.36,1)',F='cubic-bezier(.7,0,.2,1)';
-  var t0=performance.now(),minT=calm?250:mode==='full'?1450:280,skip=false,started=false;
-  if(!calm){
-    if(mode==='full'){
-      il.animate([{transform:lineS,opacity:1},{transform:tr(lx,ly,lw,l0[0]-lW*.5,l0[1],lW*1.7,.6),opacity:0,offset:.3},
-        {transform:'translate('+(-.35*B)+'px,0) scale(1,1)',opacity:0,offset:.7},{transform:'translate(0,0) scale(1,1)',opacity:1}],{duration:1300,easing:'ease-out',fill:'forwards'});
-      bs.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:950,easing:E,fill:'forwards'});
-      ib.animate([{transform:ballS},{transform:'translate(0,0) scale(1,1)'}],{duration:650,delay:250,easing:E,fill:'forwards'});
-      it.animate([{opacity:0,clipPath:'inset(0 100% 0 0)',transform:'translateX('+(-.18*B)+'px)'},{opacity:1,clipPath:'inset(0 0 0 0)',transform:'translateX(0)'}],{duration:520,delay:720,easing:O,fill:'forwards'});
-    }else{
-      bs.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:900,easing:E,fill:'forwards'});
-      /* still loading: keep the ball turning gently until the app is ready */
-      bs.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1400,delay:900,iterations:Infinity});
-    }
+  var t0=performance.now(),minT=calm?250:mode==='full'?1650:520,skip=false,started=false;
+  if(calm)lap.style.strokeDashoffset='0';
+  else if(mode==='full'){
+    lap.animate([{strokeDashoffset:'.705'},{strokeDashoffset:'0'}],{duration:760,delay:120,easing:E,fill:'forwards'});
+    c.animate([{transform:atSplash},{transform:'translate(0,0) scale(1)'}],{duration:620,delay:860,easing:E,fill:'forwards'});
+    wd.animate([{opacity:0,clipPath:'inset(0 66% 0 0)',transform:'translateX(-2%)'},{opacity:1,clipPath:'inset(0 0 0 0)',transform:'translateX(0)'}],{duration:520,delay:1080,easing:O,fill:'forwards'});
+  }else{
+    lap.animate([{strokeDashoffset:'.705'},{strokeDashoffset:'0'}],{duration:480,easing:E,fill:'forwards'});
+    /* still loading: the faded rest of the lap breathes until the app is ready */
+    rest.animate([{strokeOpacity:.25},{strokeOpacity:.45},{strokeOpacity:.25}],{duration:1400,delay:500,iterations:Infinity});
   }
+  function lg(){var cs=getComputedStyle(R0);return[(cs.getPropertyValue('--lg-a')||'#0e0f0c').trim(),(cs.getPropertyValue('--lg-w')||'#0e0f0c').trim()]}
   /* where the logo sits on the screen the app opens to */
   function target(){
-    var dk=document.documentElement.dataset.theme==='dark',a=document.getElementById('rsAuth');
-    if(a){var img=[].slice.call(a.querySelectorAll('img')).filter(function(i){return i.offsetWidth>0})[0];
-      if(img){var r=img.getBoundingClientRect();if(r.width>0){var hh=r.height||r.width/2,sx=r.width/600,sy=hh/300,ink=dk?'#f1f3ea':'#111111';
-        return{hide:[img],ball:[r.left+187*sx,r.top+115*sy,70*sx],lines:[r.left+153*sx,r.top+135*sy,31*sx],text:[r.left+276*sx,r.top+123*sy,171*sx,53*sy],ink:ink,lineInk:ink,
-          rise:[].slice.call(a.querySelectorAll('.box > *')).filter(function(n){return n.tagName!=='IMG'})}}}}
+    var a=document.getElementById('rsAuth'),k=lg();
+    if(a){var g=a.querySelector('.lg');if(g){var r=g.getBoundingClientRect();if(r.width>0)
+      return{hide:[g],x:r.left,y:r.top,mw:r.width*MF,word:true,a:k[0],w:k[1],rise:[].slice.call(a.querySelectorAll('.box > *')).filter(function(n){return n!==g})}}}
     if(window.rsReady&&!rsReady()&&performance.now()-t0<4200)return null;
     var br=document.querySelector('#app .bar .brand');
-    if(br&&br.offsetWidth){var sv=br.querySelector('svg'),tb=br.querySelector('b'),g=sv&&sv.querySelector('g[stroke]');
-      if(sv&&tb){var r2=sv.getBoundingClientRect(),sc=r2.height/100,fs=parseFloat(getComputedStyle(tb).fontSize),rb=tb.getBoundingClientRect(),rise=[];
-        var nav=document.querySelector('nav.tabs');if(nav)rise.push(nav);
-        return{app:true,hide:[br],ball:[r2.left+44*sc,r2.top+4*sc,92*sc],lines:[r2.left,r2.top+32*sc,40*sc],text:[rb.left+.047*fs,rb.top+.151*fs,2.318*fs,.695*fs],
-          ink:getComputedStyle(tb).color,lineInk:g?getComputedStyle(g).stroke:'#111111',rise:rise}}}
+    if(br&&br.offsetWidth){var f=br.querySelector('.lg-full'),m=br.querySelector('.lg-mark'),rise=[],nav=document.querySelector('nav.tabs');if(nav)rise.push(nav);
+      var r2=f&&f.getBoundingClientRect(),r3=m&&m.getBoundingClientRect();
+      if(r2&&r2.width>0){return{app:true,hide:[br],x:r2.left,y:r2.top,mw:r2.width*MF,word:true,a:k[0],w:k[1],rise:rise}}
+      if(r3&&r3.width>0){return{app:true,hide:[br],x:r3.left,y:r3.top,mw:r3.width,word:false,a:k[0],w:k[1],rise:rise}}}
     return null}
   function fallback(){if(started)return;started=true;el.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).onfinish=done}
   function handoff(tg){started=true;R0.classList.add('rsi-hide');
     if(calm){el.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}).onfinish=done;return}
-    var D=720,cur=function(n){var t=getComputedStyle(n).transform;return t&&t!=='none'?t:'translate(0,0) scale(1,1)'};
-    ib.animate([{transform:cur(ib)},{transform:tr(bx,by,B,tg.ball[0],tg.ball[1],tg.ball[2])}],{duration:D,easing:F,fill:'forwards'});
-    /* finish the turn so the ball lands upright, matching the real logo */
-    var m=getComputedStyle(bs).transform,ang=0;if(m&&m!=='none'){var v=m.match(/matrix\(([^)]+)\)/);if(v){var q=v[1].split(',').map(Number);ang=Math.atan2(q[1],q[0])*180/Math.PI;if(ang<0)ang+=360}}
-    bs.getAnimations().forEach(function(x){x.cancel()});
-    bs.animate([{transform:'rotate('+ang+'deg)'},{transform:'rotate('+(ang>1?360:0)+'deg)'}],{duration:D,easing:F,fill:'forwards'});
-    il.animate([{transform:cur(il),opacity:getComputedStyle(il).opacity},{transform:tr(lx,ly,lw,tg.lines[0],tg.lines[1],tg.lines[2]),opacity:1}],{duration:D,easing:F,fill:'forwards'});
-    lineG.animate([{stroke:'#c8ee27'},{stroke:'#c8ee27',offset:.12},{stroke:tg.lineInk,offset:.45},{stroke:tg.lineInk}],{duration:D,fill:'forwards'});
-    var tt=tr(tx,ty,T,tg.text[0],tg.text[1],tg.text[2],(tg.text[3]/tg.text[2])/(TH/T));
-    if(mode==='full'&&getComputedStyle(it).opacity>.5){it.animate([{transform:cur(it),opacity:1},{transform:tt,opacity:1}],{duration:D,easing:F,fill:'forwards'})}
-    else{it.animate([{transform:tt,opacity:0},{transform:tt,opacity:0,offset:.55},{transform:tt,opacity:1}],{duration:D,fill:'forwards'})}
-    textP.animate([{fill:'#f1f3ea'},{fill:'#f1f3ea',offset:.12},{fill:tg.ink,offset:.42},{fill:tg.ink}],{duration:D,fill:'forwards'});
+    var D=720,cur=function(n){var t=getComputedStyle(n).transform;return t&&t!=='none'?t:'translate(0,0) scale(1)'};
+    c.getAnimations().forEach(function(x){x.commitStyles&&x.commitStyles();x.cancel()});
+    c.animate([{transform:cur(c)},{transform:tr(tg.x,tg.y,tg.mw)}],{duration:D,easing:F,fill:'forwards'});
+    lap.getAnimations().forEach(function(x){x.finish()});lap.style.strokeDashoffset='0';
+    lap.animate([{stroke:'#c8ee27'},{stroke:'#c8ee27',offset:.12},{stroke:tg.a,offset:.45},{stroke:tg.a}],{duration:D,fill:'forwards'});
+    rest.getAnimations().forEach(function(x){x.cancel()});
+    rest.animate([{stroke:'#c8ee27',strokeOpacity:.25},{stroke:'#c8ee27',strokeOpacity:.25,offset:.12},{stroke:tg.a,strokeOpacity:.25,offset:.45},{stroke:tg.a,strokeOpacity:.25}],{duration:D,fill:'forwards'});
+    var wo=+getComputedStyle(wd).opacity;wd.getAnimations().forEach(function(x){x.commitStyles&&x.commitStyles();x.cancel()});
+    if(tg.word){if(wo>.5)wd.style.opacity='1';else wd.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:D,fill:'forwards'})}
+    else wd.animate([{opacity:wo},{opacity:0,offset:.35},{opacity:0}],{duration:D,fill:'forwards'});
+    wp.animate([{fill:'#f1f3ea'},{fill:'#f1f3ea',offset:.12},{fill:tg.w,offset:.42},{fill:tg.w}],{duration:D,fill:'forwards'});
     if(tg.app&&window.rsEnter)rsEnter(Math.round(D*.6));
     tg.rise.forEach(function(n,i){try{n.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:500,delay:D*.6+Math.min(i,7)*50,easing:O,fill:'backwards'})}catch(e){}});
-    /* the dark curtain opens as a circle around the ball, following it as it flies */
+    /* the dark curtain opens as a circle around the mark, following it as it flies */
     el.style.background='transparent';var R=Math.hypot(W,H)*1.05,ts=performance.now();
-    (function step(){if(over)return;var p=Math.min(1,(performance.now()-ts)/(D*.95)),q=p<.12?0:(p-.12)/.88,e=q*q*(3-2*q),rb2=ib.getBoundingClientRect();
-      hole.setAttribute('cx',rb2.left+rb2.width/2);hole.setAttribute('cy',rb2.top+rb2.height/2);hole.setAttribute('r',Math.max(rb2.width*.46,e*R));
+    (function step(){if(over)return;var p=Math.min(1,(performance.now()-ts)/(D*.95)),q=p<.12?0:(p-.12)/.88,e=q*q*(3-2*q),rb=c.getBoundingClientRect(),mw=rb.width*MF;
+      hole.setAttribute('cx',rb.left+mw/2);hole.setAttribute('cy',rb.top+rb.height/2);hole.setAttribute('r',Math.max(mw*.62,e*R));
       if(p<1)requestAnimationFrame(step)})();
     setTimeout(done,D+60)}
   (function poll(){if(over||started)return;var now=performance.now();
@@ -265,8 +254,10 @@ try{
 #app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
-.brand svg{height:24px;width:auto;display:block}
-.brand b{font:800 var(--fs-title)/1 Archivo,Inter,sans-serif;font-stretch:75%;letter-spacing:-.03em}
+.brand svg{height:22px;width:auto;display:block}
+.brand .lg-mark{display:none;height:24px}
+:root{--lg-a:#0e0f0c;--lg-w:#0e0f0c}[data-theme=dark]{--lg-a:#c8ee27;--lg-w:#f1f3ea}
+.lg .lgl{fill:var(--lg-a)}.lg .lgr{fill:var(--lg-a);opacity:.25}.lg .lgw{fill:var(--lg-w)}
 .me{display:flex;align-items:center;gap:8px;text-decoration:none;padding:4px 4px 4px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--gb);box-shadow:var(--sh);min-height:44px}
 .me .lv{font-size:var(--fs-fn);font-weight:700}
 .me .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,#f4ffc8,#dff58c);display:grid;place-items:center;overflow:hidden}
@@ -878,8 +869,8 @@ html.bigtext .sec{flex-wrap:wrap;row-gap:2px}
 .me .lv{white-space:nowrap}
 .bar .gear,.bar .me{flex:none}
 .bar .brand{min-width:44px;flex:0 1 auto;overflow:hidden}
-@media (max-width:359px){.bar .brand b{display:none}}
-html.bigtext .bar .brand b{display:none}
+@media (max-width:359px){.bar .brand .lg-full{display:none}.bar .brand .lg-mark{display:block}}
+html.bigtext .bar .brand .lg-full{display:none}html.bigtext .bar .brand .lg-mark{display:block}
 small{font-size:var(--fs-fn)}
 .lnk,button.lnk,.sec a{min-width:44px;justify-content:center}
 .q .seg{gap:1px;padding:2px}
@@ -917,7 +908,7 @@ const today=()=>ds(new Date());
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 const RANKS=['Rookie','Starter','Regular','Committed','Dedicated','Athlete','Competitor','Elite','Machine','Legend'];
 const STATS=[['str','Strength','Gym'],['end','Endurance','Running'],['agi','Agility','Sports'],['dis','Discipline','Habits and consistency']];
-const LOGO=`<svg viewBox="0 0 140 100" aria-hidden="true"><g stroke="#111" stroke-width="7" stroke-linecap="round"><path d="M8 36H34"/><path d="M4 50H36"/><path d="M14 64H34"/></g><circle cx="90" cy="50" r="46" fill="#c8ee27"/><clipPath id="rsclip"><circle cx="90" cy="50" r="46"/></clipPath><g fill="none" stroke="#111" stroke-width="6" clip-path="url(#rsclip)"><path d="M62 0Q86 50 62 100"/><path d="M118 0Q94 50 118 100"/></g></svg>`;
+const LOGO=window.RS_LG.replace(' role="img" aria-label="Runset"',' aria-hidden="true"')+window.RS_LGM;
 const ICON={run:'<svg viewBox="0 0 24 24"><path d="M3 8h6M2 12h7M4 16h5"/><path d="M13 5l6 7-6 7"/></svg>',gym:'<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 10v4M20.5 10v4M6.5 12h11"/></svg>',tennis:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6.2c3.2 3.2 3.2 8.4 0 11.6M18 6.2c-3.2 3.2-3.2 8.4 0 11.6"/></svg>',task:'<svg viewBox="0 0 24 24"><path d="M10 7h10M10 12h10M10 17h10M4 7l1.3 1.3L8 5.6M4 12.5l1.3 1.3L8 11.1"/></svg>'};
 
 const S={cfg:null,cfgState:'loading',set:null,setReady:false,logs:{},date:today(),db:null,dirty:{},open:{},view:'today',need:false,o:null,sheet:null};
@@ -1570,8 +1561,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 
 /* Phase G: "XP, levels and streaks" (Settings > Profile and look). Off hides them everywhere; the pup stays. */
 const gameOn=()=>ST('game',true)!==false;
-function topbar(){const lv=S.o?S.o.level:1;let stk='',stl='';if(!gameOn())return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}<b>runset</b></a><span class="tbr"><a class="me" href="#pup" aria-label="Your pup"><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`;try{const q=S.o&&sessionStreak();if(q&&q.ready){if(q.cur){stk=q.cur;stl=q.cur+' session'+(q.cur===1?'':'s')+' in a row'}else if(S.o.streak){stk=S.o.streak+' wk';stl=S.o.streak+'-week streak'}}}catch(e){}
-  return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}<b>runset</b></a><span class="tbr"><a class="me" href="#pup" title="${stl?esc(stl)+' · ':''}Your pup">${stk?`<span class="stk"><span aria-hidden="true">🔥 </span>${stk}<span class="vh"> streak,</span></span>`:''}<span class="lv">Level ${lv}</span><span class="vh">, your pup</span><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`}
+function topbar(){const lv=S.o?S.o.level:1;let stk='',stl='';if(!gameOn())return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}</a><span class="tbr"><a class="me" href="#pup" aria-label="Your pup"><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`;try{const q=S.o&&sessionStreak();if(q&&q.ready){if(q.cur){stk=q.cur;stl=q.cur+' session'+(q.cur===1?'':'s')+' in a row'}else if(S.o.streak){stk=S.o.streak+' wk';stl=S.o.streak+'-week streak'}}}catch(e){}
+  return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}</a><span class="tbr"><a class="me" href="#pup" title="${stl?esc(stl)+' · ':''}Your pup">${stk?`<span class="stk"><span aria-hidden="true">🔥 </span>${stk}<span class="vh"> streak,</span></span>`:''}<span class="lv">Level ${lv}</span><span class="vh">, your pup</span><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`}
 function header(title,sub,nav,back,bl){
   return topbar()+`<div class="ttl">${back?`<a class="backl" href="${back}">‹ ${bl||'You'}</a>`:''}<div class="tr"><h1>${title}</h1>${nav?'<div class="arr"><button class="icon-btn" data-a="day" data-v="-1" aria-label="Previous day">‹</button><button class="icon-btn" data-a="day" data-v="1" aria-label="Next day">›</button></div>':''}</div>${sub?`<p>${sub}</p>`:''}</div><div class="save" id="save"></div>`;
 }
@@ -3233,8 +3224,7 @@ async function makeCard(date,k){const D=cardData(date,k);if(!D)return null;const
   const F=(w,sz,f)=>w+' '+sz+'px '+(f||'Archivo, -apple-system, system-ui, sans-serif');
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f7ffd9');g.addColorStop(.55,'#eef0ea');g.addColorStop(1,'#e4f5a6');x.fillStyle=g;x.fillRect(0,0,W,H);
   const rg=x.createRadialGradient(880,260,0,880,260,620);rg.addColorStop(0,'rgba(200,238,39,.55)');rg.addColorStop(1,'rgba(200,238,39,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
-  const logo=await svgImg(LOGO,'');if(logo)x.drawImage(logo,80,96,98,70);
-  x.fillStyle='#111';x.font=F('800',64);x.fillText('runset',190,152);
+  const logo=await svgImg(window.RS_LGCARD,'');if(logo)x.drawImage(logo,80,96,64*717.26/138,64);
   x.font=F('600',38,'Inter, -apple-system, sans-serif');x.fillStyle='#55554f';x.textAlign='right';x.fillText(D.when,W-80,148);x.textAlign='left';
   x.fillStyle='#111';x.font=F('800',112);const words=String(D.title).split(/\s+/);let line='',y=380;const lines=[];
   words.forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>W-160&&line){lines.push(line);line=w}else line=t});lines.push(line);
@@ -3588,7 +3578,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230135452';
+const RS_BUILD='20261230183207';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

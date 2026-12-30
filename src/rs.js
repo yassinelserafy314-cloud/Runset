@@ -65,7 +65,7 @@ function collection(name){
 /* ---------- sign-in screen ---------- */
 const css=`#rsAuth{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f4f5f0);font:var(--fs-body,1.0625rem)/1.45 -apple-system,system-ui,sans-serif;color:var(--ink,#0e0f0c)}
 #rsAuth .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
-#rsAuth img{width:200px;margin:0 auto 8px;display:block}
+#rsAuth .lg,#rsAuth img{width:200px;height:auto;margin:6px auto 14px;display:block}
 #rsAuth img.dk,[data-theme=dark] #rsAuth img.lt{display:none}
 [data-theme=dark] #rsAuth img.dk{display:block}
 #rsAuth h1{font-size:var(--fs-title,1.375rem);font-weight:700;text-align:center;margin:0}
@@ -101,7 +101,7 @@ function authScreen(mode){
     let keep={};
     const draw=(msg,isErr)=>{
       const t={in:['Sign in','Welcome back.','Sign in'],up:['Create your account','Train, level up your pup, and compare with friends.','Create account'],reset:['Reset password','We’ll email you a link to set a new one.','Send link'],newpw:['Set a new password','Choose a password with at least 8 characters.','Save password']}[m];
-      el.innerHTML=`<form class="box" novalidate><img class="lt" src="${window.RS_BASE||''}icon-wordmark.png" alt="Runset"><img class="dk" src="${window.RS_BASE||''}icon-wordmark-dark.png" alt="Runset"><h1>${t[0]}</h1><p>${t[1]}</p>${m==='up'?'<div class="pv" role="img" aria-label="Preview of Today: how ready you are, then your next session"><span class="pvt" aria-hidden="true">Good</span><span class="pvx" aria-hidden="true"><small>Readiness</small><b>Train as planned</b></span><span class="pvc" aria-hidden="true"><span><b>Gym A · Full body</b><small>6 exercises · 50 min</small></span><i>Start session</i></span></div>':''}
+      el.innerHTML=`<form class="box" novalidate>${window.RS_LG||'<img src="'+(window.RS_BASE||'')+'icon-wordmark.png" alt="Runset">'}<h1>${t[0]}</h1><p>${t[1]}</p>${m==='up'?'<div class="pv" role="img" aria-label="Preview of Today: how ready you are, then your next session"><span class="pvt" aria-hidden="true">Good</span><span class="pvx" aria-hidden="true"><small>Readiness</small><b>Train as planned</b></span><span class="pvc" aria-hidden="true"><span><b>Gym A · Full body</b><small>6 exercises · 50 min</small></span><i>Start session</i></span></div>':''}
         ${m==='up'?'<label class="fl" for="rsName">Your first name <small>shown to friends</small></label><input id="rsName" name="name" autocomplete="given-name" placeholder="e.g. Sara" maxlength="24" required>':''}
         ${m!=='newpw'?`${m==='up'?'<label class="fl" for="rsEmail">Email</label>':''}<input id="rsEmail" name="email" type="email" autocomplete="email" placeholder="${m==='up'?'you@example.com':'Email'}" required>`:''}
         ${m!=='reset'?`${m==='up'?'<label class="fl" for="rsPw">Password <small>at least 8 characters</small></label>':''}<input id="rsPw" name="pw" type="password" autocomplete="${m==='in'?'current-password':'new-password'}" placeholder="${m==='up'?'Choose a password':'Password'}" minlength="8" required>`:''}

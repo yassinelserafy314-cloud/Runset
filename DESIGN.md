@@ -8,7 +8,7 @@ Sources and reasoning: the UI and UX plan doc (Claude Docs, "Runset UI and UX au
 - Lime fills, it never writes. Lime is for the main button, progress and selected states. Lime as text uses lime ink.
 - Ground is flat and calm: no gradient washes behind screens. Cards are white (light) or `#161813` (dark).
 - Readiness is drawn as a track (a rounded stadium shape), not a circle. The logo and app icon get their own session after the Today redesign.
-- Archivo is only for the wordmark (condensed, as the logo is drawn) and big numbers (set wide, `font-stretch:112%`). Everything else uses the iPhone's own font.
+- Archivo is only for big numbers (set wide, `font-stretch:112%`). The wordmark is not typed: it is the logo file (see Logo). Everything else uses the iPhone's own font.
 
 ## The readiness track
 
@@ -148,3 +148,10 @@ Sports and runs ask "Effort" with four buttons: Easy, Medium, Hard, Max (two row
 - Settings > Profile and look > Game: "XP, levels and streaks". Off keeps the pup but hides the level chip, XP on the finish sheet and done card, the level bar, Bonus XP, the rank, and new-gear pop-ups.
 - Sign-up shows one small preview of Today (readiness, then the next session). Tips stay where they apply (the first-session tip in the gym session), not as banners.
 - Activity on Friends shows the newest 8 posts grouped by day; Show more adds 8 at a time up to the two weeks loaded, then "That's the last two weeks."
+
+## Logo
+- The logo is the readiness lap (the mark) with the runset wordmark, both leaning 12°. The lime is the lap done; the faded part still to go is the r of runset. Masters, icons and the guidelines are in `brand/kit` (`brand/kit/guidelines/runset-logo-guidelines.pdf`).
+- In the app the logo is markup, not an image: `window.RS_LG` (mark and word) and `window.RS_LGM` (mark only), set in the `<head>`. Colours come from `--lg-a` (ink on light, lime on dark) and `--lg-w` (ink on light, paper on dark); the faded r is `--lg-a` at 25 %.
+- The top bar shows the full logo, 22 px tall, and the mark alone below 360 px wide or at the largest text size. The share card uses `window.RS_LGCARD`.
+- The startup intro picks up from the iPhone launch screen (`native/resources/splash-2732.png`: the faded lap, 640 px wide, centred on #111). First open: the lime runs round 70 % of the lap, the word slides in, and the logo flies to the top bar or the sign-in logo. Later launches only fill the lap.
+- Never lime on a light background; never retype the word in a font: its r is custom.
