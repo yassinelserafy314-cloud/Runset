@@ -115,3 +115,6 @@ Never write a font size in rem or px; use one of these tokens.
 
 - `test/ux_audit.py` and `test/ux_audit2.py` measure words, tap sizes, font sizes and accessibility (axe) on every screen, light and dark. Targets: 0 taps under 44 pt, 0 axe issues, only the eight sizes.
 - The full test suite must pass before a commit.
+
+### Effort (sports)
+Sports ask "Effort" with four buttons: Easy, Medium, Hard, Max (wraps to two rows when space is tight) (stored as `effort` 1–4). It replaced the 1–5 "How it went" on 30 Dec; older logs still show "felt N/5". Runs keep their 1–10 effort select until phase D.

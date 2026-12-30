@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230094423"></script>
-<script src="src/rs.js?v=20261230094423"></script>
-<script src="src/health.js?v=20261230094423"></script>
+<script src="vendor/supabase.js?v=20261230095717"></script>
+<script src="src/rs.js?v=20261230095717"></script>
+<script src="src/health.js?v=20261230095717"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -327,6 +327,7 @@ details li{margin:4px 0}
 .tedit input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .grid3 label{font-size:var(--fs-fn);color:var(--mute);display:grid;gap:4px}
+.qeff{margin:10px 0}.qeff>span{display:block;font-size:var(--fs-sub);color:var(--mute);margin-bottom:6px}.qeff .seg{display:grid;grid-template-columns:repeat(4,1fr)}html.bigtext .qeff .seg{grid-template-columns:repeat(2,1fr)}@media (max-width:339px){.qeff .seg{grid-template-columns:repeat(2,1fr)}}.qeff .seg button{padding:0 4px;font-size:var(--fs-sub)}
 .q{display:grid;grid-template-columns:5.75rem minmax(0,1fr);gap:8px;align-items:center;margin:10px 0}
 .q>span{font-size:var(--fs-sub);color:var(--mute)}
 .srcl{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-cap);font-weight:600;color:#1f4fb8;background:rgba(47,111,236,.1);padding:3px 9px;border-radius:999px;margin-top:6px}
@@ -1928,28 +1929,32 @@ const rowMin=r=>Math.round(rowPhases(r).reduce((a,x)=>a+x.s,0)/60);
 const rowPiece=r=>`${r.reps>1?r.reps+' × ':''}${r.on} ${r.unit==='m'?'m':'min'}`;
 function rowDesc(r){return`${rowPiece(r)} at ${r.spm} strokes/min${r.reps>1&&r.rest?', '+r.rest+' min easy between':''}${r.warm?' · '+r.warm+' min warm-up':''}${r.cool?', '+r.cool+' min cool-down':''} · about ${rowMin(r)} min`}
 const split500=x=>{const km=+x.km,mn=+x.min;if(!(km>0&&mn>0))return'';const p=mn*60/(km*2);return Math.floor(p/60)+':'+pad(Math.round(p%60))+' /500 m'};
+// Effort for sports (Yassin, 30 Dec): replaces the vague 1–5 "How it went". Stored as effort 1–4; older logs keep their rating.
+const EFFORT=['Easy','Medium','Hard','Max'];
+const effortTxt=x=>x.effort?EFFORT[x.effort-1]+' effort':x.rating?'felt '+esc(x.rating)+'/5':'';
+const effortRow=(id,x)=>`<div class="qeff"><span id="eff-${esc(id)}">Effort</span><div class="seg" role="group" aria-labelledby="eff-${esc(id)}">${EFFORT.map((w,i)=>`<button class="${x.effort==i+1?'on':''}" aria-pressed="${x.effort==i+1}" data-a="seg" data-f="${esc(id)}.effort" data-v="${i+1}">${w}</button>`).join('')}</div></div>`;
 function cRow(date,id){const sp=sportOf(id),r=rowPlan(sp),l=L(date),x=l[id]||{},open=S.open[date+id],nx=S.nextK===id,nm=esc(sp.name),fr=frOf(dayOv(date),id);
-  if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${[x.km&&esc(x.km)+' km',x.min&&esc(x.min)+' min',split500(x)&&esc(split500(x)),x.spm&&esc(x.spm)+' spm',x.rating&&'felt '+esc(x.rating)+'/5'].filter(Boolean).join(' · ')}</div>${x.src==='apple'?'<span class="srcl">From Apple Health</span>':''}</div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
+  if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${[x.km&&esc(x.km)+' km',x.min&&esc(x.min)+' min',split500(x)&&esc(split500(x)),x.spm&&esc(x.spm)+' spm',effortTxt(x)].filter(Boolean).join(' · ')}</div>${x.src==='apple'?'<span class="srcl">From Apple Health</span>':''}</div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
   const lf=lateFix(date,id);
   return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<h3>${nm} · ${esc(rowPiece(r))}</h3><p class="mute" style="margin:6px 0 12px">${esc(rowDesc(r))}${sp.place?' · '+esc(sp.place):''}</p>
   ${r.note?`<p class="shortn">${esc(r.note)}</p>`:''}
   <button class="btn acc" data-a="rowtimer" data-s="${esc(id)}">Start piece timer</button>
   <div class="grid3"><label>Distance<input inputmode="decimal" data-in="${esc(id)}.km" value="${esc(x.km??'')}" placeholder="km"></label><label>Minutes<input inputmode="numeric" data-in="${esc(id)}.min" value="${esc(x.min??'')}" placeholder="min"></label><label>Avg rate<input inputmode="numeric" data-in="${esc(id)}.spm" value="${esc(x.spm??'')}" placeholder="spm"></label></div>
-  <div class="q"><span>How it went</span><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${x.rating==v?'on':''}" data-a="seg" data-f="${esc(id)}.rating" data-v="${v}">${v}</button>`).join('')}</div></div>
+  ${effortRow(id,x)}
   <div class="q"><span>Notes</span><input data-in="${esc(id)}.focus" value="${esc(x.focus??'')}" placeholder="Water, wind, technique" aria-label="Notes"></div>
   <p class="mute" style="font-size:var(--fs-fn);margin:4px 0 0">Rowing with RowingCoach or your watch? Distance and time fill in from Apple Health after you finish.</p>
   <button class="btn full" data-a="done" data-k="${esc(id)}">${x.done?'Save changes':'Mark rowing done'}</button>
   ${x.done?'':!lf.ok?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">${esc(lf.why)}</p>`:`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(id)}" data-d="${date}">Cancelled</button><label class="btn ghost sm tmove" style="flex:1">Move day<input type="date" data-smove="${date}" data-s="${esc(id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>`}${fr?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`}
 function cSport(date,id){if(isRow(id))return cRow(date,id);
   const sp=sportOf(id),l=L(date),x=l[id]||{},open=S.open[date+id],nx=S.nextK===id,nm=esc(sp.name),dm=sp.min||60,fr=frOf(dayOv(date),id);
-  if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${esc(x.min||dm)} min${x.rating?' · felt '+esc(x.rating)+'/5':''}${x.focus?' · '+esc(x.focus):''}</div></div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
+  if(x.done&&!open)return`<div class="card item done" data-k="${esc(id)}">${kr(id,tLabel(id,date))}<div class="head"><div><h3>${nm}</h3><div class="mute">${esc(x.min||dm)} min${effortTxt(x)?' · '+effortTxt(x):''}${x.focus?' · '+esc(x.focus):''}</div></div><button class="btn ghost sm" data-a="open" data-k="${esc(id)}">Edit</button></div>${canCard()?`<button class="lnk shr" data-a="card" data-k="${esc(id)}">Share a card</button>`:''}</div>`;
   if(!open&&!x.done){const mo=S.smenu===date+id,lf=lateFix(date,id),lime=S.limeK===id;
     return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<div class="head"><div><h3>${nm}</h3><div class="mute">${esc(dm)} min${sp.place?' · '+esc(sp.place):''}</div></div>${lf.ok?`<button class="icon-btn more" data-a="smenu" data-k="${esc(id)}" aria-label="More for ${nm}" aria-expanded="${mo}">⋯</button>`:''}</div>
     ${mo&&lf.ok?`<div class="row smenu" style="margin-top:10px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(id)}" data-d="${date}">Cancelled</button><label class="btn ghost sm tmove" style="flex:1">Move day<input type="date" data-smove="${date}" data-s="${esc(id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>`:''}
     <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-a="open" data-k="${esc(id)}">Details</button><button class="btn ${lime?'acc':'ghost'}" style="flex:1" data-a="done" data-k="${esc(id)}">Mark ${esc(sp.name.toLowerCase())} done</button></div>${!lf.ok?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">${esc(lf.why)}</p>`:lf.late?'<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Missed it? You can fix one past day a week, until the end of the next day.</p>':lf.free?'<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">A plan change put this here, so fixing it never costs your streak.</p>':''}${fr?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`}
   return`<div class="card item ${nx?'next':''}">${kr(id,tLabel(id,date),nx)}<div class="head"><div><h3>${nm}</h3>${sp.place?`<p class="mute" style="margin-top:2px">${esc(sp.place)}</p>`:''}</div>${!x.done?`<button class="btn ghost sm" data-a="close" data-k="${esc(id)}">Close</button>`:''}</div>
   <div class="q"><span>Minutes</span><input aria-label="Minutes" inputmode="numeric" data-in="${esc(id)}.min" value="${esc(x.min??dm)}"></div>
-  <div class="q"><span>How it went</span><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${x.rating==v?'on':''}" data-a="seg" data-f="${esc(id)}.rating" data-v="${v}">${v}</button>`).join('')}</div></div>
+  ${effortRow(id,x)}
   <div class="q"><span>Worked on</span><input aria-label="Worked on" data-in="${esc(id)}.focus" value="${esc(x.focus??'')}" placeholder="What you practised"></div>
   <button class="btn full" data-a="done" data-k="${esc(id)}">${x.done?'Save changes':'Mark '+esc(sp.name.toLowerCase())+' done'}</button>
   ${x.done?'':(()=>{const lf=lateFix(date,id);if(!lf.ok)return`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">${esc(lf.why)}</p>`;return`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn ghost sm" style="flex:1" data-a="scancel" data-s="${esc(id)}" data-d="${date}">Cancelled</button><label class="btn ghost sm tmove" style="flex:1">Move day<input type="date" data-smove="${date}" data-s="${esc(id)}" min="${today()}" aria-label="Move ${nm} to another day"></label></div>${lf.late?'<p class="mute" style="font-size:var(--fs-fn);margin-top:6px">Missed it? You can fix one past day a week, until the end of the next day.</p>':lf.free?'<p class="mute" style="font-size:var(--fs-fn);margin-top:6px">A plan change put this here, so fixing it never costs your streak.</p>':''}`})()}${fr?`<p class="mute" style="font-size:var(--fs-fn);margin-top:8px">Moved here from ${esc(shortDay(fr))}. <button class="lnk" data-a="sundo" data-s="${esc(id)}" data-d="${date}">Undo</button></p>`:''}</div>`;
@@ -3081,7 +3086,7 @@ function cardData(date,k){const l=L(date),d=pd(date),when=DOW[d.getDay()]+' '+d.
     return{when,title:sess.name,stats:[[n,'sets'],[ex,'exercises'],...(vol?[[Math.round(vol).toLocaleString(),'kg lifted']]:[])],mus:sessMus(sess)}}
   if(k==='run'){const x=l.run||{};return{when,title:x.km?x.km+' km run':'Run',stats:[...(x.km?[[x.km,'km']]:[]),...(x.min?[[x.min,'min']]:[]),...(paceOf(x)?[[paceOf(x).replace(/\s*\/km/,''),'min/km']]:[])],mus:['quads','hamstrings','glutes','calves']}}
   const sp=sportOf(k),x=l[k]||{};if(sp.kind==='row')return{when,title:sp.name||'Rowing',stats:[...(x.km?[[x.km,'km']]:[]),[x.min||rowMin(rowPlan(sp)),'min'],...(split500(x)?[[split500(x).replace(' /500 m',''),'per 500 m']]:x.spm?[[x.spm,'strokes/min']]:[])],mus:['lats','upperback','quads','glutes','hamstrings','biceps','core']};
-  return{when,title:sp.name||'Session',stats:[[x.min||sp.min||60,'min'],...(x.rating?[[x.rating+'/5','felt']]:[])],mus:[]}}
+  return{when,title:sp.name||'Session',stats:[[x.min||sp.min||60,'min'],...(x.effort?[[EFFORT[x.effort-1],'effort']]:x.rating?[[x.rating+'/5','felt']]:[])],mus:[]}}
 function svgImg(svg,css){return new Promise(r=>{const im=new Image();const src=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/(<svg[^>]*>)/,'$1<style>'+css+'</style>');im.onload=()=>r(im);im.onerror=()=>r(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
 async function makeCard(date,k){const D=cardData(date,k);if(!D)return null;const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   try{await Promise.all([document.fonts.load('800 120px Archivo'),document.fonts.load('600 40px Inter')])}catch(e){}
@@ -3440,7 +3445,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230094423';
+const RS_BUILD='20261230095717';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}
