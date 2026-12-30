@@ -10,18 +10,15 @@
 </head>
 <body>
 <!-- The iPhone app shows exercise videos through this page. YouTube only plays embeds that come from a normal https page,
-     and the app itself runs from inside the phone (capacitor://), so the app frames this page and this page frames YouTube. -->
+     and the app itself runs from inside the phone (capacitor://), so the app frames this page and this page frames YouTube.
+     The player frame is written in the page, not added by script: the iPhone web view can leave out the Referer header on
+     frames that scripts add, and YouTube refuses to play without it (error 153). -->
+<iframe id="p" title="Exercise video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <script>
 (function(){
   var v=(new URLSearchParams(location.search).get('v')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,11);
   if(!v)return;
-  var f=document.createElement('iframe');
-  f.src='https://www.youtube-nocookie.com/embed/'+v+'?playsinline=1&rel=0&modestbranding=1&origin='+encodeURIComponent(location.origin);
-  f.title='Exercise video';
-  f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-  f.allowFullscreen=true;
-  f.referrerPolicy='strict-origin-when-cross-origin';
-  document.body.appendChild(f);
+  document.getElementById('p').src='https://www.youtube-nocookie.com/embed/'+v+'?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
 })();
 </script>
 </body>
