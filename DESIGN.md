@@ -127,3 +127,11 @@ Sports and runs ask "Effort" with four buttons: Easy, Medium, Hard, Max (two row
 ## Gym session
 - Each exercise shows its name, sets × target, the target line, the last-time line, an i button and How to. Muscles, cues and the warm-up note open behind i.
 - The header counts sets done ("3 of 12 sets"). Weight and reps are typed; there are no ± steppers (deferred, see the plan).
+
+## Navigation (phase E)
+- Five tabs: Today, Plan, Coach, Friends, You. Each is a place, not an action.
+- Coach is a tab. When the AI coach is off, the tab shows what it does and one "Turn on AI coach" button (consent still comes from that flow). New coach changes show as a dot on the tab. The floating coach button is retired. While typing to the coach the tab bar hides so the keyboard and composer have room.
+- You is a hub: the pup with level and XP, then rows for Progress, Pup and gear, Settings. Those screens have "‹ You" above the title. Settings left the top bar.
+- The top bar holds the Runset mark and the level chip only.
+- The program builder stays under Plan ("Edit program"); its step flow comes in phase F.
+- Friend chats and the first-run intake still hide the tab bar; they are pushed screens, not tabs.

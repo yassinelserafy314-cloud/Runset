@@ -21,9 +21,9 @@ window.rsTheme=th;sz();th();if(mq&&mq.addEventListener)mq.addEventListener('chan
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Runset">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="vendor/supabase.js?v=20261230105807"></script>
-<script src="src/rs.js?v=20261230105807"></script>
-<script src="src/health.js?v=20261230105807"></script>
+<script src="vendor/supabase.js?v=20261230113405"></script>
+<script src="src/rs.js?v=20261230113405"></script>
+<script src="src/health.js?v=20261230113405"></script>
 <meta name="claude:search" content="Runset, a personal training app for planning and logging gym workouts, runs and your own sports, with friends. Each morning it opens on the day's plan with a set-by-set workout player, rest timer, run/walk interval timer, check-in and habit ticks. Progress is gamified with XP, levels, streaks, quests and achievements, and an animated puppy avatar that grows and unlocks gear as you level up. Similar to a minimal workout log or a virtual-pet habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -728,6 +728,17 @@ nav.tabs a.badge .dot{display:block}
 .threads .fm{flex:1;min-width:0}.threads small{display:block;color:var(--mute);font-size:var(--fs-fn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .threads .tm{font-size:var(--fs-cap);color:var(--mute)}
 body.inchat nav.tabs{display:none}
+html.bigtext nav.tabs a{font-size:calc(var(--fs-cap) * .8)}@media (max-width:359px){nav.tabs a{font-size:calc(var(--fs-cap) * .92)}html.bigtext nav.tabs a{font-size:calc(var(--fs-cap) * .74)}}
+.bar .brand{min-height:44px;display:flex;align-items:center}
+body.coachtab .chin{bottom:calc(80px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}body.coachtab .msgs{padding-bottom:240px}
+body.coachtab.typing nav.tabs{display:none}body.coachtab.typing .chin{bottom:0}
+.backl{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding-right:8px;color:var(--limeink);font-weight:700;font-size:var(--fs-body);text-decoration:none;margin:-6px 0 -4px}
+.yhero{display:flex;align-items:center;gap:14px}.ypup{flex:none;width:72px;height:72px;display:grid;place-items:center}.ypup svg{width:72px;height:72px}
+.yhero>div{flex:1;min-width:0}.yhero b{display:block;font-size:var(--fs-title);font-weight:800}.yhero small{display:block;color:var(--mute);font-size:var(--fs-fn);margin-top:2px}
+.lvbar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:8px}.lvbar i{display:block;height:100%;border-radius:9px;background:var(--lime)}
+.ylist{padding:4px 0}.yrow{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 18px;color:var(--ink);text-decoration:none}.yrow+.yrow{border-top:1px solid var(--line,rgba(0,0,0,.08))}
+.yrow .ndot{position:static;margin:0}.yrow b{flex:1;font-size:var(--fs-body);font-weight:600}.yic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.coff{text-align:center;padding-top:26px}.coff .cico{margin:0 auto;display:grid;place-items:center;width:56px;height:56px}.coff .cico svg{width:44px;height:44px}.coff h2{margin:10px 0 6px;font-size:var(--fs-title)}.coff ul{text-align:left;margin:10px 0 18px;padding-left:20px;color:var(--ink);font-size:var(--fs-sub);line-height:1.5}.coff .fnote{margin-top:12px}
 #coachfab{position:fixed;left:0;top:0;z-index:6;width:64px;height:64px;display:block;text-decoration:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform;opacity:0;--dir:1}
 #coachfab.rdy{opacity:1;transition:opacity .3s}#coachfab[hidden]{display:none}
 #coachfab .in{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(2);backdrop-filter:blur(24px) saturate(2);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 14px 30px -10px rgba(0,0,0,.38);transition:transform .38s var(--spring),opacity .3s,background .4s}
@@ -875,11 +886,12 @@ small{font-size:var(--fs-fn)}
 <nav class="tabs" aria-label="Sections">
 <a href="#today" data-t="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</a>
 <a href="#week" data-t="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
+<a href="#coach" data-t="coach"><svg viewBox="0 0 24 24"><path d="M7 4h10a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-6l-5 4v-4H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path d="M12 7.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></svg>Coach<span class="dot"></span></a>
 
 <a href="#friends" data-t="friends"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.6-.2 4.5 1.4 5 4.4"/></svg>Friends<span class="dot"></span></a>
 
 
-<a href="#progress" data-t="you" id="youtab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></svg>You<span class="dot"></span></a>
+<a href="#you" data-t="you" id="youtab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></svg>You<span class="dot"></span></a>
 </nav>
 <aside aria-label="AI coach"><a id="coachfab" class="r" href="#coach" aria-label="Your AI coach" hidden><span class="in" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 3H17A4 4 0 0 1 21 7V13A4 4 0 0 1 17 17H11L6 21.5V17H7A4 4 0 0 1 3 13V7A4 4 0 0 1 7 3Z M12 5.8C12.4 8.4 13.6 9.6 16.2 10C13.6 10.4 12.4 11.6 12 14.2C11.6 11.6 10.4 10.4 7.8 10C10.4 9.6 11.6 8.4 12 5.8Z"/></svg></span><b class="nb" hidden></b><span class="pv" role="status"></span></a></aside>
 
@@ -1530,7 +1542,7 @@ function render(){fabUpdate();
   if(S.fin&&(S.view!=='today'||S.date!==S.fin.date))S.fin=null;
   S.o=compute();
   checkUnlocks();
-  if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
+  if(S.view==='week')vWeek();else if(S.view==='progress')vProgress();else if(S.view==='settings')vSettings();else if(S.view==='pup')vPup();else if(S.view==='you')vYou();else if(S.view==='build')vBuild();else if(S.view==='friends')vFriends();else if(S.view==='chat')vChat();else if(S.view==='coach')vCoach();else if(S.view==='intake')vIntake();else vToday();
   pushStats();termsGate();if(!document.getElementById('termsgate'))aiRecheck();
   const tab=document.querySelector('nav.tabs a[data-t="you"]');if(tab)tab.classList.toggle('badge',newIds().length>0);
   const ft=document.querySelector('nav.tabs a[data-t="friends"]');if(ft)ft.classList.toggle('badge',FR.cheers.some(x=>!x.seen)||FR.reqIn.length>0||unreadCount()>0);
@@ -1551,9 +1563,9 @@ function safeRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'|
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(S.need&&!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&app.contains(a))){S.need=false;render()}},50));
 
 function topbar(){const lv=S.o?S.o.level:1;let stk='',stl='';try{const q=S.o&&sessionStreak();if(q&&q.ready){if(q.cur){stk=q.cur;stl=q.cur+' session'+(q.cur===1?'':'s')+' in a row'}else if(S.o.streak){stk=S.o.streak+' wk';stl=S.o.streak+'-week streak'}}}catch(e){}
-  return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}<b>runset</b></a><span class="tbr"><a class="icon-btn gear" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><a class="me" href="#pup" title="${stl?esc(stl)+' · ':''}Your pup">${stk?`<span class="stk"><span aria-hidden="true">🔥 </span>${stk}<span class="vh"> streak,</span></span>`:''}<span class="lv">Level ${lv}</span><span class="vh">, your pup</span><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`}
-function header(title,sub,nav){
-  return topbar()+`<div class="ttl"><div class="tr"><h1>${title}</h1>${nav?'<div class="arr"><button class="icon-btn" data-a="day" data-v="-1" aria-label="Previous day">‹</button><button class="icon-btn" data-a="day" data-v="1" aria-label="Next day">›</button></div>':''}</div>${sub?`<p>${sub}</p>`:''}</div><div class="save" id="save"></div>`;
+  return`<header class="bar"><a class="brand" href="#today" aria-label="Runset, today">${LOGO}<b>runset</b></a><span class="tbr"><a class="me" href="#pup" title="${stl?esc(stl)+' · ':''}Your pup">${stk?`<span class="stk"><span aria-hidden="true">🔥 </span>${stk}<span class="vh"> streak,</span></span>`:''}<span class="lv">Level ${lv}</span><span class="vh">, your pup</span><span class="av">${pupSVG(petCfg(),{mini:true,still:true})}</span></a></span></header>`}
+function header(title,sub,nav,back){
+  return topbar()+`<div class="ttl">${back?`<a class="backl" href="${back}">‹ You</a>`:''}<div class="tr"><h1>${title}</h1>${nav?'<div class="arr"><button class="icon-btn" data-a="day" data-v="-1" aria-label="Previous day">‹</button><button class="icon-btn" data-a="day" data-v="1" aria-label="Next day">›</button></div>':''}</div>${sub?`<p>${sub}</p>`:''}</div><div class="save" id="save"></div>`;
 }
 function emptyState(){
   if(S.cfgState==='loading')return'<p class="mute">Loading your program…</p>';
@@ -2088,11 +2100,19 @@ function sheetHTML(){
   return`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><p style="font-weight:700;color:var(--limeink);margin:0">New gear unlocked</p><h2 id="shT">${esc(it.n)}</h2><p>${esc(reqText(it))}${its.length>1?' · plus '+(its.length-1)+' more in the wardrobe':''}</p><div class="stage" data-a="pet">${pupSVG(cfg)}</div><div class="row" style="flex-wrap:nowrap"><button class="btn ghost" style="flex:1" data-a="shclose">Later</button><button class="btn acc" style="flex:1" data-a="shwear" data-id="${it.id}">Put it on</button></div></div></div>`;
 }
 function savePet(p){S.set={...(S.set||{}),pet:{...((S.set&&S.set.pet)||{}),...p}};saveSet()}
+function vYou(){const o=S.o||compute(),pet=petCfg(),lv=o.level,cx=o.total-lvlXP(lv),nxp=lvlXP(lv+1)-lvlXP(lv),pct=Math.max(3,Math.min(100,Math.round(100*cx/nxp))),nw=newIds().length;
+  let q=null;try{q=S.cfg&&sessionStreak()}catch(e){}
+  const stl=q&&q.ready?(q.cur?q.cur+' session'+(q.cur===1?'':'s')+' in a row':o.streak?o.streak+'-week streak':''):'';
+  const row=(href,ic,t,dot)=>`<a class="yrow" href="${href}"><span class="yic" aria-hidden="true">${ic}</span><b>${t}</b>${dot?'<i class="ndot" aria-label="New"></i>':''}<i class="chev2 r" aria-hidden="true"></i></a>`;
+  let h=header('You','',false);
+  h+=`<div class="card yhero"><span class="ypup" aria-hidden="true">${pupSVG(pet,{mini:true,still:true})}</span><div><b>${esc(pet.name||'Your pup')}</b><small>Level ${lv}${stl?' · '+esc(stl):''}</small><div class="lvbar" role="img" aria-label="${(nxp-cx).toLocaleString()} XP to level ${lv+1}"><i style="width:${pct}%"></i></div><small>${(nxp-cx).toLocaleString()} XP to level ${lv+1}</small></div></div>`;
+  h+=`<div class="card ylist">${row('#progress','<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>','Progress')}${row('#pup','<svg viewBox="0 0 24 24"><path d="M6 9c-2 0-3-2-3-4 2 0 3 1 3 1M18 9c2 0 3-2 3-4-2 0-3 1-3 1"/><circle cx="12" cy="13" r="7"/><path d="M10 12h.01M14 12h.01M10.5 15.5c1 .8 2 .8 3 0"/></svg>','Pup and gear',nw)}${row('#settings','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>','Settings')}</div>`;
+  paint(h)}
 const youSeg=t=>`<div class="yseg" role="tablist"><a href="#progress" role="tab" aria-selected="${t==='progress'}" class="${t==='progress'?'on':''}">Progress</a><a href="#pup" role="tab" aria-selected="${t==='pup'}" class="${t==='pup'?'on':''}">Pup &amp; gear${newIds().length?'<i class="ndot"></i>':''}</a></div>`;
 function vPup(){
   if(!S.cfg){paint(header('Your pup','')+emptyState());return}
   const o=S.o,pet=petCfg({happy:anyDoneToday()||!!pauseOn(today())}),un=unlockedIds(o),nw=newIds(),lv=o.level,st=pet.stage,raw=(S.set&&S.set.pet&&S.set.pet.equip)||{};
-  let h=header(esc(pet.name),esc(BREEDS[pet.breed].n)+' · '+stgName(pet.breed,st)+' · Level '+lv,false)+youSeg('pup');
+  let h=header(esc(pet.name),esc(BREEDS[pet.breed].n)+' · '+stgName(pet.breed,st)+' · Level '+lv,false,'#you');
   h+=`<div class="stage" data-a="pet" aria-label="Play with ${esc(pet.name)}"><div class="bubble" id="bub">${esc(pupLine())}</div>${pupSVG(pet)}<span class="hint">Tap to play</span></div>`;
   h+=`<div class="grow">${STG.map((g,i)=>`<div class="${i<=st?'on':''}"><b>${stgName(pet.breed,i)}</b>${i===0?'From level 1':'Level '+STGL[i]}</div>`).join('')}</div>`;
   h+=`<div class="sec"><h2>Wardrobe</h2><em>${un.length} of ${ITEMS.length} unlocked</em></div><div class="ward">${ITEMS.map(it=>{const ok=un.includes(it.id),on=ok&&raw[it.slot]===it.id;const cfg={breed:pet.breed,coat:pet.coat,stage:st,equip:{[it.slot]:it.id},name:pet.name};
@@ -2271,7 +2291,7 @@ function progLines(o,c){const out=[],t=today();
 function vProgress(){
   if(!S.cfg){paint(header('Progress','')+emptyState());return}
   const o=S.o,c=S.cfg,lv=o.level,un=unlockedIds(o);
-  let h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false)+youSeg('progress');
+  let h=header('Progress',RANKS[Math.min(lv-1,9)]+' · '+o.total.toLocaleString()+' XP',false,'#you');
   const pl=progLines(o,c);if(pl.length)h+=`<div class="card plain"><small>In short</small><ul>${pl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   h+=goalsHTML()+scansHTML();
   const tot=o.n.gym+o.n.run+o.n.sport;
@@ -2307,9 +2327,9 @@ const WHOOP_ROWS=`<div class="srow" data-keep="whoop"><div><b>Whoop</b><small id
 function acctHTML(){return `<div class="sec"><h2>Account</h2></div><div class="card"><div class="srow"><div><b>Signed in</b><small>${esc(RS.email())}</small></div><button class="btn ghost sm" data-rs="signout">Sign out</button></div><div class="srow" data-keep="push"><div><b>Notifications</b><small id="pushst">Messages, nudges and cheers</small></div><button class="btn ghost sm" data-rs="push" id="pushbtn">Turn on</button></div><div class="srow"><div><b>Privacy policy</b></div><a class="lnk" href="privacy/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Terms of Use</b></div><a class="lnk" href="terms/" target="_blank" rel="noopener">Open</a></div><div class="srow"><div><b>Help and support</b><small>yassinelserafy314@gmail.com</small></div><a class="lnk" href="mailto:yassinelserafy314@gmail.com?subject=Runset%20support">Email</a></div><div class="srow"><div><b>Delete account</b><small>Removes your account and all your data for good</small></div><button class="lnk" style="color:var(--red)" data-rs="delacc">Delete</button></div><div id="delbox" style="display:none;padding:4px 0 8px"><small style="display:block;margin-bottom:8px">This permanently deletes your plan, workouts, runs, friends, chats, coach history, health data and body scans. It can’t be undone. Type <b>DELETE</b> to confirm.</small><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="delin" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="flex:1;min-width:0"><button class="btn sm" style="background:var(--red);color:#fff" data-rs="delgo">Delete forever</button></div></div></div>`+(S.cfg?'':`<div class="sec"><h2>Connections</h2></div><div class="card">${WHOOP_ROWS}</div>`)}
 function advHTML(){return`<div class="srow"><div><b>Claude connector</b><small>Let your own Claude read and edit your plan. In Claude: Settings → Connectors → Add custom connector, then paste this address.</small></div><button class="btn ghost sm" data-rs="copymcp">Copy</button></div><div class="srow" data-keep="grants"><div><b>Connected apps</b><small id="grants">Apps you’ve allowed into your Runset account</small></div><button class="btn ghost sm" data-rs="grants">Show</button></div>`}
 function vSettings(){
-  if(!S.cfg){paint(header('Settings','')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`);return}
+  if(!S.cfg){paint(header('Settings','',false,'#you')+emptyState()+acctHTML()+`<div class="sec"><h2>Advanced</h2></div><div class="card">${advHTML()}</div>`);return}
   const c=S.cfg,hid=ST('hideHabits',[]),bl=bottleL(),pet=petCfg();
-  let h=header('Settings','',false);
+  let h=header('Settings','',false,'#you');
   h+=`<div class="sec"><h2>Profile</h2></div><div class="card"><div class="srow"><div><b>Your name</b></div><input type="text" data-pf="name" maxlength="24" value="${esc((S.set&&S.set.name)||'')}" placeholder="Name" aria-label="Your name"></div><div class="srow"><div><b>Pup’s name</b><small>${stgName(pet.breed,pet.stage)}</small></div><input type="text" data-pf="pet" maxlength="20" value="${esc((S.set&&S.set.pet&&S.set.pet.name)||'')}" placeholder="Pup" aria-label="Pup’s name"></div></div>`;
   {let th='light';try{th=localStorage.getItem('rs_theme')||'light'}catch(e){}
   h+=`<div class="sec"><h2>Appearance</h2></div><div class="card"><div class="srow" style="flex-wrap:wrap"><div><b>Theme</b><small>Automatic follows your iPhone’s light or dark setting</small></div><div class="seg" role="radiogroup" aria-label="Theme" style="width:100%">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([v,l])=>`<button class="${th===v?'on':''}" data-a="theme" data-v="${v}" role="radio" aria-checked="${th===v}">${l}</button>`).join('')}</div></div>${native()?tog('haptics',true,'Haptics','A light tap when you tick a set, cheer or a timer ends'):''}<p class="mute" style="font-size:var(--fs-fn);margin:2px 0 10px">Text size follows your iPhone: Settings → Display &amp; Brightness → Text Size.</p></div>`}
@@ -2893,10 +2913,10 @@ async function loadAIChat(){const sb=sbx();if(!sb||!myId()||AI.loading)return;AI
   try{const r=await sb.from('coach_messages').select('id,role,content,created_at').eq('user_id',myId()).order('created_at',{ascending:false}).limit(60);if(!r.error&&(AI.msgs===null||!AI.busy&&(r.data||[]).length>=AI.msgs.length))AI.msgs=(r.data||[]).reverse()}catch(e){}AI.loading=false;if(S.view==='coach')renderAIChat(true)}
 function vCoach(){
   markCoachSeen();
-  if(!aiOn()){paint(`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><div><h1 class="chn">Your AI coach</h1><small>Off</small></div></header><div class="card" style="margin-top:16px"><p>Turn on the AI coach to chat with it.</p><button class="btn acc full" data-fx="aion" style="margin-top:10px">Turn on AI coach</button></div></div>`);return}
+  if(!aiOn()){paint(header('Coach','',false)+`<div class="card coff"><span class="cico" aria-hidden="true">${COACH_ICON}</span><h2>Your AI coach</h2><ul><li>Answers questions about your training</li><li>Adjusts your plan from your recovery and sessions</li><li>Explains every change, and you can undo it</li></ul><button class="btn acc full" data-fx="aion">Turn on AI coach</button><p class="mute fnote">It is off until you turn it on. You can turn it off any time in Settings.</p></div>`);return}
   if(AI.msgs===null)loadAIChat();
   const keep=document.getElementById('aimsgs')?window.scrollY:null;
-  paint(`<div class="chat"><header class="chh"><a class="icon-btn" href="#today" aria-label="Back">‹</a><span class="cico" aria-hidden="true">${COACH_ICON}</span><div><h1 class="chn">Your AI coach</h1><small>Knows your plan, sessions and recovery</small></div></header>
+  paint(`<div class="chat"><header class="chh"><span class="cico" aria-hidden="true">${COACH_ICON}</span><div><h1 class="chn">Your AI coach</h1><small>Knows your plan, sessions and recovery</small></div></header>
   <div class="msgs" id="aimsgs"></div>
   <form class="chin" id="aif"><div class="quick"><button type="button" data-fx="crun" ${CO.busy?'disabled':''}>${CO.busy?'Checking your plan…':'Check my plan now'}</button>${['How did this week go?','I feel sore today','Make tomorrow easier','Why this plan?'].map(q=>`<button type="button" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="chrow"><textarea id="aitxt" rows="1" maxlength="1000" placeholder="Ask your coach" aria-label="Message your coach"></textarea><button class="btn" type="submit" aria-label="Send" ${AI.busy?'disabled':''}>Send</button></div></form></div>`);
@@ -2915,6 +2935,8 @@ async function sendAI(t){t=t.trim();if(!t||AI.busy)return;AI.msgs=AI.msgs||[];AI
   try{const r=await callCoach({action:'chat',message:t});AI.msgs.push({role:'assistant',content:r.reply});if(r.changed){window.RS&&RS.refresh&&RS.refresh();loadCoach(true)}}
   catch(e){AI.msgs.push({role:'assistant',content:'⚠️ '+e.message})}
   AI.busy=false;if(S.view==='coach')vCoach()}
+document.addEventListener('focusin',e=>{if(e.target.id==='aitxt')document.body.classList.add('typing')});
+document.addEventListener('focusout',e=>{if(e.target.id==='aitxt')document.body.classList.remove('typing')});
 document.addEventListener('submit',e=>{if(e.target.id!=='aif')return;e.preventDefault();const ta=document.getElementById('aitxt');const v=ta.value;ta.value='';sendAI(v)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(b)sendAI(b.dataset.aq)});
 document.addEventListener('keydown',e=>{if(e.target.id==='aitxt'&&e.key==='Enter'&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();document.getElementById('aif').requestSubmit()}});
@@ -2923,13 +2945,11 @@ async function loadCoach(force){const sb=sbx();if(!sb||!myId()||(!force&&Date.no
     if(!r.error){const keep=new Set((CO.rows||[]).filter(x=>x._new).map(x=>x.id));CO.rows=(r.data||[]).map(x=>keep.has(x.id)?{...x,_new:true}:x);safeRender()}}catch(e){}}
 const coachUnread=()=>(CO.rows||[]).filter(x=>!x.seen_at&&!x.undone_at).length;
 function markCoachSeen(){const sb=sbx(),un=(CO.rows||[]).filter(x=>!x.seen_at);if(!un.length||!sb)return;const t=new Date().toISOString();un.forEach(x=>{x.seen_at=t;x._new=true});sb.from('coach_decisions').update({seen_at:t}).in('id',un.map(x=>x.id)).then(()=>{});fabUpdate()}
-function fabUpdate(){const f=document.getElementById('coachfab');if(!f)return;
-  const show=!!myId()&&!['coach','intake','chat'].includes(S.view);f.hidden=!show;if(!show){FAB.hide&&FAB.hide();return}
-  if(aiOn()&&CO.rows===null)loadCoach(false);
-  const n=aiOn()?coachUnread():0,bd=f.querySelector('.nb');bd.hidden=!n;bd.textContent=n>9?'9+':String(n);
-  f.classList.toggle('new',n>0);f.setAttribute('aria-label',n?'Your AI coach, '+n+' new':'Your AI coach');
-  FAB.home&&FAB.home();
-  if(n>FAB.lastN){const d=(CO.rows||[]).find(x=>!x.seen_at&&!x.undone_at);if(d&&FAB.preview&&S.view!=='today')FAB.preview(d.title,n-1)}
+/* Phase E: the coach is a tab. The old floating button stays hidden; new coach changes show as a dot on the tab. */
+function fabUpdate(){const f=document.getElementById('coachfab');if(f){f.hidden=true;FAB.hide&&FAB.hide()}
+  if(myId()&&aiOn()&&CO.rows===null)loadCoach(false);
+  const n=myId()&&aiOn()?coachUnread():0,t=document.querySelector('nav.tabs a[data-t="coach"]');
+  if(t){t.classList.toggle('badge',n>0&&S.view!=='coach');t.setAttribute('aria-label',n?'Coach, '+n+' new':'Coach')}
   FAB.lastN=n}
 const FAB={lastN:0};
 setInterval(()=>{if(!document.hidden&&aiOn()&&myId())loadCoach(true)},120000);
@@ -3356,8 +3376,8 @@ document.getElementById('timer').addEventListener('click',e=>{const b=e.target.c
 
 /* ---------- routing ---------- */
 const SCR={};
-function route(){S.chkEdit=null;const prevV=S.view;if(prevV)SCR[prevV]=window.scrollY;{const h=(location.hash||'').slice(1);if(h==='pup'||h==='progress'){S.youSeg=h;const yt=document.getElementById('youtab');if(yt)yt.setAttribute('href','#'+h)}}const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='build'&&prevV!=='build')S.bdFrom=['today','week','settings','progress','pup','friends'].includes(prevV)?'#'+prevV:'#week';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',(S.view==='chat')||S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
-  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='coach'||S.view==='intake'?'today':S.view==='pup'||S.view==='progress'?'you':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();
+function route(){S.chkEdit=null;const prevV=S.view;if(prevV)SCR[prevV]=window.scrollY;const v=(location.hash||'#today').slice(1);S.view=['week','progress','settings','pup','build','friends','coach','intake','you'].includes(v)?v:v.startsWith('chat-')?'chat':'today';if(S.view==='build'&&prevV!=='build')S.bdFrom=['today','week','settings','progress','pup','friends','you'].includes(prevV)?'#'+prevV:'#week';if(S.view==='chat'){const w=v.slice(5);if(CH.with!==w){CH.with=w;CH.msgs=[]}loadChat(w)}document.body.classList.toggle('inchat',S.view==='chat'||S.view==='intake');document.body.classList.toggle('coachtab',S.view==='coach');if(S.view==='build'&&!S.bdDirty)S.bd=null;if(S.view==='friends')FR.at=0;
+  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.t===(S.view==='build'?'week':S.view==='chat'?'friends':S.view==='intake'?'today':['pup','progress','settings'].includes(S.view)?'you':S.view);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();enter();
   /* going back to a screen returns to where you were on it */
   const y=S.view!=='chat'&&S.view!=='coach'&&S.view!==prevV?SCR[S.view]:0;window.scrollTo(0,y||0);if(y)requestAnimationFrame(()=>window.scrollTo(0,y))}
 window.addEventListener('hashchange',route);
@@ -3512,7 +3532,7 @@ netBar();
       typeof checkUpdate==='function'?checkUpdate():0]),new Promise(r=>setTimeout(r,8000))])}catch(e){}
     setTimeout(()=>{hide();busy=false;safeRender()},Math.max(0,500-(Date.now()-t0)))},{passive:true});
 })();
-const RS_BUILD='20261230105807';
+const RS_BUILD='20261230113405';
 /* update check: reload into the newest version when one is published */
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const busy=S.view==='coach'||S.view==='intake'||IN.busy||AI.busy||S.view==='gym'||S.view==='run'||S.view==='build'||S.view==='chat'||(typeof T!=='undefined'&&T&&T.iv)||document.getElementById('vsheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);if(busy){if(j.build!==RS_BUILD&&!document.getElementById('updbar')){document.body.insertAdjacentHTML('beforeend','<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;border:0;border-radius:999px;padding:10px 16px;background:#111;color:#fff;font:600 var(--fs-fn) Inter,system-ui,sans-serif">New version ready · tap to update</button>');document.getElementById('updbar').onclick=()=>location.replace(location.pathname+'?v='+j.build+location.hash)}return}
 let tried='';try{tried=sessionStorage.getItem('rs_upd')||''}catch(e){}if(j.build&&j.build!==RS_BUILD&&tried!==j.build&&!Object.values(S.dirty||{}).some(Boolean)){try{sessionStorage.setItem('rs_upd',j.build)}catch(e){}location.replace(location.pathname+'?v='+j.build+location.hash)}}catch(e){}}

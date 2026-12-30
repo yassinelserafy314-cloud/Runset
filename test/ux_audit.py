@@ -72,7 +72,7 @@ with sync_playwright() as p:
         # morning: check-in sheet over Today
         pg = page(b, th, MORN); pg.goto('http://localhost:8765/index.html'); settle(pg); shot(pg, th, 'today_checkin', metrics, full=False); pg.close()
         # main screens, evening
-        for v in ['today', 'week', 'progress', 'pup', 'settings', 'friends', 'chat-' + FRIEND, 'build']:
+        for v in ['today', 'week', 'coach', 'you', 'progress', 'pup', 'settings', 'friends', 'chat-' + FRIEND, 'build']:
             pg = page(b, th, EVE); pg.goto('http://localhost:8765/index.html#' + v); settle(pg)
             pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
             shot(pg, th, v[:8].replace('-', ''), metrics)
