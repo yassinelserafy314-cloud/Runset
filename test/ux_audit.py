@@ -27,7 +27,7 @@ MEASURE = r"""(async()=>{
  const sections=[...document.querySelectorAll('#app h2, #app .sec')].filter(vis).length;
  let axe={};try{const r=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']},resultTypes:['violations']});
    r.violations.forEach(v=>axe[v.id]={impact:v.impact,n:v.nodes.length,help:v.help,eg:v.nodes.slice(0,3).map(x=>(x.target||[]).join(' ').slice(0,80))})}catch(e){axe={error:String(e)}}
- return {words:all,wordsFirstView:first,wordsUnder13px:small,screens:+(document.scrollingElement.scrollHeight/vh).toFixed(1),taps:taps.length,tapsUnder44:smallT.length,smallTaps:smallT.slice(0,12),smallSel,
+ return {text:(document.querySelector(".sheet,.cksheet")?document.querySelector(".sheet,.cksheet").innerText+"\n=====\n":"")+document.body.innerText,words:all,wordsFirstView:first,wordsUnder13px:small,screens:+(document.scrollingElement.scrollHeight/vh).toFixed(1),taps:taps.length,tapsUnder44:smallT.length,smallTaps:smallT.slice(0,12),smallSel,
    fontSizes:Object.fromEntries(Object.entries(sizes).sort((a,b)=>+a[0]-+b[0])),weights,textColours:colors.size,cards,sections,axe}})()"""
 
 def page(b, theme, when, signed=True, fresh=False, native=False):

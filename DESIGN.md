@@ -74,6 +74,9 @@ Never write a font size in rem or px; use one of these tokens.
 - Professional, plain, short. No exclamation marks, no "oops", no "we", no filler ("simply", "just", "quickly").
 - Buttons are verbs: Start, Log set, Finish, Save.
 - At most one short sentence per block on a main screen. Reasons and tips go behind an info button or a one-time tip.
+- Explain with the control or chart, not a legend: label bars and values directly.
+- The pup's own speech and the preset chat replies are the two places allowed a playful tone and an exclamation mark.
+- Safety and privacy lines are never cut or hidden: pain advice, pause rules, "never shared", location and delete-account warnings.
 - One name per thing, everywhere:
 
 | Use | Not |
@@ -84,7 +87,9 @@ Never write a font size in rem or px; use one of these tokens.
 | readiness | recovery score |
 | plan | this week's schedule |
 | program | block builder, routine |
-| coach | AI, assistant |
+| coach | assistant (keep "AI coach" where it is a disclosure: the switch in Settings, the coach screen title, consent and privacy) |
+| reps to spare | reps in reserve, RIR |
+| easy pace | conversational pace |
 | XP, level, streak | points, rank |
 
 ## Checking a change
