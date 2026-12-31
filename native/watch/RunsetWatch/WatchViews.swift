@@ -56,6 +56,8 @@ struct ItemView: View {
     @EnvironmentObject var store: WatchStore
     let date: String
     let itemId: String
+    @ObservedObject private var run = RunWorkout.shared
+    @State private var showRun = false
     var body: some View {
         let item = store.item(date: date, id: itemId)
         List {
@@ -72,8 +74,17 @@ struct ItemView: View {
                         }
                     }
                 }
-            } else if let ph = item?.phases, !ph.isEmpty {
-                ForEach(Array(ph.enumerated()), id: \.offset) { _, p in
+            } else if item?.k == "run" {
+                Button {
+                    if let it = item, !run.active { run.start(phases: it.phases ?? [], title: it.title) }
+                    showRun = true
+                } label: {
+                    Label(run.active ? "Back to your run" : "Start run", systemImage: "figure.run").font(.headline).frame(maxWidth: .infinity)
+                }
+                .tint(lime)
+                .foregroundStyle(.black)
+                .buttonStyle(.borderedProminent)
+                ForEach(Array((item?.phases ?? []).enumerated()), id: \.offset) { _, p in
                     HStack { Text(p.l); Spacer(); Text(Fmt.clock(p.s)).monospacedDigit().foregroundStyle(.secondary) }
                 }
             } else {
@@ -81,6 +92,7 @@ struct ItemView: View {
             }
         }
         .navigationTitle(item?.title ?? "")
+        .fullScreenCover(isPresented: $showRun) { RunView(run: run) { showRun = false } }
     }
 }
 

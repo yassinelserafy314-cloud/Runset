@@ -8,5 +8,13 @@
 	<string>fit.runset.app</string>
 	<key>WKRunsIndependentlyOfCompanionApp</key>
 	<false/>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Runset shows your heart rate and distance during a run.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Runset saves runs you do on your watch to Apple Health, so the iPhone app can log them.</string>
 </dict>
 </plist>
