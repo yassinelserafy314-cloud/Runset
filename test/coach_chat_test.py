@@ -25,6 +25,11 @@ with sync_playwright() as p:
     def atbottom(): return pg.evaluate("Math.round(document.body.scrollHeight-innerHeight-scrollY)")
     out = {}
     out['open_gap'] = gap(); out['open_atbottom'] = atbottom()
+    # switching to Coach: the message box stays pinned to the bottom of the screen while the view fades in
+    pg.evaluate("location.hash='#week'"); pg.wait_for_timeout(700)
+    pg.evaluate("location.hash='#coach'"); pg.wait_for_timeout(90)
+    out['chin_pinned_while_entering'] = pg.evaluate("(()=>{const c=document.querySelector('.chin');const r=c.getBoundingClientRect();return Math.round(innerHeight-r.bottom)})()")
+    pg.wait_for_timeout(900); out['open_atbottom2'] = atbottom()
     pg.click('#aitxt'); pg.keyboard.type('Half typed'); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(300)
     pg.evaluate("render()"); pg.wait_for_timeout(200)
     out['draft_after_blur_render'] = pg.evaluate("document.getElementById('aitxt').value")
@@ -44,7 +49,7 @@ with sync_playwright() as p:
     pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(400); out['reply_gap'] = gap()
     want = {'open_gap': lambda v: 0 <= v <= 40, 'open_atbottom': lambda v: v <= 2, 'draft_after_blur_render': 'Half typed', 'draft_after_tab_switch': 'Half typed', 'return_atbottom': lambda v: v <= 2,
             'grow': lambda v: v[0] >= v[1] - 4, 'shrink': lambda v: v < 60, 'think': True, 'quick_disabled': True, 'enter_while_busy_keeps': 'typed while waiting', 'after_reply_atbottom': lambda v: v <= 2,
-            'after_reply_text': 'typed while waiting', 'calls': ['How did this week go?'], 'reply_gap': lambda v: 0 <= v <= 40}
+            'after_reply_text': 'typed while waiting', 'calls': ['How did this week go?'], 'reply_gap': lambda v: 0 <= v <= 40, 'chin_pinned_while_entering': lambda v: 70 <= v <= 100, 'open_atbottom2': lambda v: v <= 2}
     for k, w in want.items():
         ok = w(out[k]) if callable(w) else out[k] == w
         if not ok: errors.append('%s: %r' % (k, out[k]))
