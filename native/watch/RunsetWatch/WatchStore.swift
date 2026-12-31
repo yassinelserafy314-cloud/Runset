@@ -19,6 +19,9 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
            let p = try? JSONDecoder().decode([String: WTick].self, from: data) { pending = p }
         if let json = UserDefaults.standard.string(forKey: snapKey),
            let data = json.data(using: .utf8), let s = try? JSONDecoder().decode(WSnap.self, from: data) { snap = merge(s) }
+        #if targetEnvironment(simulator)
+        if snap == nil, let data = WatchSample.json().data(using: .utf8), let s = try? JSONDecoder().decode(WSnap.self, from: data) { snap = s }
+        #endif
         if WCSession.isSupported() {
             WCSession.default.delegate = self
             WCSession.default.activate()
