@@ -1,7 +1,7 @@
 # Runset on Apple Watch
 
-Step 1 (this folder): the watch shows the sessions the iPhone app sends — today and the next two days — read only.
-Steps 2 and 3 add ticking sets with a rest timer, and run/walk intervals with heart rate saved to Apple Health.
+Step 1: the watch shows the sessions the iPhone app sends (today and the next two days). Step 2: tap a set, check the weight and reps, Done; the set goes back to the phone and a rest timer taps your wrist (a local notification covers a lowered wrist).
+Step 3 adds run/walk intervals with heart rate saved to Apple Health.
 
 - `RunsetWatch/` — the watch app (target RunsetWatch, watchOS 10+, bundle fit.runset.app.watchkitapp), embedded in the iPhone app. The target was added with tools/add_watch_target.py because Xcode crashed in File > New > Target.
 - `phone/RunsetWatchLink.swift` — goes into the iPhone app target (next to RunsetNativePlugin.swift).

@@ -44,6 +44,31 @@ struct WSet: Codable {
     var done: Bool
 }
 
+/// A set changed on the watch, as sent to the phone (see applyWatchTick() in index.html).
+/// It carries the set's state, not a toggle, so the phone can apply it twice without harm.
+struct WTick: Codable {
+    var id: String
+    var date: String
+    var ex: String
+    var i: Int
+    var kg: Double?
+    var unit: String
+    var reps: Double?
+    var sec: Double?
+    var done: Bool
+    var at: Date
+    var sent: Bool
+    var key: String { "\(date)|\(ex)|\(i)" }
+    /// Property-list types only, so the phone can keep it in UserDefaults; empty values are left out.
+    var dict: [String: Any] {
+        var d: [String: Any] = ["id": id, "date": date, "ex": ex, "i": i, "unit": unit, "done": done]
+        if let kg { d["kg"] = kg }
+        if let reps { d["reps"] = reps }
+        if let sec { d["sec"] = sec }
+        return d
+    }
+}
+
 struct WPhase: Codable {
     var l: String
     var s: Double
