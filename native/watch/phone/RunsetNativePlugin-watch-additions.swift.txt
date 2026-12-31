@@ -1,0 +1,33 @@
+// Add to RunsetNativePlugin.swift (Claude merges this on the Mac; kept as .txt so it is never compiled on its own).
+
+// 1. In pluginMethods:
+        CAPPluginMethod(name: "watchSync", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "watchTicks", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "watchTicksClear", returnType: CAPPluginReturnPromise),
+
+// 2. In the class:
+    override public func load() {
+        RunsetWatchLink.shared.start()
+        NotificationCenter.default.addObserver(forName: RunsetWatchLink.tickNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.notifyListeners("watchTick", data: [:])
+        }
+    }
+
+    /// The web app's snapshot of the next days' sessions, sent on to the watch.
+    @objc func watchSync(_ call: CAPPluginCall) {
+        guard let json = call.getString("json") else { call.reject("json missing"); return }
+        RunsetWatchLink.shared.send(snapshot: json)
+        call.resolve()
+    }
+
+    /// Sets ticked on the watch that the web app hasn't applied yet.
+    @objc func watchTicks(_ call: CAPPluginCall) {
+        call.resolve(["ticks": RunsetWatchLink.shared.pendingTicks()])
+    }
+
+    /// The web app applied these ticks; forget them.
+    @objc func watchTicksClear(_ call: CAPPluginCall) {
+        let ids = call.getArray("ids", String.self) ?? []
+        RunsetWatchLink.shared.clearTicks(ids: ids)
+        call.resolve()
+    }
